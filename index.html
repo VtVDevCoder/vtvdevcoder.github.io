@@ -245,6 +245,7 @@ body.nav-on #nav{transform:translate(-50%,0)}
 
 /* ---------- GAME ---------- */
 #game{height:1400vh}
+#game .win,#game .toast,#game .quest,#game .ghud{z-index:3}
 #g3d{position:absolute;inset:0;width:100%;height:100%;opacity:0;pointer-events:none}
 .fade-black{position:absolute;inset:0;background:#02050d;opacity:0;pointer-events:none}
 .ghud{position:absolute;left:24px;right:24px;top:84px;display:flex;align-items:center;gap:26px;font:600 17px "JetBrains Mono",monospace;color:#fff;pointer-events:none;text-shadow:0 2px 0 rgba(0,0,0,.35)}
@@ -1020,24 +1021,30 @@ function drawGame(p,time){
   const fx=lerpN(px,pitC,follow), fy=focusY;                 /* zoom anchored on the character: no drift */
   const ax=lerpN((fx-cam0)*s, W/2, zk), ay=lerpN(fy*s, H*.5, zk);
   const ox=ax-fx*sZ, oy=ay-fy*sZ;
+  const wf=smooth(clamp((p-.5)/.03,0,1));                     /* the pit walls fall away, revealing the 3D sky */
   if(p<.56){
   cx.setTransform(1,0,0,1,0,0);
+  if(wf>0) cx.clearRect(0,0,W,H); else {
   const sky=cx.createLinearGradient(0,0,0,H);sky.addColorStop(0,'#060d22');sky.addColorStop(1,'#1e3a8a');
-  cx.fillStyle=sky;cx.fillRect(0,0,W,H);
+  cx.fillStyle=sky;cx.fillRect(0,0,W,H);}
   cx.setTransform(s,0,0,s,0,0);
   cx.fillStyle='#bfdbfe';
-  stars.forEach(st=>{const x=((st.x-cam0*.1)%2400+2400)%2400;if(x<VW)cx.fillRect(x,st.y-follow*900,st.s,st.s);});
+  if(wf===0) stars.forEach(st=>{const x=((st.x-cam0*.1)%2400+2400)%2400;if(x<VW)cx.fillRect(x,st.y-follow*900,st.s,st.s);});
   const hills=(f,col,h,w)=>{cx.fillStyle=col;cx.beginPath();cx.moveTo(0,600);for(let x=0;x<=VW+20;x+=20){const wx=x+cam0*f;cx.lineTo(x,G+10-h*(.55+.45*Math.sin(wx/w)*Math.sin(wx/(w*2.7)))-follow*1400);}cx.lineTo(VW,600);cx.fill();};
-  hills(.2,'#142c66',190,260);hills(.45,'#1b3a80',120,170);
+  if(wf===0){hills(.2,'#142c66',190,260);hills(.45,'#1b3a80',120,170);}
   cx.setTransform(sZ,0,0,sZ,ox,oy);
   /* pit walls and the void */
   const vg=cx.createLinearGradient(0,G,0,G+900);vg.addColorStop(0,'#0b1a3f');vg.addColorStop(1,'#050a1a');
-  cx.fillStyle=vg;cx.fillRect(PIT[0],G,PIT[1]-PIT[0],6400);
+  cx.globalAlpha=Math.max(0,1-wf*3);cx.fillStyle=vg;cx.fillRect(PIT[0],G,PIT[1]-PIT[0],6400);cx.globalAlpha=1;
   ground.forEach(([a,b])=>{
+    cx.save();
+    if(wf>0){const left=b<=PIT[0]+1,pv=left?PIT[0]:PIT[1],dir=left?-1:1;
+      cx.translate(pv,focusY);cx.translate(dir*wf*W/sZ*.9,wf*wf*H/sZ*.9);cx.rotate(dir*wf*.55);cx.translate(-pv,-focusY);}
     cx.fillStyle='#0c1d47';cx.fillRect(a,G,b-a,6400);
     cx.fillStyle='#38bdf8';cx.fillRect(a,G,b-a,10);
     cx.fillStyle='#0ea5e9';cx.fillRect(a,G+10,b-a,4);
-    cx.fillStyle='#132a5e';{const y0=G+24,y1=p<.345?G+140:G+6400,vy0=Math.max(y0,y0+Math.floor((-oy/sZ-y0)/32)*32),vy1=Math.min(y1,-oy/sZ+H/sZ+40),xa=Math.max(a,-ox/sZ-60),xb=Math.min(b,-ox/sZ+W/sZ+60);for(let x=a+Math.max(0,Math.floor((xa-a)/40))*40;x<xb;x+=40)for(let y=vy0;y<vy1;y+=32)cx.fillRect(x+((Math.round(y/32))%2?20:0),y,36,28);}
+    cx.fillStyle='#132a5e';{const y0=G+24,y1=p<.345?G+140:G+6400,vy0=Math.max(y0,y0+Math.floor((-oy/sZ-y0)/32)*32),vy1=Math.min(y1,-oy/sZ+H/sZ+40),xa=Math.max(a,-ox/sZ-60),xb=Math.min(b,-ox/sZ+W/sZ+60);for(let x=a+Math.max(0,Math.floor((xa-a)/40))*40;x<xb;x+=40)for(let y=vy0-(wf>0?320:0);y<vy1+(wf>0?320:0);y+=32)cx.fillRect(x+((Math.round(y/32))%2?20:0),y,36,28);}
+    cx.restore();
   });
   [[2600,'</>'],[4200,'{ }']].forEach(([x,l])=>{cx.fillStyle='#1e3a8a';cx.fillRect(x-2,G-60,4,60);cx.fillStyle='#93c5fd';cx.fillRect(x-22,G-80,44,26);cx.fillStyle='#0f1d45';cx.font='700 13px "JetBrains Mono",monospace';cx.textAlign='center';cx.textBaseline='middle';cx.fillText(l,x,G-67);});
   /* warning sign before the pit */
@@ -1087,8 +1094,9 @@ function drawGame(p,time){
   /* black-out at the end of the fall, then the 3D runner fades in */
   gfade.style.opacity=0;
   const show3=p>=.42?1:0;                                   /* 3D layer: just the character first, the 3D world from the pit's bottom */
-  const world3=clamp((p-.53)/.012,0,1);
+  const world3=p>=.53?1:0;
   g3d.style.opacity=show3; cv.style.opacity=1-world3;
+  cv.style.zIndex=p>=.5&&p<.53?2:'';                       /* falling walls drawn over the 3D sky */
   if(runner&&p>.39) runner.render(p,time);
   /* HUD + toasts + checklist */
   const g2=window.__g2||{got:0,bugs:0}, done=(p<.5?g2.bugs:4)+(p>.5?r3.done:0), gotAll=g2.got+(p>.5?r3.got:0);

@@ -17,7 +17,7 @@ export function createRunner(canvas, opts) {
   const camera = new THREE.PerspectiveCamera(60, 1, .1, 200);
 
   const T = {                                      // timeline (fractions of the whole game section)
-    enter: .425, fall0: .53, fall1: .555, swing1: .585, run1: .915, end: .95
+    enter: .425, walls: .5, fall0: .53, cam: .548, fall1: .555, swing1: .585, run1: .915, end: .95
   };
   const Y0 = 40, SHAFT = 26;                       // the 2D level was always 3D: its ground sits at y=Y0, the pit is a shaft
   const L = 150, LANE = 1.7;
@@ -100,7 +100,7 @@ export function createRunner(canvas, opts) {
   // stars
   const sp = new Float32Array(900 * 3); for (let i = 0; i < 900; i++) sp.set([(Math.random() - .5) * 160, Math.random() * 60 + 4, -Math.random() * 200 + 20], i * 3);
   const sg = new THREE.BufferGeometry(); sg.setAttribute('position', new THREE.BufferAttribute(sp, 3));
-  scene.add(new THREE.Points(sg, new THREE.PointsMaterial({ color: 0xbfdbfe, size: .18, transparent: true, opacity: .8 })));
+  scene.add(new THREE.Points(sg, new THREE.PointsMaterial({ color: 0xbfdbfe, size: .18, transparent: true, opacity: .8, fog: false })));
   // falling streaks (during the fall)
   const FN = 220, fp = new Float32Array(FN * 3); for (let i = 0; i < FN; i++) fp.set([(Math.random() - .5) * 18, Math.random() * 40, (Math.random() - .5) * 18], i * 3);
   const fg = new THREE.BufferGeometry(); fg.setAttribute('position', new THREE.BufferAttribute(fp, 3));
@@ -170,7 +170,7 @@ export function createRunner(canvas, opts) {
 
   function render(p, time) {
     const t = time / 1000;
-    if (p < T.fall0) {                                   // falling down the 2D pit: draw only the 3D character
+    if (p < T.walls) {                                   // falling down the 2D pit: draw only the 3D character
       ov.add(player);
       const en = sm(clamp((p - T.enter) / .045, 0, 1));          // the camera catches up from above: he rises into frame from below
       player.scale.setScalar(1);
@@ -185,7 +185,7 @@ export function createRunner(canvas, opts) {
     }
     scene.add(player);
     scene.background = bgColor;
-    const fall = clamp((p - T.fall0) / (T.fall1 - T.fall0), 0, 1);
+    const fall = clamp((p - T.cam) / (T.fall1 + .012 - T.cam), 0, 1);  // hovers while the walls fall and the camera moves above
 
     const run = clamp((p - T.swing1) / (T.run1 - T.swing1), 0, 1);
     const end = clamp((p - T.run1) / (T.end - T.run1), 0, 1);
@@ -219,16 +219,21 @@ export function createRunner(canvas, opts) {
     if (confettiT >= 0) { const dt = t - confettiT; for (let i = 0; i < CN; i++) { const v = cv[i]; cp[i * 3] = v[0] * dt * 30; cp[i * 3 + 1] = 2.4 + v[1] * dt * 30 - 9 * dt * dt; cp[i * 3 + 2] = -L + .5 + v[2] * dt * 30; } cgeo.attributes.position.needsUpdate = true; confetti.material.opacity = Math.max(0, 1 - dt / 3); } else confetti.material.opacity = 0;
 
     // streaks while falling
-    streaks.material.opacity = fall < 1 ? .7 * (1 - fall) : 0;
+    const upS = sm(clamp((p - T.fall0) / (T.cam - T.fall0), 0, 1));
+    streaks.material.opacity = fall < 1 ? .7 * (1 - fall) * upS : 0;
     if (fall < 1) { for (let i = 0; i < FN; i++) { fp[i * 3 + 1] += .8; if (fp[i * 3 + 1] > py + 30) fp[i * 3 + 1] = py - 10; } fg.attributes.position.needsUpdate = true; }
 
     // camera: side view (looks 2D) -> moves in to the character -> dives into the pit after it -> behind (runner)
     const ppos = player.position;
     const above = new THREE.Vector3(ppos.x + .12, ppos.y + 6.2, .7), aboveLook = new THREE.Vector3(ppos.x, ppos.y, 0);
     const behind = new THREE.Vector3(px * .55, 3.3 + py * .35, pz + 6.2), behindLook = new THREE.Vector3(px * .8, 1 + py * .3, pz - 7);
-    const sw = sm(clamp((p - T.fall1 + .01) / (T.swing1 - T.fall1 + .01), 0, 1));
-    camPos.copy(above).lerp(behind, sw); camLook.copy(aboveLook).lerp(behindLook, sw);
-    camera.fov = camera.aspect < .9 ? 75 : 60; camera.updateProjectionMatrix();
+    const sw = sm(clamp((p - T.fall1 - .01) / (T.swing1 - T.fall1), 0, 1));
+    // first: same framing as the 2D pit (front view, only sky behind him) -> then up above him -> then behind
+    const front = new THREE.Vector3(ppos.x, ppos.y + .55, ppos.z + 12.5), frontLook = ppos.clone().add(new THREE.Vector3(0, .55, 0));
+    const up = sm(clamp((p - T.fall0) / (T.cam - T.fall0), 0, 1));
+    camPos.copy(front).lerp(above, up).lerp(behind, sw); camLook.copy(frontLook).lerp(aboveLook, up).lerp(behindLook, sw);
+    camera.fov = lerp(32, camera.aspect < .9 ? 75 : 60, up); camera.updateProjectionMatrix();
+    scene.fog.near = lerp(13, 18, up); scene.fog.far = lerp(14, 75, up);
     if (end > 0) { camPos.lerp(new THREE.Vector3(0, 3.5, -L + 7.5), sm(end)); camLook.lerp(new THREE.Vector3(0, 2, -L), sm(end)); }
     camera.position.copy(camPos); camera.lookAt(camLook);
 
