@@ -1035,7 +1035,7 @@ function drawGame(p,time){
   cx.setTransform(sZ,0,0,sZ,ox,oy);
   /* pit walls and the void */
   const vg=cx.createLinearGradient(0,G,0,G+900);vg.addColorStop(0,'#0b1a3f');vg.addColorStop(1,'#050a1a');
-  cx.globalAlpha=Math.max(0,1-wf*3);cx.fillStyle=vg;cx.fillRect(PIT[0],G,PIT[1]-PIT[0],6400);cx.globalAlpha=1;
+  if(wf===0){cx.fillStyle=vg;cx.fillRect(PIT[0],G,PIT[1]-PIT[0],6400);}
   ground.forEach(([a,b])=>{
     cx.save();
     if(wf>0){const left=b<=PIT[0]+1,pv=left?PIT[0]:PIT[1],dir=left?-1:1;

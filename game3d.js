@@ -233,7 +233,7 @@ export function createRunner(canvas, opts) {
     const up = sm(clamp((p - T.fall0) / (T.cam - T.fall0), 0, 1));
     camPos.copy(front).lerp(above, up).lerp(behind, sw); camLook.copy(frontLook).lerp(aboveLook, up).lerp(behindLook, sw);
     camera.fov = lerp(32, camera.aspect < .9 ? 75 : 60, up); camera.updateProjectionMatrix();
-    scene.fog.near = lerp(13, 18, up); scene.fog.far = lerp(14, 75, up);
+    scene.fog.near = lerp(15, 18, up); scene.fog.far = lerp(16.5, 75, up);   // starts behind the character (12.5 away)
     if (end > 0) { camPos.lerp(new THREE.Vector3(0, 3.5, -L + 7.5), sm(end)); camLook.lerp(new THREE.Vector3(0, 2, -L), sm(end)); }
     camera.position.copy(camPos); camera.lookAt(camLook);
 
