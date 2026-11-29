@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" type="image/png" href="assets/favicon.png">
+<link rel="apple-touch-icon" href="assets/apple-touch.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Montserrat:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shared.css">
+<script src="shared.js"></script>
+<title>Onigloo — Area</title>
+<script src="data.js"></script>
+<style>
+.ahero{position:relative;overflow:hidden;background:linear-gradient(135deg,#3bb373,#1a653c);color:#fff;padding:90px 0 120px}
+.ahero.feature{background:linear-gradient(135deg,#8776f1,#4c3db3)}
+.ahero .bgimg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.22;mix-blend-mode:luminosity;transform:scale(1.1);animation:kb 22s ease-in-out infinite alternate}
+.ahero .wrap{position:relative;display:grid;grid-template-columns:1.2fr .8fr;gap:40px;align-items:center}
+.crumbs{font-size:13px;font-weight:600;opacity:.85;margin-bottom:18px}
+.crumbs a{text-decoration:none}.crumbs a:hover{text-decoration:underline}
+.ahero h1{font-size:clamp(44px,6vw,86px)}
+.ahero .lead{font-size:clamp(17px,1.6vw,21px);line-height:1.6;margin:18px 0 30px;max-width:620px;opacity:.95}
+.ahero .ctas{display:flex;gap:12px;flex-wrap:wrap}
+.badge{justify-self:center;width:min(300px,60vw);aspect-ratio:1;border-radius:42px;background:#fff;display:grid;place-items:center;box-shadow:0 40px 80px rgba(0,0,0,.25);animation:float 6s ease-in-out infinite;transform-style:preserve-3d}
+.badge img{width:58%;transition:transform .5s cubic-bezier(.3,1.6,.5,1)}
+.badge:hover img{transform:scale(1.12) rotate(-6deg)}
+.badge .ft{font:400 clamp(60px,8vw,110px)/1 Anton,sans-serif;color:var(--purple);text-transform:uppercase;text-align:center;padding:20px}
+@keyframes float{50%{transform:translateY(-14px) rotate(1.5deg)}}
+.wave{position:absolute;left:0;right:0;bottom:-1px;height:70px;background:var(--light);clip-path:ellipse(70% 100% at 50% 100%)}
+.how{padding:80px 0 20px}
+.how h2{font-size:clamp(32px,4vw,56px);text-align:center;margin-bottom:12px}
+.how .s{text-align:center;color:var(--muted);max-width:640px;margin:0 auto 46px;line-height:1.6}
+.pts{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:20px}
+.pt{background:#fff;border-radius:28px;padding:30px 26px;box-shadow:0 2px 0 rgba(0,0,0,.02);transition:transform .35s cubic-bezier(.2,.8,.2,1),box-shadow .35s}
+.pt:hover{transform:translateY(-8px);box-shadow:0 24px 50px rgba(30,40,90,.1)}
+.pt i{display:grid;place-items:center;width:46px;height:46px;border-radius:14px;background:#e3f6ea;color:var(--green);font:700 18px Montserrat;font-style:normal;margin-bottom:18px}
+.feature-page .pt i{background:#ece9ff;color:var(--purple)}
+.pt b{display:block;font-size:19px;margin-bottom:8px}
+.pt p{color:var(--muted);line-height:1.6;font-size:15px}
+.topics{padding:60px 0 0;text-align:center}
+.topics h3{font-size:clamp(24px,3vw,38px);margin-bottom:22px}
+.topics .chips{justify-content:center}
+.topics .chip{cursor:default}
+.stream{margin-top:80px;background:var(--ink);color:#fff;border-radius:36px;padding:54px 46px;display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:center;overflow:hidden;position:relative}
+.stream h3{font-size:clamp(30px,3.6vw,50px)}
+.stream p{color:#c9c9d3;line-height:1.6;margin:14px 0 26px}
+.player{position:relative;aspect-ratio:16/9;border-radius:22px;overflow:hidden;background:#000;box-shadow:0 30px 60px rgba(0,0,0,.4)}
+.player img{width:100%;height:100%;object-fit:cover;opacity:.75;transition:transform 1s}
+.player:hover img{transform:scale(1.05)}
+.player .play{position:absolute;inset:0;margin:auto;width:76px;height:76px;border-radius:50%;background:var(--green);display:grid;place-items:center;border:0;cursor:pointer;box-shadow:0 0 0 0 rgba(56,173,109,.6);animation:pulse 2s infinite}
+.player .play::after{content:"";border-left:22px solid #fff;border-top:13px solid transparent;border-bottom:13px solid transparent;margin-left:6px}
+@keyframes pulse{70%{box-shadow:0 0 0 22px rgba(56,173,109,0)}}
+.player .lock{position:absolute;inset:0;background:rgba(10,10,20,.82);display:grid;place-items:center;text-align:center;padding:20px;opacity:0;pointer-events:none;transition:opacity .4s}
+.player.locked .lock{opacity:1;pointer-events:auto}
+.player .lock b{display:block;font-size:20px;margin-bottom:6px}
+.player .lock p{margin:0 0 16px;color:#c9c9d3}
+.player .bar{position:absolute;left:0;bottom:0;height:4px;background:var(--green);width:0}
+.player.playing .bar{animation:prog 6s linear forwards}
+@keyframes prog{to{width:100%}}
+.others{padding:80px 0 0}
+.others h3{font-size:clamp(26px,3vw,40px);margin-bottom:24px}
+.orow{display:flex;gap:14px;overflow-x:auto;padding:6px 2px 16px;scroll-snap-type:x mandatory;scrollbar-width:thin}
+.oc{flex:none;scroll-snap-align:start;display:flex;align-items:center;gap:12px;background:#fff;border-radius:18px;padding:14px 18px;text-decoration:none;color:var(--green);font-weight:700;transition:transform .25s,color .25s}
+.oc:hover{transform:translateY(-4px);color:var(--purple)}
+.oc img{width:36px;height:36px}
+.missing{padding:140px 0;text-align:center}
+@media(max-width:860px){.ahero .wrap,.stream{grid-template-columns:1fr}.badge{width:200px}.stream{padding:34px 24px}}
+</style>
+</head>
+<body>
+<header id="oni-header"></header>
+<main id="app"></main>
+<footer id="oni-footer"></footer>
+<a class="credit" href="../#work">← Portfolio project by Vitor Olipia</a>
+<script>
+(() => {
+  const slug = new URLSearchParams(location.search).get('a');
+  const A = ONI.areas, F = ONI.features;
+  const d = A[slug] || F[slug];
+  const app = document.getElementById('app');
+  if (!d) {
+    app.innerHTML = `<section class="missing wrap"><h1 class="h" style="font-size:56px">Area not found</h1><p style="color:var(--muted);margin:14px 0 26px">Pick one of the areas on the home page.</p><a class="btn green" href="index.html#experts">See all areas</a></section>`;
+    return;
+  }
+  const isF = d.kind === 'feature';
+  document.title = `${d.title} — Onigloo`;
+  if (isF) document.body.classList.add('feature-page');
+  const u = OniAuth.current();
+  const signup = `signup.html?area=${slug}`;
+  const others = Object.entries(A).filter(([k]) => k !== slug);
+  app.innerHTML = `
+  <section class="ahero ${isF ? 'feature' : ''}">
+    <img class="bgimg" src="assets/${d.img}" alt="">
+    <div class="wrap">
+      <div>
+        <div class="crumbs r"><a href="index.html">Home</a> › <a href="index.html#${isF ? 'more' : 'experts'}">${isF ? 'Platform' : 'Areas'}</a> › ${d.title}</div>
+        <h1 class="h r" style="--d:.05s">${d.title}</h1>
+        <p class="lead r" style="--d:.12s">${d.lead}</p>
+        <div class="ctas r" style="--d:.2s">${u
+          ? `<a class="btn light" href="account.html">Go to my account</a><button class="btn ghost" id="follow">${(u.areas || []).includes(slug) ? '✓ Following' : '+ Follow this area'}</button>`
+          : `<a class="btn light" href="${signup}">Join the waitlist</a><a class="btn ghost" href="login.html?next=${encodeURIComponent(location.pathname.split('/').pop() + location.search)}">Log in</a>`}</div>
+      </div>
+      <div class="badge r" style="--d:.15s">${isF ? `<div class="ft">${d.title.split(' ').pop()}</div>` : `<img src="assets/${d.icon}" alt="">`}</div>
+    </div>
+    <div class="wave"></div>
+  </section>
+  <section class="how wrap">
+    <h2 class="h r">How Onigloo helps you</h2>
+    <p class="s r">Onigloo is a streaming platform for personal development: on-demand programs, live sessions and a community of experts and learners — all in one place.</p>
+    <div class="pts">${d.points.map((p, i) => `<div class="pt r" style="--d:${i * .08}s"><i>${i + 1}</i><b>${p[0]}</b><p>${p[1]}</p></div>`).join('')}</div>
+    ${d.topics ? `<div class="topics"><h3 class="h r">Topics you'll find</h3><div class="chips r">${d.topics.map(t => `<span class="chip">${t}</span>`).join('')}</div></div>` : ''}
+    <div class="stream r">
+      <div><h3 class="h">Stream it your way</h3><p>Watch on any device, save programs to your list and pick up where you left off. ${isF ? '' : `Content from ${d.title.toLowerCase()} experts, curated for your goals.`}</p>
+        <a class="btn green" href="${u ? 'account.html' : signup}">${u ? 'Open my account' : 'Get early access'}</a></div>
+      <div class="player" id="player"><img src="assets/${d.img}" alt=""><button class="play" aria-label="Play preview"></button><div class="bar"></div>
+        <div class="lock"><div><b>Preview ended</b><p>Join the waitlist to watch full programs.</p><a class="btn green" href="${signup}">Join the waitlist</a></div></div></div>
+    </div>
+  </section>
+  ${isF ? '' : `<section class="others wrap"><h3 class="h r">Explore other areas</h3><div class="orow r">${others.map(([k, o]) => `<a class="oc" href="area.html?a=${k}"><img src="assets/${o.icon}" alt="">${o.title}</a>`).join('')}</div></section>`}`;
+
+  const player = document.getElementById('player');
+  player.querySelector('.play').addEventListener('click', () => {
+    player.classList.add('playing'); player.querySelector('.play').style.display = 'none';
+    setTimeout(() => { if (!OniAuth.current()) player.classList.add('locked'); else { oniToast('Preview finished — full programs arrive at launch.'); player.classList.remove('playing'); player.querySelector('.play').style.display = ''; } }, 6000);
+  });
+  const fb = document.getElementById('follow');
+  if (fb) fb.addEventListener('click', () => {
+    const cur = OniAuth.current(); let areas = cur.areas || [];
+    areas = areas.includes(slug) ? areas.filter(a => a !== slug) : [...areas, slug];
+    OniAuth.update({ areas }); fb.textContent = areas.includes(slug) ? '✓ Following' : '+ Follow this area';
+    oniToast(areas.includes(slug) ? `You're following ${d.title}` : `Unfollowed ${d.title}`);
+  });
+})();
+</script>
+</body>
+</html>

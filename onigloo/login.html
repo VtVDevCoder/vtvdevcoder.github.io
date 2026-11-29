@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" type="image/png" href="assets/favicon.png">
+<link rel="apple-touch-icon" href="assets/apple-touch.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Montserrat:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shared.css">
+<script src="shared.js"></script>
+<title>Log in — Onigloo</title>
+<style>.row{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:-4px 0 18px}.row .check{margin:0}.link{background:none;border:0;color:var(--purple);font:600 14px Montserrat;cursor:pointer}</style>
+</head>
+<body data-page="login">
+<header id="oni-header"></header>
+<main class="auth">
+  <aside class="side">
+    <img class="bg" src="assets/e-audience.jpg" alt="">
+    <h2 class="h">Welcome back</h2>
+    <p>Connect, share, grow. Pick up your learning journey where you left off.</p>
+  </aside>
+  <div class="panel">
+    <form id="f" novalidate>
+      <h1 class="h">Log in</h1>
+      <p class="sub">New to Onigloo? <a href="signup.html">Create an account</a></p>
+      <div class="notice info">Demo: accounts are stored only in this browser. Create one on the sign-up page, then log in here.</div>
+      <div id="msg"></div>
+      <div class="field"><input id="email" type="email" placeholder=" " autocomplete="email"><label for="email">Email</label><span class="msg"></span></div>
+      <div class="field"><input id="pass" type="password" placeholder=" " autocomplete="current-password"><label for="pass">Password</label><button type="button" class="eye" id="eye">Show</button><span class="msg"></span></div>
+      <div class="row"><label class="check"><input type="checkbox" id="remember" checked> <span>Remember me</span></label><button type="button" class="link" id="forgot">Forgot password?</button></div>
+      <button class="btn green full" id="submit">Log in</button>
+      <p class="alt">Want to teach? <a href="signup.html?role=instructor">Become an instructor</a></p>
+    </form>
+  </div>
+</main>
+<a class="credit" href="../#work">← Portfolio project by Vitor Olipia</a>
+<script>
+(() => {
+  const $ = s => document.querySelector(s);
+  const next = new URLSearchParams(location.search).get('next');
+  const safeNext = next && /^[\w-]+\.html(\?[\w=&%-]*)?$/.test(next) ? next : 'account.html';
+  if (OniAuth.current()) { location.replace(safeNext); return; }
+  $('#eye').addEventListener('click', () => { const i = $('#pass'); i.type = i.type === 'password' ? 'text' : 'password'; $('#eye').textContent = i.type === 'password' ? 'Show' : 'Hide'; });
+  const mark = (id, m) => { const f = $('#' + id).closest('.field'); f.classList.remove('err'); void f.offsetWidth; f.classList.toggle('err', !!m); f.querySelector('.msg').textContent = m || ''; return !m; };
+  $('#forgot').addEventListener('click', () => {
+    const em = $('#email').value.trim();
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)) { mark('email', 'Enter your email to reset the password.'); return; }
+    mark('email', ''); $('#msg').innerHTML = `<div class="notice ok">If an account exists for ${em.replace(/</g, '&lt;')}, a reset link would be sent (demo — no email is sent).</div>`;
+  });
+  $('#f').addEventListener('submit', async e => {
+    e.preventDefault(); $('#msg').innerHTML = '';
+    const em = $('#email').value, p = $('#pass').value;
+    const ok = mark('email', /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em.trim()) ? '' : 'Enter a valid email address.') & mark('pass', p ? '' : 'Enter your password.');
+    if (!ok) return;
+    const b = $('#submit'); b.disabled = true; b.textContent = 'Logging in…';
+    try { await new Promise(r => setTimeout(r, 500)); await OniAuth.login(em, p, $('#remember').checked); location.href = safeNext; }
+    catch (x) { $('#msg').innerHTML = `<div class="notice err">${x.message}</div>`; b.disabled = false; b.textContent = 'Log in'; mark('pass', ' '); }
+  });
+})();
+</script>
+</body>
+</html>

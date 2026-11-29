@@ -1,8 +1,8 @@
 import * as THREE from 'three';
 
-/* Procedural 3D igloo made of snow blocks.
-   opts.mode: 'hero' (assembles on load, drag + hover + click ripple)
-              'finale' (assembles with scroll progress, door logo lights up) */
+/* 3D igloo: curved snow blocks (spherical patches) over a mortar shell.
+   mode 'hero'   — assembles on load; drag to rotate, hover pops blocks, click sends a ripple.
+   mode 'finale' — assembles with scroll progress; the Onigloo logo lights up in the door. */
 export function igloo(canvas, opts = {}) {
   const mode = opts.mode || 'hero';
   const progress = opts.progress || (() => 0);
@@ -11,176 +11,190 @@ export function igloo(canvas, opts = {}) {
   catch (e) { return false; }
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.05;
 
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(30, 1, .1, 100);
   const world = new THREE.Group(); scene.add(world);
-  const ig = new THREE.Group(); world.add(ig);
-
-  /* ---------- blocks ---------- */
-  const R = 2, ROWS = 7, dphi = (Math.PI / 2) / (ROWS + .55);
-  const blocks = [];
-  const geoCache = {};
-  const box = (w, h, d) => {
-    const k = [w, h, d].map(v => v.toFixed(3)).join('_');
-    if (!geoCache[k]) geoCache[k] = new THREE.BoxGeometry(w, h, d, 1, 1, 1);
-    return geoCache[k];
-  };
   const rnd = (a, b) => a + Math.random() * (b - a);
-  function addBlock(geo, pos, rot, row) {
-    const shade = rnd(.92, 1);
-    const mat = new THREE.MeshStandardMaterial({ color: new THREE.Color(.94 * shade, .96 * shade, 1), roughness: .82, metalness: 0, emissive: 0x000000 });
-    const m = new THREE.Mesh(geo, mat);
-    const target = { p: pos.clone(), r: rot.clone() };
-    const dir = pos.clone().setY(0).normalize();
-    m.userData = {
-      target, row, delay: row * .11 + Math.random() * .35,
-      start: { p: pos.clone().add(dir.multiplyScalar(rnd(2, 5))).add(new THREE.Vector3(0, rnd(3, 7), rnd(-1, 1))), r: new THREE.Euler(rnd(-3, 3), rnd(-3, 3), rnd(-3, 3)) },
-      normal: pos.clone().normalize(), pop: 0, popT: 0, glow: 0, wave: -1
+
+  const R = 2, ROWS = 6, EL = Math.PI / 2, dEl = EL / (ROWS + .6);
+  const GAP = .022;                         // groove width (radians)
+  const DOOR = Math.PI / 2;                 // three.js sphere: phi = PI/2 faces +z
+  const blocks = [];
+
+  const snowMat = () => new THREE.MeshStandardMaterial({ color: new THREE.Color().setHSL(.62, .35, rnd(.9, .97)), roughness: .62, metalness: 0, emissive: 0x000000 });
+
+  function register(mesh, center, row) {
+    const n = center.clone().normalize();
+    mesh.position.copy(center);
+    mesh.userData = {
+      home: center.clone(), n, row,
+      delay: row * .12 + Math.random() * .35,
+      from: center.clone().addScaledVector(n, rnd(2.5, 5)).add(new THREE.Vector3(rnd(-1, 1), rnd(2.5, 5.5), rnd(-1, 1))),
+      spin: new THREE.Euler(rnd(-2, 2), rnd(-2, 2), rnd(-2, 2)),
+      pop: 0, glow: 0, wave: -1
     };
-    m.rotation.copy(rot); m.position.copy(pos);
-    ig.add(m); blocks.push(m);
+    world.add(mesh); blocks.push(mesh);
   }
+  function patch(geo, row) {
+    geo.computeBoundingBox();
+    const c = new THREE.Vector3(); geo.boundingBox.getCenter(c);
+    geo.translate(-c.x, -c.y, -c.z);
+    const m = new THREE.Mesh(geo, snowMat());
+    register(m, c, row);
+  }
+
+  /* dome blocks */
   for (let i = 0; i < ROWS; i++) {
-    const phi = (i + .5) * dphi, r = R * Math.cos(phi), y = R * Math.sin(phi);
-    const h = R * dphi, count = Math.max(4, Math.floor(2 * Math.PI * r / (h * 1.55)));
-    const w = 2 * Math.PI * r / count, off = (i % 2) * .5;
+    const e0 = i * dEl, e1 = (i + 1) * dEl, mid = (e0 + e1) / 2;
+    const ring = Math.cos(mid);
+    const count = Math.max(5, Math.round(2 * Math.PI * ring / (dEl * 1.7)));
+    const step = Math.PI * 2 / count, off = DOOR - step / 2 + (i % 2) * step / 2;
+    const gp = GAP / Math.max(ring, .25);
     for (let j = 0; j < count; j++) {
-      const th = (j + off) / count * Math.PI * 2;
-      const d = Math.atan2(Math.sin(th), Math.cos(th));
-      if (i < 3 && Math.abs(d) < .44) continue;               // entrance opening
-      const pos = new THREE.Vector3(r * Math.sin(th), y, r * Math.cos(th));
-      const rot = new THREE.Euler(-phi, th, 0, 'YXZ');
-      addBlock(box(w * .94, h * .9, .42), pos, rot, i);
+      const p0 = off + j * step;
+      let d = Math.atan2(Math.sin(p0 + step / 2 - DOOR), Math.cos(p0 + step / 2 - DOOR));
+      if (i < 3 && Math.abs(d) < .5) continue;             // entrance (symmetric)
+      const g = new THREE.SphereGeometry(R * 1.015, 6, 3, p0 + gp, step - 2 * gp, EL - e1 + GAP, dEl - 2 * GAP);
+      patch(g, i);
     }
   }
-  // cap
-  const cap = new THREE.Mesh(new THREE.SphereGeometry(R * .985, 24, 6, 0, Math.PI * 2, 0, dphi * .62), new THREE.MeshStandardMaterial({ color: 0xf2f5ff, roughness: .85 }));
-  cap.userData = { target: { p: new THREE.Vector3(), r: new THREE.Euler() }, row: ROWS, delay: ROWS * .11 + .3, start: { p: new THREE.Vector3(0, 8, 0), r: new THREE.Euler(1, 1, 0) }, normal: new THREE.Vector3(0, 1, 0), pop: 0, popT: 0, glow: 0, wave: -1 };
-  ig.add(cap); blocks.push(cap);
-  // tunnel arches
-  const AR = .82;
-  [1.72, 2.08, 2.44].forEach((z, k) => {
-    const n = 7;
-    for (let j = 0; j < n; j++) {
-      const a = (j + (k % 2) * .5) / (n - (k % 2 ? 0 : 1)) * Math.PI;
-      if (a > Math.PI + .01) continue;
-      const pos = new THREE.Vector3(Math.cos(a) * AR, Math.sin(a) * AR, z);
-      const rot = new THREE.Euler(0, 0, a - Math.PI / 2);
-      addBlock(box(.42, .34, .34), pos, rot, k);
-    }
-  });
-  // floor slab
-  const slab = new THREE.Mesh(box(2.2, .1, 1.3), new THREE.MeshStandardMaterial({ color: 0xe6ebf8, roughness: .9 }));
-  slab.position.set(0, .05, 2.1); ig.add(slab);
-  // dark interior + door logo
-  const hole = new THREE.Mesh(new THREE.CircleGeometry(AR * .92, 40, 0, Math.PI), new THREE.MeshBasicMaterial({ color: 0x141a33 }));
-  hole.position.set(0, 0, 1.55); ig.add(hole);
-  const glowTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'); const gr = g.createRadialGradient(64, 64, 0, 64, 64, 64); gr.addColorStop(0, 'rgba(135,118,241,.9)'); gr.addColorStop(1, 'rgba(135,118,241,0)'); g.fillStyle = gr; g.fillRect(0, 0, 128, 128); return new THREE.CanvasTexture(c); })();
-  const glow = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 1.6), new THREE.MeshBasicMaterial({ map: glowTex, transparent: true, depthWrite: false, opacity: 0 }));
-  glow.position.set(0, .45, 1.57); ig.add(glow);
+  /* cap */
+  patch(new THREE.SphereGeometry(R * 1.015, 24, 4, 0, Math.PI * 2, 0, EL - ROWS * dEl - GAP), ROWS);
+
+  /* mortar shell (outside light) + interior (dark) */
+  const shellGeo = new THREE.SphereGeometry(R * .99, 64, 24, 0, Math.PI * 2, 0, EL);
+  world.add(new THREE.Mesh(shellGeo, new THREE.MeshStandardMaterial({ color: 0xc9d3ee, roughness: .9 })));
+  const inside = new THREE.Mesh(new THREE.SphereGeometry(R * .97, 48, 16, 0, Math.PI * 2, 0, EL), new THREE.MeshBasicMaterial({ color: 0x11162c, side: THREE.BackSide }));
+  world.add(inside);
+  // cut the entrance in the shell: dark plug drawn in front of the shell
+  const hole = new THREE.Mesh(new THREE.CircleGeometry(.86, 40, 0, Math.PI), new THREE.MeshBasicMaterial({ color: 0x11162c }));
+  hole.position.set(0, 0, R * .995); world.add(hole);
+
+  /* tunnel: half-cylinder made of curved blocks */
+  const TR = .95, TZ0 = R * .72, TL = 1.05;
+  const tunMortarOut = new THREE.CylinderGeometry(TR * .985, TR * .985, TL, 32, 1, true, Math.PI / 2, Math.PI);
+  tunMortarOut.rotateX(Math.PI / 2);
+  const tm = new THREE.Mesh(tunMortarOut, new THREE.MeshStandardMaterial({ color: 0xc9d3ee, roughness: .9 }));
+  tm.position.z = TZ0 + TL / 2; world.add(tm);
+  const tin = new THREE.Mesh(tunMortarOut.clone(), new THREE.MeshBasicMaterial({ color: 0x161c38, side: THREE.BackSide }));
+  tin.scale.setScalar(.97); tin.position.copy(tm.position); world.add(tin);
+  const AROUND = 5, ALONG = 3;
+  for (let a = 0; a < AROUND; a++) for (let l = 0; l < ALONG; l++) {
+    const st = Math.PI / AROUND;
+    const t0 = Math.PI / 2 + a * st, len = st;
+    const g = new THREE.CylinderGeometry(TR * 1.02, TR * 1.02, TL / ALONG - .04, 6, 1, true, t0 + .02, len - .04);
+    g.rotateX(Math.PI / 2);
+    g.translate(0, 0, TZ0 + (l + .5) * TL / ALONG);
+    patch(g, l);
+  }
+  // arch face
+  const face = new THREE.Mesh(new THREE.RingGeometry(TR * .8, TR * 1.04, 40, 1, 0, Math.PI), new THREE.MeshStandardMaterial({ color: 0xeef2ff, roughness: .6, side: THREE.DoubleSide }));
+  face.position.z = TZ0 + TL + .01; world.add(face);
+  const door = new THREE.Mesh(new THREE.CircleGeometry(TR * .8, 40, 0, Math.PI), new THREE.MeshBasicMaterial({ color: 0x141a35 }));
+  door.position.z = TZ0 + .2; world.add(door);
+
+  /* door logo + glow */
+  const tex = (draw, s = 128) => { const c = document.createElement('canvas'); c.width = c.height = s; draw(c.getContext('2d'), s); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; };
+  const glowTex = tex((g, s) => { const gr = g.createRadialGradient(s / 2, s / 2, 0, s / 2, s / 2, s / 2); gr.addColorStop(0, 'rgba(90,210,140,1)'); gr.addColorStop(1, 'rgba(90,210,140,0)'); g.fillStyle = gr; g.fillRect(0, 0, s, s); });
+  const glow = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.MeshBasicMaterial({ map: glowTex, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending }));
+  glow.position.set(0, .45, R * 1.02); world.add(glow);
   const logoMat = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false });
-  new THREE.TextureLoader().load(opts.logo || 'assets/logo.png', t => { t.colorSpace = THREE.SRGBColorSpace; logoMat.map = t; logoMat.needsUpdate = true; });
-  const logo = new THREE.Mesh(new THREE.PlaneGeometry(.62, .62), logoMat);
-  logo.position.set(0, .42, 1.58); ig.add(logo);
-  // contact shadow
-  const shTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d'); const gr = g.createRadialGradient(128, 128, 20, 128, 128, 128); gr.addColorStop(0, 'rgba(10,30,40,.45)'); gr.addColorStop(1, 'rgba(10,30,40,0)'); g.fillStyle = gr; g.fillRect(0, 0, 256, 256); return new THREE.CanvasTexture(c); })();
-  const shadow = new THREE.Mesh(new THREE.PlaneGeometry(7.5, 7.5), new THREE.MeshBasicMaterial({ map: shTex, transparent: true, depthWrite: false }));
-  shadow.rotation.x = -Math.PI / 2; shadow.position.set(0, .002, .4); world.add(shadow);
+  new THREE.TextureLoader().load(opts.logo || 'assets/logo-green.png', t => { t.colorSpace = THREE.SRGBColorSpace; logoMat.map = t; logoMat.needsUpdate = true; });
+  const logo = new THREE.Mesh(new THREE.PlaneGeometry(.66, .66), logoMat);
+  logo.position.set(0, .46, R * 1.04); world.add(logo);
+  const spot = new THREE.PointLight(0x38ad6d, 0, 3); spot.position.set(0, .5, R * 1.2); world.add(spot);
 
-  /* ---------- snow ---------- */
-  const SN = 260, sp = new Float32Array(SN * 3), sv = new Float32Array(SN);
-  for (let i = 0; i < SN; i++) { sp.set([rnd(-6, 6), rnd(0, 7), rnd(-4, 5)], i * 3); sv[i] = rnd(.2, .7); }
+  /* soft contact shadow */
+  const shTex = tex((g, s) => { const gr = g.createRadialGradient(s / 2, s / 2, s * .1, s / 2, s / 2, s / 2); gr.addColorStop(0, 'rgba(10,25,45,.5)'); gr.addColorStop(1, 'rgba(10,25,45,0)'); g.fillStyle = gr; g.fillRect(0, 0, s, s); }, 256);
+  const shadow = new THREE.Mesh(new THREE.PlaneGeometry(8, 8), new THREE.MeshBasicMaterial({ map: shTex, transparent: true, depthWrite: false }));
+  shadow.rotation.x = -Math.PI / 2; shadow.position.set(0, .005, .5); world.add(shadow);
+
+  /* snow */
+  const SN = 240, sp = new Float32Array(SN * 3), sv = new Float32Array(SN);
+  for (let i = 0; i < SN; i++) { sp.set([rnd(-7, 7), rnd(0, 7), rnd(-4, 5)], i * 3); sv[i] = rnd(.2, .7); }
   const sg = new THREE.BufferGeometry(); sg.setAttribute('position', new THREE.BufferAttribute(sp, 3));
-  const snow = new THREE.Points(sg, new THREE.PointsMaterial({ color: 0xffffff, size: .05, transparent: true, opacity: .85, depthWrite: false }));
-  scene.add(snow);
+  scene.add(new THREE.Points(sg, new THREE.PointsMaterial({ color: 0xffffff, size: .05, transparent: true, opacity: .85, depthWrite: false })));
 
-  /* ---------- lights ---------- */
-  scene.add(new THREE.HemisphereLight(0xe8f0ff, mode === 'hero' ? 0x2b8a55 : 0x6b5bce, 1.25));
-  const key = new THREE.DirectionalLight(0xffffff, 2.1); key.position.set(4, 7, 6); scene.add(key);
-  const rim = new THREE.DirectionalLight(mode === 'hero' ? 0x9be7bd : 0xb9adff, 1.2); rim.position.set(-5, 2, -4); scene.add(rim);
-  const doorLight = new THREE.PointLight(0x8776f1, 0, 4); doorLight.position.set(0, .5, 1.9); scene.add(doorLight);
+  /* lights */
+  scene.add(new THREE.HemisphereLight(0xf2f6ff, mode === 'hero' ? 0x2b8a55 : 0x6b5bce, 1.1));
+  const key = new THREE.DirectionalLight(0xffffff, 2.4); key.position.set(4, 8, 7); scene.add(key);
+  const rim = new THREE.DirectionalLight(mode === 'hero' ? 0xa6f0c6 : 0xc3b8ff, 1.4); rim.position.set(-6, 3, -4); scene.add(rim);
+  const doorLight = new THREE.PointLight(0x9b8cff, 0, 5); doorLight.position.set(0, .5, TZ0 + .9); scene.add(doorLight);
 
-  /* ---------- camera / size ---------- */
-  function size() {
-    const w = canvas.clientWidth, h = canvas.clientHeight;
-    if (!w || !h) return;
-    renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
-  }
-  size(); addEventListener('resize', size);
-  if (mode === 'hero') { camera.position.set(0, 2.6, 9.6); camera.lookAt(0, .55, 0); }
-  else { camera.position.set(0, 1.3, 9.2); camera.lookAt(0, 1.05, 0); }
+  /* camera */
+  const frame = () => {
+    const w = canvas.clientWidth, h = canvas.clientHeight; if (!w || !h) return;
+    renderer.setSize(w, h, false); camera.aspect = w / h;
+    const narrow = w / h < 1.2;
+    if (mode === 'hero') { camera.position.set(0, 2.2, narrow ? 13 : 9.4); camera.lookAt(0, .9, 0); }
+    else { camera.position.set(0, 1.4, narrow ? 11 : 8.6); camera.lookAt(0, 1.05, 0); }
+    camera.updateProjectionMatrix();
+  };
+  frame(); addEventListener('resize', frame);
+  new ResizeObserver(frame).observe(canvas);
 
-  /* ---------- interaction ---------- */
-  let yaw = 0, yawV = 0, drag = false, lastX = 0, hovered = null;
+  /* interaction */
+  let yaw = 0, yawV = 0, drag = false, lastX = 0, moved = 0;
   const ray = new THREE.Raycaster(), mv = new THREE.Vector2(-9, -9);
   const setMouse = e => { const r = canvas.getBoundingClientRect(); mv.set((e.clientX - r.left) / r.width * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1); };
-  canvas.addEventListener('pointerdown', e => { drag = true; lastX = e.clientX; canvas.setPointerCapture(e.pointerId); canvas.style.cursor = 'grabbing'; });
-  canvas.addEventListener('pointerup', e => { drag = false; canvas.style.cursor = 'grab'; });
-  canvas.addEventListener('pointerleave', () => { mv.set(-9, -9); });
-  canvas.addEventListener('pointermove', e => { setMouse(e); if (drag) { const dx = e.clientX - lastX; lastX = e.clientX; yawV = dx * .006; yaw += yawV; } });
+  canvas.style.cursor = 'grab'; canvas.style.touchAction = 'pan-y';
+  canvas.addEventListener('pointerdown', e => { drag = true; moved = 0; lastX = e.clientX; canvas.setPointerCapture(e.pointerId); canvas.style.cursor = 'grabbing'; });
+  canvas.addEventListener('pointerup', () => { drag = false; canvas.style.cursor = 'grab'; });
+  canvas.addEventListener('pointerleave', () => mv.set(-9, -9));
+  canvas.addEventListener('pointermove', e => { setMouse(e); if (drag) { const dx = e.clientX - lastX; lastX = e.clientX; moved += Math.abs(dx); yawV = dx * .006; yaw += yawV; } });
   canvas.addEventListener('click', e => {
+    if (moved > 6) return;
     setMouse(e); ray.setFromCamera(mv, camera);
     const hit = ray.intersectObjects(blocks)[0];
     const o = hit ? hit.point : new THREE.Vector3(0, 1, 2);
-    blocks.forEach(b => { const wp = b.getWorldPosition(new THREE.Vector3()); b.userData.wave = clock.elapsedTime + wp.distanceTo(o) * .12; });
+    blocks.forEach(b => { b.userData.wave = clock.elapsedTime + b.getWorldPosition(new THREE.Vector3()).distanceTo(o) * .1; });
   });
-  canvas.style.cursor = 'grab';
-  canvas.style.touchAction = 'pan-y';
 
-  /* ---------- loop ---------- */
   let visible = true;
   new IntersectionObserver(([e]) => visible = e.isIntersecting).observe(canvas);
   const clock = new THREE.Clock();
-  const easeBack = t => { const c1 = 1.5, c3 = c1 + 1; return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2); };
-  const tmpE = new THREE.Quaternion(), qa = new THREE.Quaternion(), qb = new THREE.Quaternion();
-  const green = new THREE.Color(0x38ad6d), purple = new THREE.Color(0x8776f1);
+  const ease = t => 1 - Math.pow(1 - t, 3);
+  const tint = new THREE.Color(mode === 'hero' ? 0x38ad6d : 0x8776f1);
+  const Q0 = new THREE.Quaternion(), Q1 = new THREE.Quaternion();
 
   (function loop() {
     requestAnimationFrame(loop);
     if (!visible) return;
     const t = clock.getElapsedTime(), p = progress();
-    // assembly clock
-    const build = mode === 'hero' ? Math.max(0, t - .3) * 1.1 : Math.min(1, p * 1.35) * 2.2;
-
-    // hover
+    const build = mode === 'hero' ? Math.max(0, t - .2) * 1.15 : Math.min(1, p * 1.4) * 2.4;
     ray.setFromCamera(mv, camera);
-    const hit = ray.intersectObjects(blocks)[0];
-    hovered = hit ? hit.object : null;
+    const hov = ray.intersectObjects(blocks)[0]?.object;
 
     blocks.forEach(b => {
       const u = b.userData;
-      const k = Math.min(1, Math.max(0, (build - u.delay) / .9)), e = k < 1 ? easeBack(k) : 1;
-      u.popT = b === hovered ? 1 : 0;
-      u.pop += (u.popT - u.pop) * .15;
-      let w = 0;
-      if (u.wave > 0) { const dtw = t - u.wave; if (dtw > 0 && dtw < .6) w = Math.sin(dtw / .6 * Math.PI); }
-      const out = u.pop * .22 + w * .35;
-      b.position.lerpVectors(u.start.p, u.target.p, e).addScaledVector(u.normal, out);
-      qa.setFromEuler(u.start.r); qb.setFromEuler(u.target.r); tmpE.slerpQuaternions(qa, qb, Math.min(1, e));
-      b.quaternion.copy(tmpE);
-      if (b.material.emissive) {
-        u.glow += ((u.pop > .05 ? 1 : 0) + w - u.glow) * .12;
-        b.material.emissive.copy(mode === 'hero' ? green : purple).multiplyScalar(u.glow * .55);
-      }
+      const k = Math.min(1, Math.max(0, (build - u.delay) / .9)), e = ease(k);
+      u.pop += ((b === hov ? 1 : 0) - u.pop) * .15;
+      let w = 0; if (u.wave > 0) { const d = t - u.wave; if (d > 0 && d < .55) w = Math.sin(d / .55 * Math.PI); }
+      b.position.lerpVectors(u.from, u.home, e).addScaledVector(u.n, u.pop * .14 + w * .22);
+      Q0.setFromEuler(u.spin); b.quaternion.slerpQuaternions(Q0, Q1, e);
+      u.glow += (Math.max(u.pop, w) - u.glow) * .2;
+      b.material.emissive.copy(tint).multiplyScalar(u.glow * .5);
+      b.visible = k > 0 || mode === 'hero';
     });
 
-    // door logo
-    const door = mode === 'hero' ? Math.min(1, Math.max(0, (build - 1.6) / .8)) : Math.min(1, Math.max(0, (p - .45) / .4));
-    logoMat.opacity = door; glow.material.opacity = door * (.75 + Math.sin(t * 2) * .2); doorLight.intensity = door * 6;
-    logo.scale.setScalar(.6 + door * .4);
+    const d = mode === 'hero' ? Math.min(1, Math.max(0, (build - 1.8) / .8)) : Math.min(1, Math.max(0, (p - .45) / .4));
+    logoMat.opacity = d; glow.material.opacity = d * (.55 + Math.sin(t * 2) * .15); doorLight.intensity = d * 8;
+    logo.scale.setScalar(.7 + d * .3);
+    logo.position.y = .46 + Math.sin(t * 1.6) * .06;
+    logo.rotation.y = -world.rotation.y * .6 + Math.sin(t * .9) * .25;
+    logo.rotation.z = Math.sin(t * 1.1) * .05;
+    spot.intensity = d * 3;
 
-    // rotation
     if (!drag) { yawV *= .95; yaw += yawV; }
-    const idle = mode === 'hero' ? Math.sin(t * .35) * .22 + p * .9 : Math.sin(t * .3) * .12;
-    world.rotation.y = yaw + idle;
+    world.rotation.y = yaw + (mode === 'hero' ? Math.sin(t * .35) * .3 + p * .6 : Math.sin(t * .3) * .15);
     world.position.y = Math.sin(t * .8) * .03;
 
-    // snow
     const pa = sg.attributes.position.array;
     for (let i = 0; i < SN; i++) { pa[i * 3 + 1] -= sv[i] * .012; pa[i * 3] += Math.sin(t + i) * .002; if (pa[i * 3 + 1] < 0) pa[i * 3 + 1] = 7; }
     sg.attributes.position.needsUpdate = true;
-
     renderer.render(scene, camera);
   })();
   return true;

@@ -244,6 +244,58 @@ footer{border-top:1px solid #161616;padding:70px 0 30px;background:#070707}
   .hud{display:none}
   .stream{font-size:13px}
 }
+
+/* ---------- mobile first layer ---------- */
+.m-intro{display:none}
+.burger{display:none;position:relative;width:46px;height:46px;border-radius:14px;border:1px solid #2a2a2a;background:rgba(20,20,20,.6);cursor:pointer;z-index:130}
+.burger i{position:absolute;left:13px;right:13px;height:2px;background:#fff;border-radius:2px;transition:transform .35s,top .35s}
+.burger i:first-child{top:18px}.burger i:last-child{top:26px}
+body.menu-open .burger i:first-child{top:22px;transform:rotate(45deg)}body.menu-open .burger i:last-child{top:22px;transform:rotate(-45deg)}
+.mmenu{position:fixed;inset:0;z-index:95;background:rgba(8,8,8,.96);backdrop-filter:blur(16px);display:flex;flex-direction:column;justify-content:center;padding:0 28px;gap:34px;clip-path:circle(0 at calc(100% - 46px) 40px);transition:clip-path .7s cubic-bezier(.7,0,.2,1),visibility .7s;visibility:hidden}
+body.menu-open .mmenu{clip-path:circle(150% at calc(100% - 46px) 40px);visibility:visible}
+.mmenu nav{display:flex;flex-direction:column;gap:6px}
+.mmenu nav a{font:700 clamp(34px,9vw,52px)/1.15 Poppins;letter-spacing:-.03em;text-decoration:none;color:#fff;opacity:0;transform:translateY(30px);transition:opacity .5s,transform .5s,color .2s}
+.mmenu nav a:hover{color:var(--pink-l)}
+body.menu-open .mmenu nav a{opacity:1;transform:none}
+body.menu-open .mmenu nav a:nth-child(1){transition-delay:.25s}body.menu-open .mmenu nav a:nth-child(2){transition-delay:.3s}body.menu-open .mmenu nav a:nth-child(3){transition-delay:.35s}body.menu-open .mmenu nav a:nth-child(4){transition-delay:.4s}body.menu-open .mmenu nav a:nth-child(5){transition-delay:.45s}
+.mmenu .btn{align-self:flex-start}
+@media (max-width:900px){
+  .burger{display:block}
+  header .wrap{gap:10px}
+  #hero{height:320vh}
+  .hero-bg{filter:grayscale(1) brightness(.16)}
+  .m-intro{display:flex;flex-direction:column;align-items:center;gap:8px;position:absolute;left:0;right:0;top:calc(50% + 21vh);text-align:center;opacity:calc(1 - var(--p,0)*7);pointer-events:none}
+  .m-intro b{font:700 15px Poppins;letter-spacing:.55em;padding-left:.55em;opacity:0;animation:fadeUp 1s 1.2s forwards}
+  .m-intro span{font:500 11px "JetBrains Mono";letter-spacing:.3em;color:var(--pink-l);text-transform:uppercase;opacity:0;animation:fadeUp 1s 1.45s forwards}
+  .hero-copy{top:auto;bottom:max(70px,9vh);transform:translateY(calc((1 - var(--b,0))*50px));opacity:var(--b,0);pointer-events:none}
+  .hero-copy:not(.live) .wrap>*{pointer-events:none}
+  .hero-copy .eyebrow,.hero-copy p,.hero-copy .ctas{animation:none;opacity:1}
+  .hero-copy h1{font-size:clamp(38px,11vw,54px);margin:14px 0 16px}
+  .hero-copy h1 .ln>span{animation:none;transform:translateY(calc((1 - var(--b,0))*110%))}
+  .hero-copy h1 .ln:nth-child(2)>span{transform:translateY(calc((1 - var(--b2,0))*110%))}
+  .hero-copy p{font-size:15.5px}
+  .hero-copy .ctas{margin-top:22px}
+  .hero-copy .ctas .btn{padding:15px 24px}
+  .scroll-hint{opacity:calc(1 - var(--p,0)*5)}
+  #about{padding:14vh 0 12vh}
+  .statement{font-size:clamp(26px,7.4vw,40px)}
+  #services{height:400vh}
+  #services .head{margin-bottom:22px}
+  .svc{width:84vw;height:min(64vh,520px);border-radius:26px}
+  .svc::after{background:linear-gradient(0deg,rgba(0,0,0,.92) 10%,rgba(0,0,0,.4) 60%,rgba(0,0,0,.2))}
+  .svc h3{font-size:30px}
+  .svc.end{padding:30px}
+  #mission{padding:14vh 0}
+  #process{padding:14vh 0}
+  .bigmarq{padding:44px 0}
+  #contact{padding:14vh 0}
+  #contact h2{font-size:clamp(46px,13vw,70px)}
+  .fgrid{grid-template-columns:1fr 1fr;gap:30px}
+  .fgrid>div:first-child{grid-column:1/-1}
+  .credit{left:12px;bottom:12px;width:42px;height:42px;padding:0;display:grid;place-items:center;font-size:0}
+  .credit::before{content:"←";font-size:18px}
+  .hud{display:none}
+}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 </style>
 <script type="importmap">{"imports":{"three":"../vendor/three.module.min.js"}}</script>
@@ -260,8 +312,13 @@ footer{border-top:1px solid #161616;padding:70px 0 30px;background:#070707}
     <a class="logo" href="#hero" aria-label="OutCortex home"><img src="assets/mark.svg" alt="">OutCortex</a>
     <nav class="links" id="nav"><a href="#about">About Us</a><a href="#services">Services</a><a href="#mission">Our Mission</a><a href="#process">Process</a><a href="#contact">Contact</a></nav>
     <a class="btn hide-m mag" href="#contact">Request a Quote</a>
+    <button class="burger" id="burger" aria-label="Open menu" aria-expanded="false"><i></i><i></i></button>
   </div>
 </header>
+<div class="mmenu" id="mmenu" aria-hidden="true">
+  <nav><a href="#about">About Us</a><a href="#services">Services</a><a href="#mission">Our Mission</a><a href="#process">Process</a><a href="#contact">Contact</a></nav>
+  <a class="btn" href="#contact">Request a Quote <span class="arr">→</span></a>
+</div>
 
 <main>
 <!-- HERO -->
@@ -279,6 +336,7 @@ footer{border-top:1px solid #161616;padding:70px 0 30px;background:#070707}
         <div class="ctas"><a class="btn mag" href="#contact">Request a Quote <span class="arr">→</span></a><a class="btn ghost mag" href="#services">Our Services</a></div>
       </div>
     </div>
+    <div class="m-intro" aria-hidden="true"><b>OUTCORTEX</b><span>Websites &amp; Apps</span></div>
     <div class="scroll-hint"><i></i>SCROLL</div>
     <div class="hud" id="hud">aperture <b id="ap">0%</b><br>render <b>three.js</b></div>
   </div>
@@ -466,6 +524,13 @@ form.addEventListener('submit',e=>{
   setTimeout(()=>form.classList.add('sent'),700);
 });
 
+/* mobile menu */
+const burger=$('#burger');
+const setMenu=o=>{document.body.classList.toggle('menu-open',o);burger.setAttribute('aria-expanded',o);$('#mmenu').setAttribute('aria-hidden',!o);};
+burger.addEventListener('click',()=>setMenu(!document.body.classList.contains('menu-open')));
+$$('#mmenu a').forEach(a=>a.addEventListener('click',()=>setMenu(false)));
+addEventListener('keydown',e=>{if(e.key==='Escape')setMenu(false);});
+
 /* nav active + loop */
 const hdr=$('#hdr'),prog=$('#prog'),hero=$('#hero'),services=$('#services'),track=$('#track'),hbar=$('#hbar'),sn=$('#sn'),pline=$('#pline'),process=$('#process'),mission=$('#mission'),bigt=$('#bigt'),navA=$$('#nav a'),navT=navA.map(a=>$(a.getAttribute('href')));
 const pr=s=>{const r=s.getBoundingClientRect();return clamp(-r.top/(r.height-innerHeight),0,1);};
@@ -480,6 +545,7 @@ function frame(t){
   cx+=(mx-cx)*.18;cy+=(my-cy)*.18;cur.style.transform=`translate(${cx}px,${cy}px) translate(-50%,-50%)`;
 
   const hp=pr(hero);window.__heroP=hp;hero.style.setProperty('--p',hp.toFixed(4));
+  if(innerWidth<=900){const bb=clamp((hp-.5)/.25,0,1),b2=clamp((hp-.56)/.25,0,1);hero.style.setProperty('--b',bb.toFixed(3));hero.style.setProperty('--b2',b2.toFixed(3));$('.hero-copy').classList.toggle('live',bb>.5);}
   $('#ap').textContent=Math.round(hp*100)+'%';
 
   /* streams: left→right, speed boosted by scroll velocity */
@@ -567,7 +633,7 @@ if(renderer){
   let spin=0;canvas.parentElement.addEventListener('click',()=>{if(hoverT)spin+=Math.PI*2/3;});
 
   function size(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();
-    const mob=w<900;group.position.x=mob?0:3.05;group.position.y=mob?2.35:0;ring.position.copy(group.position);ring2.position.copy(group.position);group.userData.mob=mob;}
+    const mob=w<=900;group.position.x=mob?0:3.05;group.position.y=0;ring.position.copy(group.position);ring2.position.copy(group.position);group.userData.mob=mob;}
   size();addEventListener('resize',size);
 
   let visible=true;new IntersectionObserver(([e])=>visible=e.isIntersecting).observe(canvas);
@@ -577,12 +643,22 @@ if(renderer){
     const t=clock.getElapsedTime(),p=window.__heroP||0;
     rx+=(ty*.5-rx)*.05;ry+=(tx*.8-ry)*.05;hover+=(hoverT-hover)*.08;spinCur+=(spin-spinCur)*.06;
     const intro=Math.min(1,t/1.8),e=1-Math.pow(1-intro,3);
+    const mob=group.userData.mob;
+    let open;
+    if(mob){
+      /* mobile: logo alone in the center -> aperture animation -> moves up for the content */
+      const a=Math.min(1,p/.5),ea=a*a*(3-2*a);
+      group.rotation.set(rx*.6+.15*Math.sin(t*.4)+Math.sin(ea*Math.PI)*.5,ry*.6+.3*Math.sin(t*.35),t*.1+spinCur+ea*Math.PI*2);
+      open=(1-e)*2.5+Math.sin(a*Math.PI)*.95+hover*.25+Math.sin(t*1.3)*.03;
+      group.position.y=ea*1.4;
+    } else {
     group.rotation.set(rx+.18*Math.sin(t*.3)+p*.9,ry+.35*Math.sin(t*.4)+p*1.4,t*.12+spinCur+p*1.2);
-    const open=(1-e)*2.5+p*1.6+hover*.25+Math.sin(t*1.3)*.03;
+    open=(1-e)*2.5+p*1.6+hover*.25+Math.sin(t*1.3)*.03;
+    }
     blades.forEach(b=>{b.position.copy(b.userData.base).addScaledVector(b.userData.dir,open);b.rotation.z=open*.35;b.rotation.x=Math.sin(t+b.userData.k)*.08*hover;});
-    const sc=(group.userData.mob?.62:1.12)*(1-p*.2);group.scale.setScalar(sc);
+    const sc=mob?(.95-Math.min(1,p/.5)*.45):1.12*(1-p*.2);group.scale.setScalar(sc);ring.position.copy(group.position);ring2.position.copy(group.position);
     ring.rotation.set(Math.PI/2.4+rx,ry*.5,t*.2);ring2.rotation.set(Math.PI/2.1-rx,t*-.1,0);
-    ring.scale.setScalar(1+p*.6);ring.material.opacity=.6*(1-p);
+    ring.scale.setScalar(mob?(.75+Math.sin(Math.min(1,p/.5)*Math.PI)*.5):1+p*.6);ring.material.opacity=mob?.6:.6*(1-p);
     points.rotation.y=t*.03+p;points.position.y=p*2;
     renderer.render(scene,camera);
   })();

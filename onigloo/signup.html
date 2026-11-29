@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" type="image/png" href="assets/favicon.png">
+<link rel="apple-touch-icon" href="assets/apple-touch.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Montserrat:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shared.css">
+<script src="shared.js"></script>
+<title>Sign up — Onigloo</title>
+<script src="data.js"></script>
+<style>
+.strength{height:5px;border-radius:5px;background:var(--line);margin:-8px 4px 6px;overflow:hidden}
+.strength i{display:block;height:100%;width:var(--w,0);background:var(--c,#d6455d);transition:width .3s,background .3s}
+.slabel{font-size:12px;color:var(--muted);margin:0 4px 14px}
+.lbl{font-size:13px;font-weight:700;margin:6px 2px 10px;display:block}
+.success{display:none;text-align:center}
+.success.show{display:block;animation:pop .6s cubic-bezier(.2,.8,.2,1)}
+@keyframes pop{from{opacity:0;transform:scale(.94)}}
+.success .ring{width:110px;height:110px;margin:0 auto 22px;border-radius:50%;background:#e3f6ea;display:grid;place-items:center}
+.success svg{width:56px;height:56px;stroke:var(--green);stroke-width:4;fill:none;stroke-linecap:round;stroke-dasharray:60;stroke-dashoffset:60;animation:draw .6s .3s forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.success .pos{font:400 64px/1 Anton,sans-serif;color:var(--purple);margin:8px 0}
+.steps-ind{display:flex;gap:6px;margin-bottom:22px}
+.steps-ind i{flex:1;height:4px;border-radius:4px;background:var(--line);transition:background .3s}
+.steps-ind i.on{background:var(--green)}
+.stage2{display:none}
+form.s2 .stage1{display:none}form.s2 .stage2{display:block;animation:pop .4s}
+.row{display:flex;gap:10px}
+.row .btn{flex:1}
+</style>
+</head>
+<body data-page="signup">
+<header id="oni-header"></header>
+<main class="auth">
+  <aside class="side purple" id="side">
+    <img class="bg" src="assets/group.jpg" alt="">
+    <h2 class="h">Build your next version</h2>
+    <p>Onigloo is the first social network focused on human and professional development. Join the waitlist and be among the first to stream, learn and teach.</p>
+  </aside>
+  <div class="panel">
+    <form id="f" novalidate>
+      <div id="formBody">
+        <h1 class="h" id="title">Join the waitlist</h1>
+        <p class="sub">Already have an account? <a href="login.html">Log in</a></p>
+        <div class="steps-ind"><i class="on"></i><i id="ind2"></i></div>
+        <div class="stage1">
+          <div class="seg" role="tablist" aria-label="Account type"><button type="button" data-role="learner" class="on">I want to learn</button><button type="button" data-role="instructor">I want to teach</button></div>
+          <div class="field"><input id="name" placeholder=" " autocomplete="name"><label for="name">Full name</label><span class="msg"></span></div>
+          <div class="field"><input id="email" type="email" placeholder=" " autocomplete="email"><label for="email">Email</label><span class="msg"></span></div>
+          <div class="field"><input id="pass" type="password" placeholder=" " autocomplete="new-password"><label for="pass">Password</label><button type="button" class="eye" data-eye="pass">Show</button><span class="msg"></span></div>
+          <div class="strength"><i id="sbar"></i></div><div class="slabel" id="slabel">Use 8+ characters with letters and numbers.</div>
+          <button class="btn green full" type="button" id="next">Continue →</button>
+        </div>
+        <div class="stage2">
+          <span class="lbl" id="areasLbl">Which areas interest you? <span style="color:var(--muted);font-weight:500">(pick at least one)</span></span>
+          <div class="chips" id="areas" style="margin-bottom:20px"></div>
+          <label class="check"><input type="checkbox" id="terms"> <span>I agree to the Terms of Use and Privacy Policy.</span></label>
+          <label class="check"><input type="checkbox" id="news" checked> <span>Send me launch news and early access invites.</span></label>
+          <div id="err"></div>
+          <div class="row"><button class="btn line" type="button" id="back">← Back</button><button class="btn green" type="submit" id="submit">Create account</button></div>
+        </div>
+      </div>
+      <div class="success" id="success">
+        <div class="ring"><svg viewBox="0 0 60 60"><path d="M16 31l10 10 19-21"/></svg></div>
+        <h1 class="h" style="font-size:40px">You're on the list!</h1>
+        <p class="sub" style="margin:10px 0 0" id="okText"></p>
+        <div class="pos" id="pos"></div>
+        <p class="sub">your position on the waitlist</p>
+        <a class="btn green full" href="account.html">Go to my account</a>
+      </div>
+    </form>
+  </div>
+</main>
+<a class="credit" href="../#work">← Portfolio project by Vitor Olipia</a>
+<script>
+(() => {
+  const $ = s => document.querySelector(s);
+  const q = new URLSearchParams(location.search);
+  if (OniAuth.current()) { location.replace('account.html'); return; }
+  let role = q.get('role') === 'instructor' ? 'instructor' : 'learner';
+  const picked = new Set(q.get('area') && ONI.areas[q.get('area')] ? [q.get('area')] : []);
+  const seg = [...document.querySelectorAll('.seg button')];
+  const setRole = r => { role = r; seg.forEach(b => b.classList.toggle('on', b.dataset.role === r));
+    $('#title').textContent = r === 'instructor' ? 'Become an instructor' : 'Join the waitlist';
+    $('#areasLbl').firstChild.textContent = r === 'instructor' ? 'Which areas will you teach? ' : 'Which areas interest you? ';
+    $('#side').classList.toggle('purple', r === 'instructor');
+    $('#side h2').textContent = r === 'instructor' ? 'Be the mentor the world needs' : 'Build your next version'; };
+  seg.forEach(b => b.addEventListener('click', () => setRole(b.dataset.role)));
+  setRole(role);
+  $('#areas').innerHTML = Object.entries(ONI.areas).map(([k, a]) => `<span class="chip ${picked.has(k) ? 'on' : ''}" data-k="${k}" role="checkbox" tabindex="0" aria-checked="${picked.has(k)}"><img src="assets/${a.icon}" alt="">${a.title}</span>`).join('');
+  $('#areas').addEventListener('click', e => { const c = e.target.closest('.chip'); if (!c) return; const k = c.dataset.k; picked.has(k) ? picked.delete(k) : picked.add(k); c.classList.toggle('on'); c.setAttribute('aria-checked', picked.has(k)); });
+  $('#areas').addEventListener('keydown', e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); e.target.click(); } });
+  document.querySelectorAll('[data-eye]').forEach(b => b.addEventListener('click', () => { const i = $('#' + b.dataset.eye); i.type = i.type === 'password' ? 'text' : 'password'; b.textContent = i.type === 'password' ? 'Show' : 'Hide'; }));
+  const score = p => (p.length >= 8) + /[a-z]/.test(p) + /[A-Z]/.test(p) + /\d/.test(p) + /[^\w]/.test(p) + (p.length >= 12);
+  $('#pass').addEventListener('input', e => { const s = score(e.target.value), lv = ['Too short', 'Weak', 'Weak', 'Okay', 'Good', 'Strong', 'Very strong'][s];
+    $('#sbar').style.setProperty('--w', s / 6 * 100 + '%'); $('#sbar').style.setProperty('--c', s < 3 ? '#d6455d' : s < 5 ? '#e9a23b' : '#38ad6d'); $('#slabel').textContent = e.target.value ? 'Strength: ' + lv : 'Use 8+ characters with letters and numbers.'; });
+  const fail = (id, msg) => { const f = $('#' + id).closest('.field'); f.classList.remove('err'); void f.offsetWidth; f.classList.toggle('err', !!msg); f.querySelector('.msg').textContent = msg || ''; return !msg; };
+  function v1() {
+    const n = $('#name').value.trim(), em = $('#email').value.trim(), p = $('#pass').value;
+    const a = fail('name', n.length < 2 ? 'Please enter your name.' : '');
+    const b = fail('email', !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em) ? 'Enter a valid email address.' : OniAuth.users().some(u => u.email === em.toLowerCase()) ? 'This email is already registered — log in instead.' : '');
+    const c = fail('pass', p.length < 8 || !/\d/.test(p) || !/[a-zA-Z]/.test(p) ? 'Use at least 8 characters with letters and numbers.' : '');
+    return a && b && c;
+  }
+  $('#next').addEventListener('click', () => { if (v1()) { $('#f').classList.add('s2'); $('#ind2').classList.add('on'); } });
+  $('#back').addEventListener('click', () => { $('#f').classList.remove('s2'); $('#ind2').classList.remove('on'); });
+  $('#f').addEventListener('keydown', e => { if (e.key === 'Enter' && !$('#f').classList.contains('s2') && e.target.tagName === 'INPUT') { e.preventDefault(); $('#next').click(); } });
+  $('#f').addEventListener('submit', async e => {
+    e.preventDefault(); const err = $('#err'); err.innerHTML = '';
+    if (!picked.size) { err.innerHTML = '<div class="notice err">Pick at least one area.</div>'; return; }
+    if (!$('#terms').checked) { err.innerHTML = '<div class="notice err">You need to accept the terms to continue.</div>'; return; }
+    const btn = $('#submit'); btn.disabled = true; btn.textContent = 'Creating…';
+    try {
+      await new Promise(r => setTimeout(r, 700));
+      const u = await OniAuth.register({ name: $('#name').value, email: $('#email').value, password: $('#pass').value, role, areas: [...picked] });
+      $('#formBody').style.display = 'none'; $('#success').classList.add('show');
+      $('#okText').textContent = `Welcome, ${u.name.split(' ')[0]}! We'll email ${u.email} when your access is ready.`;
+      let n = 0; const end = u.waitlist; const tick = () => { n = Math.min(end, n + Math.ceil(end / 30)); $('#pos').textContent = '#' + n.toLocaleString('en-US'); if (n < end) requestAnimationFrame(tick); }; tick();
+    } catch (x) { err.innerHTML = `<div class="notice err">${x.message}</div>`; btn.disabled = false; btn.textContent = 'Create account'; }
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" type="image/png" href="assets/favicon.png">
+<link rel="apple-touch-icon" href="assets/apple-touch.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Montserrat:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shared.css">
+<script src="shared.js"></script>
+<title>About — Onigloo</title>
+<script src="data.js"></script>
+<style>
+.ab-hero{position:relative;overflow:hidden;background:var(--ink);color:#fff;padding:110px 0 130px;text-align:center}
+.ab-hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.32;transform:scale(1.1);animation:kb 24s ease-in-out infinite alternate}
+.ab-hero::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 20% 30%,rgba(56,173,109,.35),transparent 45%),radial-gradient(circle at 80% 70%,rgba(107,91,206,.4),transparent 45%)}
+.ab-hero .wrap{position:relative;z-index:1}
+.ab-hero h1{font-size:clamp(46px,7vw,104px)}
+.ab-hero h1 span{display:inline-block;opacity:0;transform:translateY(50px);animation:up .9s cubic-bezier(.2,.8,.2,1) forwards;animation-delay:var(--d)}
+@keyframes up{to{opacity:1;transform:none}}
+.ab-hero p{font-size:clamp(17px,1.7vw,22px);max-width:720px;margin:18px auto 0;line-height:1.55;opacity:.92}
+.sec{padding:90px 0 0}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:50px;align-items:center}
+.two h2{font-size:clamp(34px,4.4vw,62px);color:var(--green)}
+.two p{color:var(--muted);font-size:17px;line-height:1.7;margin-top:16px}
+.two p b{color:var(--ink)}
+.stack{position:relative;height:420px}
+.stack img{position:absolute;border-radius:28px;object-fit:cover;box-shadow:0 30px 60px rgba(30,40,90,.18)}
+.stack img:nth-child(1){width:66%;height:70%;left:0;top:0}
+.stack img:nth-child(2){width:52%;height:58%;right:0;bottom:0;border:8px solid var(--light)}
+.how3{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:40px}
+.hcard{background:#fff;border-radius:30px;padding:32px 28px;position:relative;overflow:hidden}
+.hcard .n{font:400 70px/1 Anton,sans-serif;color:#ece9ff;position:absolute;right:20px;top:14px}
+.hcard b{display:block;font:400 30px/1 Anton,sans-serif;text-transform:uppercase;color:var(--purple);margin-bottom:10px;position:relative}
+.hcard p{color:var(--muted);line-height:1.6;position:relative}
+.center{text-align:center}
+.center h2{font-size:clamp(34px,4.4vw,62px)}
+.who{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-top:40px}
+.wcard{border-radius:34px;padding:40px;color:#fff;position:relative;overflow:hidden;min-height:300px;display:flex;flex-direction:column;justify-content:flex-end}
+.wcard img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.3;mix-blend-mode:luminosity;transition:transform 1s}
+.wcard:hover img{transform:scale(1.06)}
+.wcard>*{position:relative}
+.wcard.g{background:linear-gradient(140deg,#3bb373,#1a653c)}.wcard.p{background:linear-gradient(140deg,#8776f1,#4c3db3)}
+.wcard h3{font:400 clamp(30px,3vw,44px)/1 Anton,sans-serif;text-transform:uppercase;margin-bottom:12px}
+.wcard ul{list-style:none;margin:0 0 22px;display:grid;gap:6px;opacity:.95}
+.wcard li::before{content:"✓  "}
+.wcard .btn{align-self:flex-start}
+.areas{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:36px}
+.ar{background:#fff;border-radius:24px;padding:22px 16px;text-align:center;text-decoration:none;color:var(--green);font-weight:700;transition:transform .3s,color .3s,box-shadow .3s}
+.ar:hover{transform:translateY(-6px);color:var(--purple);box-shadow:0 20px 40px rgba(30,40,90,.1)}
+.ar img{width:58px;height:58px;margin:0 auto 10px}
+.final{margin-top:90px;background:linear-gradient(180deg,#6b5bce,#8776f1);border-radius:40px;color:#fff;padding:60px 40px;text-align:center}
+.final h2{font-size:clamp(32px,4vw,56px)}
+.final p{margin:12px 0 26px;font-size:18px}
+@media(max-width:860px){.two,.who{grid-template-columns:1fr}.how3{grid-template-columns:1fr}.areas{grid-template-columns:repeat(2,1fr)}.stack{height:320px}}
+</style>
+</head>
+<body data-page="about">
+<header id="oni-header"></header>
+<main>
+  <section class="ab-hero">
+    <img src="assets/group.jpg" alt="">
+    <div class="wrap">
+      <h1 class="h"><span style="--d:.05s">About</span> <span style="--d:.18s">Onigloo</span></h1>
+      <p class="r" style="--d:.3s">The first social network focused on human and professional development — a streaming platform where experts teach, learners grow and everyone connects.</p>
+    </div>
+  </section>
+
+  <section class="sec wrap two">
+    <div>
+      <h2 class="h r">Why an igloo?</h2>
+      <p class="r" style="--d:.08s">An igloo is built block by block, by people working together — and it keeps everyone warm inside. <b>That's Onigloo:</b> while out there it's every person for themselves, in here everyone comes together to grow.</p>
+      <p class="r" style="--d:.14s">We are the <b>bridge between who you are today and who you can become.</b> Here, knowledge and practice walk together.</p>
+    </div>
+    <div class="stack r"><img src="assets/e-cafe.jpg" alt="Onigloo community"><img src="assets/p-duo.jpg" alt="Mentors on stage"></div>
+  </section>
+
+  <section class="sec wrap">
+    <div class="center"><h2 class="h r">How it works</h2></div>
+    <div class="how3">
+      <div class="hcard r"><span class="n">01</span><b>Stream</b><p>Watch programs and live sessions from experts across eight areas of development, on any device.</p></div>
+      <div class="hcard r" style="--d:.08s"><span class="n">02</span><b>Connect</b><p>Create your profile, follow mentors and join communities of people with the same purpose.</p></div>
+      <div class="hcard r" style="--d:.16s"><span class="n">03</span><b>Grow</b><p>Follow personalized learning tracks, offer your services and build your next version.</p></div>
+    </div>
+  </section>
+
+  <section class="sec wrap">
+    <div class="center"><h2 class="h r">Made for two kinds of people</h2></div>
+    <div class="who">
+      <div class="wcard g r"><img src="assets/e-audience.jpg" alt=""><h3>Learners</h3><ul><li>Experts from many fields</li><li>Personalized learning tracks</li><li>Community and networking</li></ul><a class="btn light" href="signup.html">Join the waitlist</a></div>
+      <div class="wcard p r" style="--d:.1s"><img src="assets/p-speaker-woman.jpg" alt=""><h3>Instructors</h3><ul><li>Create personalized tracks</li><li>Record classes in a simple, genuine way</li><li>Launch your program and build your community</li></ul><a class="btn light" href="signup.html?role=instructor" style="color:var(--purple)">Become an instructor</a></div>
+    </div>
+  </section>
+
+  <section class="sec wrap">
+    <div class="center"><h2 class="h r">Eight areas, one place</h2></div>
+    <div class="areas" id="areas"></div>
+    <div class="final r"><h2 class="h">Connect, share, grow.</h2><p>Be among the first to join Onigloo.</p><a class="btn dark" href="signup.html">Officially start your journey</a></div>
+  </section>
+</main>
+<footer id="oni-footer"></footer>
+<a class="credit" href="../#work">← Portfolio project by Vitor Olipia</a>
+<script>
+document.getElementById('areas').innerHTML = Object.entries(ONI.areas).map(([k, a], i) => `<a class="ar r" style="--d:${(i % 4) * .06}s" href="area.html?a=${k}"><img src="assets/${a.icon}" alt="">${a.title}</a>`).join('');
+</script>
+</body>
+</html>
