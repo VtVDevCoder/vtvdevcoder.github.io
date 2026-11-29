@@ -265,6 +265,22 @@ body.nav-on #nav{transform:translate(-50%,0)}
 .quest li::before{content:"□";flex:none}
 .quest li.ok{color:#e2e8f0}.quest li.ok::before{content:"■";color:#22c55e}
 
+/* ---------- WORK ---------- */
+#work .wrap{position:relative}
+.proj{display:grid;grid-template-columns:1.15fr .85fr;gap:48px;align-items:center;margin-top:40px}
+.shot{position:relative;display:block;border-radius:22px;overflow:hidden;border:1px solid #1b2336;box-shadow:0 40px 100px rgba(0,0,0,.5),0 0 120px rgba(56,173,109,.12);transform:perspective(1200px) rotateY(var(--ry,-6deg)) rotateX(var(--rx,3deg));transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+.shot:hover{--ry:0deg;--rx:0deg}
+.shot .bar{display:flex;gap:6px;align-items:center;padding:10px 14px;background:#0d121d;border-bottom:1px solid #1b2336;font:12px "JetBrains Mono",monospace;color:#6b7690}
+.shot .bar i{width:10px;height:10px;border-radius:50%;background:#2a2f3c}
+.shot .bar span{margin-left:10px}
+.shot img{display:block;width:100%;transition:transform 1.2s cubic-bezier(.2,.8,.2,1)}
+.shot:hover img{transform:scale(1.04)}
+.proj h3{font-size:clamp(30px,3.6vw,46px);letter-spacing:-.03em;margin:6px 0 12px}
+.proj p{color:var(--muted);font-size:16.5px;line-height:1.65}
+.proj .tags{margin:20px 0 26px}
+.proj .ic{font:600 12px "JetBrains Mono",monospace;color:#4ade80;letter-spacing:.12em;text-transform:uppercase}
+@media (max-width:860px){.proj{grid-template-columns:1fr;gap:28px}.shot{--ry:0deg;--rx:0deg}}
+
 /* ---------- RÉSUMÉ ---------- */
 #cv .grid{display:grid;grid-template-columns:.8fr 1.2fr;gap:64px;align-items:start}
 .photo{aspect-ratio:4/5;border-radius:28px;overflow:hidden;background:linear-gradient(160deg,#0f1524,#080b12);border:1px solid #1b2336;display:grid;place-items:center;position:sticky;top:110px}
@@ -359,7 +375,7 @@ footer code{color:var(--fg)}
 <div id="bar"><i></i></div>
 <div id="hud"><small>journey</small><b id="chap">01</b></div>
 <nav id="nav">
-  <a href="#journey">Journey</a><a href="#today">Stack</a><a href="#backend">Back-end</a><a href="#mobile">Mobile</a><a href="#game">Games</a><a href="#cv">Résumé</a>
+  <a href="#journey">Journey</a><a href="#today">Stack</a><a href="#backend">Back-end</a><a href="#mobile">Mobile</a><a href="#game">Games</a><a href="#work">Work</a><a href="#cv">Résumé</a>
 </nav>
 
 <!-- HERO -->
@@ -622,6 +638,27 @@ footer code{color:var(--fg)}
     <div class="toast" id="toast"><small><i>✓</i> challenge overcome · <span id="tn">1/8</span></small><b id="tt"></b><p id="td"></p></div>
     <div class="quest" id="quest"><h6>CHALLENGES</h6><ul id="qlist"></ul></div>
     <div class="win gend" data-win=".95,.975,2,2">LEVEL COMPLETE<small>I also build games with Godot, GDScript and C#.</small></div>
+  </div>
+</section>
+
+<!-- WORK -->
+<section id="work" class="ch pro" data-theme="pro" data-ch="">
+  <div class="wrap">
+    <p class="eyebrow r">selected work</p>
+    <h2 class="mid r">Real projects, <span class="grad">brought to life.</span></h2>
+    <div class="proj">
+      <a class="shot r" href="onigloo/" aria-label="Open the Onigloo landing page">
+        <div class="bar"><i></i><i></i><i></i><span>onigloo / landing page</span></div>
+        <img src="onigloo/assets/preview.jpg" alt="Onigloo landing page preview" loading="lazy">
+      </a>
+      <div>
+        <span class="ic r">landing page · Onigloo</span>
+        <h3 class="r">Onigloo</h3>
+        <p class="r" style="--d:.08s">Landing page for Onigloo, the first social network focused on human and professional development. Rebuilt in English with scroll-driven storytelling: an igloo that opens into the official video, an interactive expert menu, looping showcase rows, a sticky step-by-step mentor journey and an igloo finale.</p>
+        <div class="tags r" style="--d:.12s"><span>HTML</span><span>CSS</span><span>JavaScript</span><span>Scroll animation</span><span>Responsive</span></div>
+        <a class="btn main mag r" href="onigloo/" style="--d:.16s">View live project →</a>
+      </div>
+    </div>
   </div>
 </section>
 
