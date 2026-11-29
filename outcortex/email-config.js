@@ -8,5 +8,5 @@
 window.OC_EMAIL = {
   publicKey: 'W9D-tcVQkZBCb5zXa',
   serviceId: 'service_v5gwlq3',
-  templateId: ''
+  templateId: 'template_a0hwrym'
 };
