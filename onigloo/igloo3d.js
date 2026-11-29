@@ -72,17 +72,27 @@ export function igloo(canvas, opts = {}) {
   }
 
   /* dome */
+  const TR = 1.02;
   const R = 2, T = .3, ROWS = 6, dEl = (Math.PI / 2) / (ROWS + .55), GAP = .009;
   for (let i = 0; i < ROWS; i++) {
     const e0 = i * dEl, e1 = (i + 1) * dEl, ring = Math.cos((e0 + e1) / 2);
     const count = Math.max(5, Math.round(2 * Math.PI * ring / (dEl * 1.75)));
     const step = Math.PI * 2 / count, off = -step / 2 + (i % 2) * step / 2;
     const gu = GAP / Math.max(ring, .3);
+    // half-angle of the tunnel opening at this row (0 when the row is above the tunnel)
+    const y0 = R * Math.sin(e0), y1 = R * Math.sin(e1), hw = (y0 < TR && y1 < TR + .1) ? Math.sqrt(TR * TR - y0 * y0) : 0;
+    const dw = hw ? Math.asin(Math.min(1, hw / ((R - T) * Math.cos(e0)))) : 0;
     for (let j = 0; j < count; j++) {
-      const u0 = off + j * step, mid = u0 + step / 2;
-      const d = Math.atan2(Math.sin(mid), Math.cos(mid));
-      if (i < 3 && Math.abs(d) < .52) continue;
-      addBlock(solid(SPH, R - T, R, u0 + gu, u0 + step - gu, e0 + GAP, e1 - GAP), i);
+      let a0 = off + j * step + gu, a1 = off + (j + 1) * step - gu;
+      // normalise so the door (u = 0) sits in the middle of the range
+      const mid = Math.atan2(Math.sin((a0 + a1) / 2), Math.cos((a0 + a1) / 2)), half = (a1 - a0) / 2;
+      a0 = mid - half; a1 = mid + half;
+      if (dw && a1 > -dw && a0 < dw) {                             // block overlaps the opening
+        if (a0 >= -dw && a1 <= dw) continue;                       // fully inside it
+        if (a1 > dw) a0 = dw + gu; else a1 = -dw - gu;             // trim to the tunnel edge
+        if (a1 - a0 < .05) continue;
+      }
+      addBlock(solid(SPH, R - T, R, a0, a1, e0 + GAP, e1 - GAP, Math.max(2, Math.round((a1 - a0) / step * 6)), 3), i);
     }
   }
   const eTop = ROWS * dEl;
@@ -90,12 +100,19 @@ export function igloo(canvas, opts = {}) {
   addBlock(solid(SPH, R - T, R, 0, Math.PI * 2, Math.PI / 2 - .1, Math.PI / 2, 16, 1, .01), ROWS + 1);
 
   /* tunnel */
-  const TR = 1.02, TT = .26, Z0 = R * .74, TL = 1.02, AROUND = 5, ALONG = 3;
+  const TT = .26, Z0 = R * .7, TL = 1.02, AROUND = 5, ALONG = 3;
   for (let l = 0; l < ALONG; l++) for (let a = 0; a < AROUND; a++) {
     const st = Math.PI / AROUND;
     const z0 = Z0 + l * TL / ALONG + GAP, z1 = Z0 + (l + 1) * TL / ALONG - GAP;
     addBlock(solid(ARCH, TR - TT, TR, a * st + GAP * 1.4, (a + 1) * st - GAP * 1.4, z0, z1, 4, 2), l);
   }
+
+  /* flat snow floor inside the dome and the tunnel (level, nothing sticking out) */
+  const floorMat = new THREE.MeshStandardMaterial({ color: 0xe9eef9, roughness: .9, bumpMap: snowTex, bumpScale: .6 });
+  const floor = new THREE.Mesh(new THREE.CircleGeometry(R - T + .02, 48), floorMat);
+  floor.rotation.x = -Math.PI / 2; floor.position.y = .01; world.add(floor);
+  const tfloor = new THREE.Mesh(new THREE.PlaneGeometry((TR - TT) * 2, TL + .1), floorMat);
+  tfloor.rotation.x = -Math.PI / 2; tfloor.position.set(0, .011, Z0 + TL / 2); world.add(tfloor);
 
   /* floating green logo inside */
   const logoMat = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide });
@@ -179,6 +196,7 @@ export function igloo(canvas, opts = {}) {
       b.material.emissive.copy(tint).multiplyScalar(u.glow * .45);
     });
 
+    floor.visible = tfloor.visible = build > .5;
     const d = mode === 'hero' ? Math.min(1, Math.max(0, (build - 1.8) / .8)) : Math.min(1, Math.max(0, (p - .45) / .4));
     logoMat.opacity = d; glow.material.opacity = d * (.7 + Math.sin(t * 2) * .2); inner.intensity = d * 4;
     logo.scale.setScalar(.7 + d * .3);

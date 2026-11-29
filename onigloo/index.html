@@ -187,18 +187,18 @@ header.solid .btn.light{background:var(--green);color:#fff}
 .step span{display:block;font-size:clamp(16px,1.5vw,21px);line-height:1.4;margin-top:4px}
 .bar{position:relative;height:4px;border-radius:4px;background:#dcd8f3;margin:20px 0 0 90px;overflow:hidden}
 .bar u{position:absolute;inset:0;background:linear-gradient(90deg,var(--purple),var(--green));transform-origin:left;transform:scaleX(var(--sp,0))}
-.collage{--g:14px;--w:min(calc((100% - 2*var(--g))/3),calc((100vh - 200px)/2.9));display:flex;gap:var(--g);justify-content:center;align-items:flex-start}
-.collage .col{width:var(--w);display:flex;flex-direction:column;gap:var(--g)}
-.collage .c2{margin-top:52px}.collage .c3{margin-top:20px}
-.collage img{width:100%;height:auto;border-radius:18px;box-shadow:0 14px 34px rgba(30,40,90,.14);opacity:0;transform:translateY(40px) scale(.96);transition:opacity .8s,transform 1s cubic-bezier(.2,.8,.2,1),box-shadow .4s}
+.collage{--H:min(calc(100vh - 170px),680px);height:var(--H);display:flex;flex-direction:column;gap:12px}
+.collage .rw{display:flex;gap:14px;align-items:flex-start;height:calc(var(--H)*var(--h) - 9px);flex:none}
+.collage img{object-fit:cover;border-radius:18px;box-shadow:0 14px 34px rgba(30,40,90,.15);border:3px solid #fff;opacity:0;transform:translateX(-70px) rotate(-2deg) scale(.95);transition:opacity .8s,transform 1s cubic-bezier(.2,.8,.2,1),box-shadow .4s}
+.collage img:nth-child(2){transform:translateX(70px) rotate(2deg) scale(.95)}
 .collage img.show{opacity:1;transform:none}
-.collage img.show:hover{transform:translateY(-4px);box-shadow:0 22px 44px rgba(30,40,90,.2)}
+.collage img.show:hover{transform:translateY(-4px) scale(1.02);box-shadow:0 22px 44px rgba(30,40,90,.22)}
 
 /* ---------- together ---------- */
 #together{position:relative;height:240vh;background:var(--light)}
 #together .stage{position:sticky;top:0;height:100vh;overflow:hidden;display:flex;flex-direction:column;align-items:center}
 #together h2{text-align:center;font-size:clamp(26px,3.8vw,56px);padding:11vh 20px 3vh;max-width:1100px;transform:translateY(calc(var(--p,0)*-8vh))}
-.group{position:relative;width:min(1180px,100% - 32px);flex:1;border-radius:30px 30px 0 0;overflow:hidden}
+.group{position:relative;width:100%;flex:1;border-radius:0;overflow:hidden}
 .group img{width:100%;height:100%;object-fit:cover;object-position:50% 30%;transform:scale(calc(1.15 - var(--p,0)*.15))}
 .group::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,rgba(242,245,250,.9),transparent 22%),radial-gradient(circle at 10% 30%,rgba(168,85,247,.45),transparent 40%),radial-gradient(circle at 90% 30%,rgba(168,85,247,.45),transparent 40%)}
 .igloo-end{position:absolute;left:50%;bottom:0;z-index:3;width:min(1100px,130vw);transform:translate(-50%,calc(40% - var(--p,0)*40%))}
@@ -206,7 +206,8 @@ header.solid .btn.light{background:var(--green);color:#fff}
 .igloo-end img{display:block;width:100%}
 .igloo-end i{position:absolute;left:50%;top:58%;width:13%;aspect-ratio:1;transform:translate(-50%,-50%) scale(calc(.4 + var(--p,0)*.6));background:#fff;-webkit-mask:url(assets/logo.png) center/contain no-repeat;mask:url(assets/logo.png) center/contain no-repeat;opacity:var(--p,0);filter:drop-shadow(0 0 20px #fff)}
 .igloo-end .door-glow{position:absolute;left:50%;top:62%;width:22%;height:30%;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(rgba(135,118,241,.55),transparent 70%);opacity:var(--p,0)}
-.dark-floor{position:absolute;left:0;right:0;bottom:0;height:22vh;background:var(--ink);z-index:2}
+.dark-floor{display:none}
+.group::after{content:"";position:absolute;inset:0;z-index:2;background:linear-gradient(180deg,transparent 35%,rgba(18,18,18,.55) 62%,#121212 96%)}
 
 /* ---------- footer ---------- */
 footer{background:var(--light);padding:70px 0 40px;border-top:1px solid #e2e6ee}
@@ -248,8 +249,8 @@ footer{background:var(--light);padding:70px 0 40px;border-top:1px solid #e2e6ee}
   #steps .wrap{grid-template-columns:1fr}
   .step{opacity:1;transform:none}.step i{width:52px;height:52px;font-size:20px}.step{grid-template-columns:56px 1fr}
   .bar{display:none}
-  .collage{--g:10px;--w:calc((100% - 2*var(--g))/3)}
-  .collage .c2{margin-top:30px}.collage .c3{margin-top:12px}
+  .collage{--H:min(150vw,640px)}
+  .collage .rw{gap:10px}
   .cols{grid-template-columns:1fr 1fr}
   .float.in{opacity:.55}
   .ball{opacity:.5;right:-90px}
@@ -439,9 +440,10 @@ body.menu-open .mmenu nav a:nth-child(1){transition-delay:.25s}body.menu-open .m
         <div class="bar"><u id="stepBar"></u></div>
       </div>
       <div class="collage" id="collage">
-        <div class="col"><img src="assets/e-talk.jpg" alt="Mentors talking"><img src="assets/e-expert.jpg" alt="Expert teaching"><img src="assets/e-stage.jpg" alt="Speaker on stage"></div>
-        <div class="col c2"><img src="assets/e-cafe.jpg" alt="Community at a café"><img src="assets/e-room.jpg" alt="Event room"></div>
-        <div class="col c3"><img src="assets/e-teacher.jpg" alt="Instructor"><img src="assets/e-speaker.jpg" alt="Speaker"><img src="assets/e-audience.jpg" alt="Audience"></div>
+        <div class="rw" style="--h:.23"><img src="assets/e-talk.jpg" alt="Mentors talking" style="width:43%;height:86%;margin-top:3%"><img src="assets/e-cafe.jpg" alt="Community at a café" style="width:53%;height:100%"></div>
+        <div class="rw" style="--h:.26"><img src="assets/e-expert.jpg" alt="Expert teaching" style="width:31%;height:100%;margin-left:-1%"><img src="assets/e-room.jpg" alt="Event room" style="width:52%;height:100%"></div>
+        <div class="rw" style="--h:.24"><img src="assets/e-stage.jpg" alt="Speaker on stage" style="width:45%;height:92%;margin-left:-4%"><img src="assets/e-audience.jpg" alt="Audience" style="width:52%;height:100%;margin-top:1%"></div>
+        <div class="rw" style="--h:.27"><img src="assets/e-speaker.jpg" alt="Speaker" style="width:30%;height:86%"><img src="assets/e-teacher.jpg" alt="Instructor" style="width:60%;height:100%;margin-top:4%"></div>
       </div>
     </div>
   </div>
