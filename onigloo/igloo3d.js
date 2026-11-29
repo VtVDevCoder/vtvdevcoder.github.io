@@ -31,6 +31,8 @@ export function igloo(canvas, opts = {}) {
 
   /* a block between two radii, swept over a (u,v) range: outer, inner and 4 side faces */
   function solid(P, r0, r1, u0, u1, v0, v1, nu = 6, nv = 3, bevel = .028) {
+    // u0 / u1 may be numbers or functions (r, v) -> angle, so a block can follow the tunnel's curve
+    const U0 = typeof u0 === 'function' ? u0 : () => u0, U1 = typeof u1 === 'function' ? u1 : () => u1;
     const pos = [], idx = [];
     const grid = (fn, a, b, flip) => {
       const base = pos.length / 3;
@@ -41,13 +43,13 @@ export function igloo(canvas, opts = {}) {
       }
     };
     const L = (a, b, t) => a + (b - a) * t;
-    const outer = (s, t) => { const e = Math.min(s, 1 - s, t, 1 - t), k = Math.min(1, e / .12); return P(L(r1 - bevel, r1, Math.sin(k * Math.PI / 2)), L(u0, u1, s), L(v0, v1, t)); };
+    const outer = (s, t) => { const e = Math.min(s, 1 - s, t, 1 - t), k = Math.min(1, e / .12), r = L(r1 - bevel, r1, Math.sin(k * Math.PI / 2)), v = L(v0, v1, t); return P(r, L(U0(r, v), U1(r, v), s), v); };
     grid(outer, nu, nv, false);
-    grid((s, t) => P(r0, L(u0, u1, s), L(v0, v1, t)), nu, nv, true);
-    grid((s, t) => P(L(r0, r1 - bevel, t), L(u0, u1, s), v0), nu, 1, true);
-    grid((s, t) => P(L(r0, r1 - bevel, t), L(u0, u1, s), v1), nu, 1, false);
-    grid((s, t) => P(L(r0, r1 - bevel, t), u0, L(v0, v1, s)), nv, 1, false);
-    grid((s, t) => P(L(r0, r1 - bevel, t), u1, L(v0, v1, s)), nv, 1, true);
+    grid((s, t) => { const v = L(v0, v1, t); return P(r0, L(U0(r0, v), U1(r0, v), s), v); }, nu, nv, true);
+    grid((s, t) => { const r = L(r0, r1 - bevel, t); return P(r, L(U0(r, v0), U1(r, v0), s), v0); }, nu, 1, true);
+    grid((s, t) => { const r = L(r0, r1 - bevel, t); return P(r, L(U0(r, v1), U1(r, v1), s), v1); }, nu, 1, false);
+    grid((s, t) => { const r = L(r0, r1 - bevel, t), v = L(v0, v1, s); return P(r, U0(r, v), v); }, nv, 1, false);
+    grid((s, t) => { const r = L(r0, r1 - bevel, t), v = L(v0, v1, s); return P(r, U1(r, v), v); }, nv, 1, true);
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
     g.setIndex(idx); g.computeVertexNormals();
@@ -66,7 +68,7 @@ export function igloo(canvas, opts = {}) {
     const n = c.clone().setY(c.y * .6).normalize();
     m.position.copy(c);
     m.userData = { home: c.clone(), n, row, delay: row * .12 + Math.random() * .35,
-      from: c.clone().addScaledVector(n, rnd(2.5, 5)).add(new THREE.Vector3(rnd(-1, 1), rnd(2.5, 5.5), rnd(-1, 1))),
+      from: mode === 'hero' ? c.clone().addScaledVector(n, rnd(2.5, 5)).add(new THREE.Vector3(rnd(-1, 1), rnd(2.5, 5.5), rnd(-1, 1))) : c.clone().addScaledVector(n, rnd(.5, 1.3)).add(new THREE.Vector3(rnd(-.4, .4), rnd(1.4, 2.6), rnd(-.4, .4))),
       spin: new THREE.Euler(rnd(-2, 2), rnd(-2, 2), rnd(-2, 2)), pop: 0, glow: 0, wave: -1 };
     world.add(m); blocks.push(m);
   }
@@ -79,20 +81,22 @@ export function igloo(canvas, opts = {}) {
     const count = Math.max(5, Math.round(2 * Math.PI * ring / (dEl * 1.75)));
     const step = Math.PI * 2 / count, off = -step / 2 + (i % 2) * step / 2;
     const gu = GAP / Math.max(ring, .3);
-    // half-angle of the tunnel opening at this row (0 when the row is above the tunnel)
-    const y0 = R * Math.sin(e0), y1 = R * Math.sin(e1), hw = (y0 < TR && y1 < TR + .1) ? Math.sqrt(TR * TR - y0 * y0) : 0;
-    const dw = hw ? Math.asin(Math.min(1, hw / ((R - T) * Math.cos(e0)))) : 0;
+    // the tunnel's outer edge, as an azimuth angle on the dome at radius r and elevation v
+    const edge = (r, v) => { const y = r * Math.sin(v); if (y >= TR) return 0; return Math.asin(Math.min(.999, Math.sqrt(TR * TR - y * y) / (r * Math.cos(v)))) + gu; };
+    const cut = R * Math.sin(e0) < TR;                                // this row meets the tunnel
     for (let j = 0; j < count; j++) {
       let a0 = off + j * step + gu, a1 = off + (j + 1) * step - gu;
-      // normalise so the door (u = 0) sits in the middle of the range
       const mid = Math.atan2(Math.sin((a0 + a1) / 2), Math.cos((a0 + a1) / 2)), half = (a1 - a0) / 2;
       a0 = mid - half; a1 = mid + half;
-      if (dw && a1 > -dw && a0 < dw) {                             // block overlaps the opening
-        if (a0 >= -dw && a1 <= dw) continue;                       // fully inside it
-        if (a1 > dw) a0 = dw + gu; else a1 = -dw - gu;             // trim to the tunnel edge
-        if (a1 - a0 < .05) continue;
+      let U0 = a0, U1 = a1;
+      const overTunnel = R * Math.sin(e1) > TR && a0 < 0 && a1 > 0;  // block bridging the top of the tunnel stays whole
+      if (cut && !overTunnel && a1 > -edge(R, e0) && a0 < edge(R, e0)) {
+        const top = edge(R - T, e1 - GAP);                           // narrowest part of the opening in this row
+        if (a0 >= -top && a1 <= top) continue;                        // block lies inside the doorway
+        if (mid > 0) U0 = (r, v) => Math.min(a1 - .02, Math.max(a0, edge(r, v)));
+        else U1 = (r, v) => Math.max(a0 + .02, Math.min(a1, -edge(r, v)));
       }
-      addBlock(solid(SPH, R - T, R, a0, a1, e0 + GAP, e1 - GAP, Math.max(2, Math.round((a1 - a0) / step * 6)), 3), i);
+      addBlock(solid(SPH, R - T, R, U0, U1, e0 + GAP, e1 - GAP, Math.max(3, Math.round((a1 - a0) / step * 6)), 4), i);
     }
   }
   const eTop = ROWS * dEl;
@@ -106,13 +110,6 @@ export function igloo(canvas, opts = {}) {
     const z0 = Z0 + l * TL / ALONG + GAP, z1 = Z0 + (l + 1) * TL / ALONG - GAP;
     addBlock(solid(ARCH, TR - TT, TR, a * st + GAP * 1.4, (a + 1) * st - GAP * 1.4, z0, z1, 4, 2), l);
   }
-
-  /* flat snow floor inside the dome and the tunnel (level, nothing sticking out) */
-  const floorMat = new THREE.MeshStandardMaterial({ color: 0xe9eef9, roughness: .9, bumpMap: snowTex, bumpScale: .6 });
-  const floor = new THREE.Mesh(new THREE.CircleGeometry(R - T + .02, 48), floorMat);
-  floor.rotation.x = -Math.PI / 2; floor.position.y = .01; world.add(floor);
-  const tfloor = new THREE.Mesh(new THREE.PlaneGeometry((TR - TT) * 2, TL + .1), floorMat);
-  tfloor.rotation.x = -Math.PI / 2; tfloor.position.set(0, .011, Z0 + TL / 2); world.add(tfloor);
 
   /* floating green logo inside */
   const logoMat = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide });
@@ -196,7 +193,6 @@ export function igloo(canvas, opts = {}) {
       b.material.emissive.copy(tint).multiplyScalar(u.glow * .45);
     });
 
-    floor.visible = tfloor.visible = build > .5;
     const d = mode === 'hero' ? Math.min(1, Math.max(0, (build - 1.8) / .8)) : Math.min(1, Math.max(0, (p - .45) / .4));
     logoMat.opacity = d; glow.material.opacity = d * (.7 + Math.sin(t * 2) * .2); inner.intensity = d * 4;
     logo.scale.setScalar(.7 + d * .3);

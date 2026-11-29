@@ -97,11 +97,13 @@
   <section class="sec wrap">
     <div class="center"><h2 class="h r">Eight areas, one place</h2></div>
     <div class="areas" id="areas"></div>
+    <div class="sec" id="legal" style="padding-top:70px"><div class="center"><h2 class="h r" style="font-size:clamp(28px,3vw,42px)">Terms &amp; privacy</h2></div>
+      <p class="r" style="max-width:760px;margin:16px auto 0;color:var(--muted);line-height:1.7;text-align:center">This is a portfolio demo of the Onigloo website. Accounts created here are stored only in your own browser (localStorage) and are never sent to a server. You can delete your demo account at any time from <a href="account.html" style="color:var(--purple)">My account</a>.</p></div>
     <div class="final r"><h2 class="h">Connect, share, grow.</h2><p>Be among the first to join Onigloo.</p><a class="btn dark" href="signup.html">Officially start your journey</a></div>
   </section>
 </main>
 <footer id="oni-footer"></footer>
-<a class="credit" href="../#work">← Portfolio project by Vitor Olipia</a>
+<a class="credit" href="../#work" aria-label="Back to Vitor Olipia's portfolio"><span class="ar">←</span><span class="tx">Portfolio project by Vitor Olipia</span></a>
 <script>
 document.getElementById('areas').innerHTML = Object.entries(ONI.areas).map(([k, a], i) => `<a class="ar r" style="--d:${(i % 4) * .06}s" href="area.html?a=${k}"><img src="assets/${a.icon}" alt="">${a.title}</a>`).join('');
 </script>

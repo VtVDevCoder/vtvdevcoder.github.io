@@ -25,7 +25,7 @@
 .badge{justify-self:center;width:min(300px,60vw);aspect-ratio:1;border-radius:42px;background:#fff;display:grid;place-items:center;box-shadow:0 40px 80px rgba(0,0,0,.25);animation:float 6s ease-in-out infinite;transform-style:preserve-3d}
 .badge img{width:58%;transition:transform .5s cubic-bezier(.3,1.6,.5,1)}
 .badge:hover img{transform:scale(1.12) rotate(-6deg)}
-.badge .ft{font:400 clamp(60px,8vw,110px)/1 Anton,sans-serif;color:var(--purple);text-transform:uppercase;text-align:center;padding:20px}
+.badge .ft{font:400 clamp(48px,7vw,96px)/.95 Anton,sans-serif;max-width:100%;overflow:hidden;color:var(--purple);text-transform:uppercase;text-align:center;padding:20px}
 @keyframes float{50%{transform:translateY(-14px) rotate(1.5deg)}}
 .wave{position:absolute;left:0;right:0;bottom:-1px;height:70px;background:var(--light);clip-path:ellipse(70% 100% at 50% 100%)}
 .how{padding:80px 0 20px}
@@ -72,7 +72,7 @@
 <header id="oni-header"></header>
 <main id="app"></main>
 <footer id="oni-footer"></footer>
-<a class="credit" href="../#work">← Portfolio project by Vitor Olipia</a>
+<a class="credit" href="../#work" aria-label="Back to Vitor Olipia's portfolio"><span class="ar">←</span><span class="tx">Portfolio project by Vitor Olipia</span></a>
 <script>
 (() => {
   const slug = new URLSearchParams(location.search).get('a');
@@ -84,6 +84,8 @@
     return;
   }
   const isF = d.kind === 'feature';
+  // long words break in the middle and continue on the next line, so they never leave the card
+  const splitWord = w => { if (w.length <= 6) return w; const m = Math.ceil(w.length / 2); return `${w.slice(0, m)}-<br>${w.slice(m)}`; };
   document.title = `${d.title} — Onigloo`;
   if (isF) document.body.classList.add('feature-page');
   const u = OniAuth.current();
@@ -101,7 +103,7 @@
           ? `<a class="btn light" href="account.html">Go to my account</a><button class="btn ghost" id="follow">${(u.areas || []).includes(slug) ? '✓ Following' : '+ Follow this area'}</button>`
           : `<a class="btn light" href="${signup}">Join the waitlist</a><a class="btn ghost" href="login.html?next=${encodeURIComponent(location.pathname.split('/').pop() + location.search)}">Log in</a>`}</div>
       </div>
-      <div class="badge r" style="--d:.15s">${isF ? `<div class="ft">${d.title.split(' ').pop()}</div>` : `<img src="assets/${d.icon}" alt="">`}</div>
+      <div class="badge r" style="--d:.15s">${isF ? `<div class="ft">${splitWord(d.title.split(' ').pop())}</div>` : `<img src="assets/${d.icon}" alt="">`}</div>
     </div>
     <div class="wave"></div>
   </section>

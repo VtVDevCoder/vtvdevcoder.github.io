@@ -20,8 +20,9 @@ body{font-family:Montserrat,system-ui,sans-serif;background:var(--light);color:v
 img{display:block;max-width:100%}
 a{color:inherit}
 .wrap{width:min(1180px,100% - 48px);margin:0 auto}
+h1,h2,h3,.h,.cat b,.cat span,.tile b{overflow-wrap:break-word;hyphens:auto}
 .h{font-family:Anton,Impact,sans-serif;font-weight:400;text-transform:uppercase;letter-spacing:.01em;line-height:1.02}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:15px 30px;border-radius:999px;font:700 16px Montserrat,sans-serif;text-decoration:none;cursor:pointer;border:2px solid transparent;transition:transform .25s cubic-bezier(.2,.8,.2,1),background .25s,color .25s,box-shadow .25s}
+.btn{background:transparent;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:15px 30px;border-radius:999px;font:700 16px Montserrat,sans-serif;text-decoration:none;cursor:pointer;border:2px solid transparent;transition:transform .25s cubic-bezier(.2,.8,.2,1),background .25s,color .25s,box-shadow .25s}
 .btn:hover{transform:translateY(-3px)}
 .btn.light{background:var(--light);color:var(--green)}
 .btn.light:hover{box-shadow:0 12px 30px rgba(0,0,0,.18)}
@@ -38,6 +39,7 @@ a{color:inherit}
 /* ---------- top ---------- */
 .credit{position:fixed;left:16px;bottom:16px;z-index:90;display:flex;align-items:center;gap:8px;padding:9px 14px;border-radius:999px;background:rgba(18,18,18,.85);color:#fff;font:600 12.5px Montserrat,sans-serif;text-decoration:none;backdrop-filter:blur(8px);transition:background .25s}
 .credit:hover{background:var(--purple)}
+.credit{display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap;line-height:1}.credit .ar{font-size:15px;line-height:1}
 header{position:fixed;inset:0 0 auto 0;z-index:80;transition:background .35s,box-shadow .35s,padding .35s;padding:18px 0}
 header.solid{background:rgba(242,245,250,.88);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 1px 0 rgba(0,0,0,.06);padding:10px 0}
 header .wrap{display:flex;align-items:center;justify-content:space-between;gap:20px}
@@ -286,8 +288,7 @@ body.menu-open .mmenu nav a:nth-child(1){transition-delay:.25s}body.menu-open .m
   .igloo-hero{top:36vh;width:180vw;height:70vh;transform:translate(-50%,calc(var(--p,0)*-24vh))}
   .video{top:calc(62vh - var(--p,0)*34vh);width:calc(88vw + var(--p,0)*6vw);border-width:5px}
   .drag-hint{display:none}
-  .credit{left:12px;bottom:12px;width:42px;height:42px;padding:0;display:grid;place-items:center;font-size:0}
-  .credit::before{content:"←";font-size:18px}
+  .credit{left:12px;bottom:12px;width:44px;height:44px;padding:0!important;gap:0}.credit .tx{display:none}.credit .ar{font-size:19px}
   #experts h2{font-size:clamp(26px,7.4vw,38px);margin-bottom:24px;padding:0 6px}
   #allinone{padding:60px 0 40px}
   .next-v{padding:44px 22px;border-radius:32px}
@@ -311,7 +312,8 @@ body.menu-open .mmenu nav a:nth-child(1){transition-delay:.25s}body.menu-open .m
   .step b{font-size:30px}
   #together h2{padding-top:9vh}
   .group{border-radius:22px 22px 0 0}
-  .igloo-end{width:150vw}
+  .igloo-end{width:118vw}
+  .igloo-end canvas{aspect-ratio:1/1}
   footer .legal{flex-direction:column}
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
@@ -320,7 +322,7 @@ body.menu-open .mmenu nav a:nth-child(1){transition-delay:.25s}body.menu-open .m
 </head>
 <body>
 
-<a class="credit" href="../#work" title="Back to Vitor's portfolio">← Portfolio project by Vitor Olipia</a>
+<a class="credit" href="../#work" aria-label="Back to Vitor Olipia's portfolio"><span class="ar">←</span><span class="tx">Portfolio project by Vitor Olipia</span></a>
 
 <header id="hdr">
   <div class="wrap">
@@ -468,7 +470,7 @@ body.menu-open .mmenu nav a:nth-child(1){transition-delay:.25s}body.menu-open .m
       <div><h5>Community</h5><a href="area.html?a=networking">Networking</a><a href="area.html?a=share">Connect &amp; share</a></div>
       <div><h5>Account</h5><a href="account.html">My account</a><a href="signup.html">Join the waitlist</a></div>
     </div>
-    <div class="legal"><span>© <span id="yr"></span> Onigloo · <a href="#">Terms</a> · <a href="#">Privacy</a></span><span>Designed &amp; developed by <a href="../" style="color:var(--purple);font-weight:600">Vitor Olipia</a></span></div>
+    <div class="legal"><span>© <span id="yr"></span> Onigloo · <a href="about.html#legal">Terms</a> · <a href="about.html#legal">Privacy</a></span><span>Designed &amp; developed by <a href="../" style="color:var(--purple);font-weight:600">Vitor Olipia</a></span></div>
   </div>
 </footer>
 
