@@ -144,7 +144,14 @@ export function igloo(canvas, opts = {}) {
     renderer.setSize(w, h, false); camera.aspect = w / h;
     const narrow = w / h < 1.2;
     if (mode === 'hero') { camera.position.set(0, 2.2, narrow ? 13 : 9.4); camera.lookAt(0, .9, 0); }
-    else { camera.position.set(0, 1.5, narrow ? 11 : 8.6); camera.lookAt(0, 1.05, 0); }
+    else {
+      // igloo (~2.1 units tall, ~4.6 wide) fills the bottom part of a tall canvas
+      const t = Math.tan(THREE.MathUtils.degToRad(15));
+      const visH = Math.max(2.3 / .44, 5.6 / camera.aspect);         // view height at the igloo's centre
+      const z = visH / 2 / t;
+      const ch = (z - 2.5) * t - .12;                                 // level camera: the tunnel's front edge just clears the bottom
+      camera.position.set(0, ch, z); camera.lookAt(0, ch, 0);
+    }
     camera.updateProjectionMatrix();
   };
   frame(); addEventListener('resize', frame);
@@ -191,6 +198,7 @@ export function igloo(canvas, opts = {}) {
       Q0.setFromEuler(u.spin); b.quaternion.slerpQuaternions(Q0, Q1, e);
       u.glow += (Math.max(u.pop, w) - u.glow) * .2;
       b.material.emissive.copy(tint).multiplyScalar(u.glow * .45);
+      b.visible = mode === 'hero' || k > 0;
     });
 
     const d = mode === 'hero' ? Math.min(1, Math.max(0, (build - 1.8) / .8)) : Math.min(1, Math.max(0, (p - .45) / .4));

@@ -302,6 +302,8 @@ body.menu-open .mmenu nav a:nth-child(1){transition-delay:.25s}body.menu-open .m
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 </style>
+<script src="../vendor/emailjs.min.js"></script>
+<script src="email-config.js"></script>
 <script type="importmap">{"imports":{"three":"../vendor/three.module.min.js"}}</script>
 </head>
 <body>
@@ -431,8 +433,9 @@ body.menu-open .mmenu nav a:nth-child(1){transition-delay:.25s}body.menu-open .m
       </div>
       <div class="field"><textarea id="f-project" name="project" maxlength="2000" placeholder=" " required></textarea><label for="f-project">Tell us more about your project*</label><span class="counter"><span id="cnt">0</span>/2000</span></div>
       <button class="btn" type="submit">Contact Us <span class="arr">→</span></button>
+      <small id="formErr" style="color:#ff6b8a;min-height:0"></small>
       <small>By submitting this form, I agree to the <a href="#privacy" id="privLink">privacy terms</a>.</small>
-      <div class="done"><div><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="45"/><path d="M30 52l13 13 27-29"/></svg><h3>Almost there</h3><p>Your email app opened with the message ready — just hit send.</p></div></div>
+      <div class="done"><div><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="45"/><path d="M30 52l13 13 27-29"/></svg><h3 id="doneTitle">Email sent!</h3><p id="doneMsg"></p></div></div>
     </form>
   </div>
 </section>
@@ -527,12 +530,25 @@ form.addEventListener('submit',e=>{
   const c=countries.find(x=>x.c===sel.value), digits=ph.value.replace(/\D/g,'');
   const checks=[[$('#f-name'),v=>v.trim().length>1],[$('#f-email'),v=>/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)],[ph,()=>digits.length===c.l],[ta,v=>v.trim().length>5]];
   checks.forEach(([el,fn])=>{const f=el.closest('.field');f.classList.remove('err');void f.offsetWidth;if(!fn(el.value)){f.classList.add('err');ok=false;}});
+  $('#formErr').textContent='';
   if(!ok)return;
-  /* Opens the visitor's email app with the message, citing the portfolio and the developer's résumé. */
-  const body=`Name: ${$('#f-name').value.trim()}\nEmail: ${$('#f-email').value.trim()}\nPhone: ${c.d} ${ph.value.trim()}\n\nProject:\n${ta.value.trim()}\n\n—\nSent from the OutCortex website, a project in Vitor Olipia's portfolio.\nPortfolio: https://vtvdevcoder.github.io/\nRésumé (PDF): https://vtvdevcoder.github.io/Vitor-Olipia-Resume.pdf`;
-  const btn=form.querySelector('button');btn.innerHTML='Opening your email…';
-  location.href='mailto:VtV.Dev@tuta.io?subject='+encodeURIComponent('Project request — '+$('#f-name').value.trim())+'&body='+encodeURIComponent(body);
-  setTimeout(()=>form.classList.add('sent'),700);
+  /* Sends the reply email automatically (EmailJS, from Vitor's account), citing the portfolio and the résumé. */
+  const PORT='https://vtvdevcoder.github.io/',CV=PORT+'Vitor-Olipia-Resume.pdf';
+  const name=$('#f-name').value.trim(),email=$('#f-email').value.trim();
+  const params={to_name:name,to_email:email,phone:`${c.d} ${ph.value.trim()}`,project:ta.value.trim(),portfolio_url:PORT,resume_url:CV};
+  const btn=form.querySelector('button'),label=btn.innerHTML;btn.disabled=true;btn.innerHTML='Sending…';
+  const cfg=window.OC_EMAIL||{},ready=window.emailjs&&cfg.publicKey&&cfg.serviceId&&cfg.templateId;
+  const done=(title,msg)=>{$('#doneTitle').textContent=title;$('#doneMsg').textContent=msg;form.classList.add('sent');};
+  if(ready){
+    emailjs.send(cfg.serviceId,cfg.templateId,params,{publicKey:cfg.publicKey})
+      .then(()=>done('Email sent!',`We just sent a confirmation to ${email}. Talk soon!`))
+      .catch(()=>{btn.disabled=false;btn.innerHTML=label;$('#formErr').textContent='Sorry — the email could not be sent right now. Please try again in a moment.';});
+  } else {
+    /* not configured yet: open the visitor's email app instead */
+    const body=`Name: ${name}\nEmail: ${email}\nPhone: ${params.phone}\n\nProject:\n${params.project}\n\n—\nSent from the OutCortex website, a project in Vitor Olipia's portfolio.\nPortfolio: ${PORT}\nRésumé (PDF): ${CV}`;
+    location.href='mailto:VtV.Dev@tuta.io?subject='+encodeURIComponent('Project request — '+name)+'&body='+encodeURIComponent(body);
+    setTimeout(()=>done('Almost there','Your email app opened with the message ready — just hit send.'),700);
+  }
 });
 
 /* mobile menu */
