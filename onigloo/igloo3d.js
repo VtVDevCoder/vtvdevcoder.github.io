@@ -1,8 +1,9 @@
 import * as THREE from 'three';
 
-/* 3D igloo: curved snow blocks (spherical patches) over a mortar shell.
+/* 3D igloo made of thick, curved snow blocks (like the original render).
+   The inside is open: you can see through the entrance, where the green Onigloo logo floats.
    mode 'hero'   — assembles on load; drag to rotate, hover pops blocks, click sends a ripple.
-   mode 'finale' — assembles with scroll progress; the Onigloo logo lights up in the door. */
+   mode 'finale' — assembles with scroll progress. */
 export function igloo(canvas, opts = {}) {
   const mode = opts.mode || 'hero';
   const progress = opts.progress || (() => 0);
@@ -12,105 +13,104 @@ export function igloo(canvas, opts = {}) {
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.05;
+  renderer.toneMappingExposure = 1.0;
 
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(30, 1, .1, 100);
   const world = new THREE.Group(); scene.add(world);
   const rnd = (a, b) => a + Math.random() * (b - a);
 
-  const R = 2, ROWS = 6, EL = Math.PI / 2, dEl = EL / (ROWS + .6);
-  const GAP = .022;                         // groove width (radians)
-  const DOOR = Math.PI / 2;                 // three.js sphere: phi = PI/2 faces +z
-  const blocks = [];
+  /* snow texture: soft noise used as bump */
+  const snowTex = (() => {
+    const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d');
+    const img = g.createImageData(256, 256);
+    for (let i = 0; i < img.data.length; i += 4) { const v = 200 + Math.random() * 55; img.data[i] = img.data[i + 1] = img.data[i + 2] = v; img.data[i + 3] = 255; }
+    g.putImageData(img, 0, 0); g.filter = 'blur(1px)'; g.drawImage(c, 0, 0);
+    const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(2, 2); return t;
+  })();
 
-  const snowMat = () => new THREE.MeshStandardMaterial({ color: new THREE.Color().setHSL(.62, .35, rnd(.9, .97)), roughness: .62, metalness: 0, emissive: 0x000000 });
-
-  function register(mesh, center, row) {
-    const n = center.clone().normalize();
-    mesh.position.copy(center);
-    mesh.userData = {
-      home: center.clone(), n, row,
-      delay: row * .12 + Math.random() * .35,
-      from: center.clone().addScaledVector(n, rnd(2.5, 5)).add(new THREE.Vector3(rnd(-1, 1), rnd(2.5, 5.5), rnd(-1, 1))),
-      spin: new THREE.Euler(rnd(-2, 2), rnd(-2, 2), rnd(-2, 2)),
-      pop: 0, glow: 0, wave: -1
+  /* a block between two radii, swept over a (u,v) range: outer, inner and 4 side faces */
+  function solid(P, r0, r1, u0, u1, v0, v1, nu = 6, nv = 3, bevel = .028) {
+    const pos = [], idx = [];
+    const grid = (fn, a, b, flip) => {
+      const base = pos.length / 3;
+      for (let j = 0; j <= b; j++) for (let i = 0; i <= a; i++) { const p = fn(i / a, j / b); pos.push(p.x, p.y, p.z); }
+      for (let j = 0; j < b; j++) for (let i = 0; i < a; i++) {
+        const k = base + j * (a + 1) + i, A = k, B = k + 1, C = k + a + 1, D = k + a + 2;
+        flip ? idx.push(A, C, B, B, C, D) : idx.push(A, B, C, B, D, C);
+      }
     };
-    world.add(mesh); blocks.push(mesh);
+    const L = (a, b, t) => a + (b - a) * t;
+    const outer = (s, t) => { const e = Math.min(s, 1 - s, t, 1 - t), k = Math.min(1, e / .12); return P(L(r1 - bevel, r1, Math.sin(k * Math.PI / 2)), L(u0, u1, s), L(v0, v1, t)); };
+    grid(outer, nu, nv, false);
+    grid((s, t) => P(r0, L(u0, u1, s), L(v0, v1, t)), nu, nv, true);
+    grid((s, t) => P(L(r0, r1 - bevel, t), L(u0, u1, s), v0), nu, 1, true);
+    grid((s, t) => P(L(r0, r1 - bevel, t), L(u0, u1, s), v1), nu, 1, false);
+    grid((s, t) => P(L(r0, r1 - bevel, t), u0, L(v0, v1, s)), nv, 1, false);
+    grid((s, t) => P(L(r0, r1 - bevel, t), u1, L(v0, v1, s)), nv, 1, true);
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    g.setIndex(idx); g.computeVertexNormals();
+    const uv = []; for (let i = 0; i < pos.length; i += 3) uv.push(pos[i] * .6 + pos[i + 2] * .6, pos[i + 1] * .6);
+    g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+    return g;
   }
-  function patch(geo, row) {
-    geo.computeBoundingBox();
-    const c = new THREE.Vector3(); geo.boundingBox.getCenter(c);
-    geo.translate(-c.x, -c.y, -c.z);
-    const m = new THREE.Mesh(geo, snowMat());
-    register(m, c, row);
+  const SPH = (r, u, v) => new THREE.Vector3(r * Math.cos(v) * Math.sin(u), r * Math.sin(v), r * Math.cos(v) * Math.cos(u));
+  const ARCH = (r, u, v) => new THREE.Vector3(r * Math.cos(u), r * Math.sin(u), v);
+
+  const blocks = [];
+  const mat = () => new THREE.MeshStandardMaterial({ color: new THREE.Color().setHSL(.62, .3, rnd(.9, .96)), roughness: .78, metalness: 0, bumpMap: snowTex, bumpScale: 1.2, side: THREE.DoubleSide, emissive: 0x000000 });
+  function addBlock(geo, row) {
+    geo.computeBoundingBox(); const c = new THREE.Vector3(); geo.boundingBox.getCenter(c); geo.translate(-c.x, -c.y, -c.z);
+    const m = new THREE.Mesh(geo, mat());
+    const n = c.clone().setY(c.y * .6).normalize();
+    m.position.copy(c);
+    m.userData = { home: c.clone(), n, row, delay: row * .12 + Math.random() * .35,
+      from: c.clone().addScaledVector(n, rnd(2.5, 5)).add(new THREE.Vector3(rnd(-1, 1), rnd(2.5, 5.5), rnd(-1, 1))),
+      spin: new THREE.Euler(rnd(-2, 2), rnd(-2, 2), rnd(-2, 2)), pop: 0, glow: 0, wave: -1 };
+    world.add(m); blocks.push(m);
   }
 
-  /* dome blocks */
+  /* dome */
+  const R = 2, T = .3, ROWS = 6, dEl = (Math.PI / 2) / (ROWS + .55), GAP = .009;
   for (let i = 0; i < ROWS; i++) {
-    const e0 = i * dEl, e1 = (i + 1) * dEl, mid = (e0 + e1) / 2;
-    const ring = Math.cos(mid);
-    const count = Math.max(5, Math.round(2 * Math.PI * ring / (dEl * 1.7)));
-    const step = Math.PI * 2 / count, off = DOOR - step / 2 + (i % 2) * step / 2;
-    const gp = GAP / Math.max(ring, .25);
+    const e0 = i * dEl, e1 = (i + 1) * dEl, ring = Math.cos((e0 + e1) / 2);
+    const count = Math.max(5, Math.round(2 * Math.PI * ring / (dEl * 1.75)));
+    const step = Math.PI * 2 / count, off = -step / 2 + (i % 2) * step / 2;
+    const gu = GAP / Math.max(ring, .3);
     for (let j = 0; j < count; j++) {
-      const p0 = off + j * step;
-      let d = Math.atan2(Math.sin(p0 + step / 2 - DOOR), Math.cos(p0 + step / 2 - DOOR));
-      if (i < 3 && Math.abs(d) < .5) continue;             // entrance (symmetric)
-      const g = new THREE.SphereGeometry(R * 1.015, 6, 3, p0 + gp, step - 2 * gp, EL - e1 + GAP, dEl - 2 * GAP);
-      patch(g, i);
+      const u0 = off + j * step, mid = u0 + step / 2;
+      const d = Math.atan2(Math.sin(mid), Math.cos(mid));
+      if (i < 3 && Math.abs(d) < .52) continue;
+      addBlock(solid(SPH, R - T, R, u0 + gu, u0 + step - gu, e0 + GAP, e1 - GAP), i);
     }
   }
-  /* cap */
-  patch(new THREE.SphereGeometry(R * 1.015, 24, 4, 0, Math.PI * 2, 0, EL - ROWS * dEl - GAP), ROWS);
+  const eTop = ROWS * dEl;
+  for (let j = 0; j < 4; j++) addBlock(solid(SPH, R - T, R, j * Math.PI / 2 + .03, (j + 1) * Math.PI / 2 - .03, eTop + GAP, Math.PI / 2 - .12, 6, 2), ROWS);
+  addBlock(solid(SPH, R - T, R, 0, Math.PI * 2, Math.PI / 2 - .1, Math.PI / 2, 16, 1, .01), ROWS + 1);
 
-  /* mortar shell (outside light) + interior (dark) */
-  const shellGeo = new THREE.SphereGeometry(R * .99, 64, 24, 0, Math.PI * 2, 0, EL);
-  world.add(new THREE.Mesh(shellGeo, new THREE.MeshStandardMaterial({ color: 0xc9d3ee, roughness: .9 })));
-  const inside = new THREE.Mesh(new THREE.SphereGeometry(R * .97, 48, 16, 0, Math.PI * 2, 0, EL), new THREE.MeshBasicMaterial({ color: 0x11162c, side: THREE.BackSide }));
-  world.add(inside);
-  // cut the entrance in the shell: dark plug drawn in front of the shell
-  const hole = new THREE.Mesh(new THREE.CircleGeometry(.86, 40, 0, Math.PI), new THREE.MeshBasicMaterial({ color: 0x11162c }));
-  hole.position.set(0, 0, R * .995); world.add(hole);
-
-  /* tunnel: half-cylinder made of curved blocks */
-  const TR = .95, TZ0 = R * .72, TL = 1.05;
-  const tunMortarOut = new THREE.CylinderGeometry(TR * .985, TR * .985, TL, 32, 1, true, Math.PI / 2, Math.PI);
-  tunMortarOut.rotateX(Math.PI / 2);
-  const tm = new THREE.Mesh(tunMortarOut, new THREE.MeshStandardMaterial({ color: 0xc9d3ee, roughness: .9 }));
-  tm.position.z = TZ0 + TL / 2; world.add(tm);
-  const tin = new THREE.Mesh(tunMortarOut.clone(), new THREE.MeshBasicMaterial({ color: 0x161c38, side: THREE.BackSide }));
-  tin.scale.setScalar(.97); tin.position.copy(tm.position); world.add(tin);
-  const AROUND = 5, ALONG = 3;
-  for (let a = 0; a < AROUND; a++) for (let l = 0; l < ALONG; l++) {
+  /* tunnel */
+  const TR = 1.02, TT = .26, Z0 = R * .74, TL = 1.02, AROUND = 5, ALONG = 3;
+  for (let l = 0; l < ALONG; l++) for (let a = 0; a < AROUND; a++) {
     const st = Math.PI / AROUND;
-    const t0 = Math.PI / 2 + a * st, len = st;
-    const g = new THREE.CylinderGeometry(TR * 1.02, TR * 1.02, TL / ALONG - .04, 6, 1, true, t0 + .02, len - .04);
-    g.rotateX(Math.PI / 2);
-    g.translate(0, 0, TZ0 + (l + .5) * TL / ALONG);
-    patch(g, l);
+    const z0 = Z0 + l * TL / ALONG + GAP, z1 = Z0 + (l + 1) * TL / ALONG - GAP;
+    addBlock(solid(ARCH, TR - TT, TR, a * st + GAP * 1.4, (a + 1) * st - GAP * 1.4, z0, z1, 4, 2), l);
   }
-  // arch face
-  const face = new THREE.Mesh(new THREE.RingGeometry(TR * .8, TR * 1.04, 40, 1, 0, Math.PI), new THREE.MeshStandardMaterial({ color: 0xeef2ff, roughness: .6, side: THREE.DoubleSide }));
-  face.position.z = TZ0 + TL + .01; world.add(face);
-  const door = new THREE.Mesh(new THREE.CircleGeometry(TR * .8, 40, 0, Math.PI), new THREE.MeshBasicMaterial({ color: 0x141a35 }));
-  door.position.z = TZ0 + .2; world.add(door);
 
-  /* door logo + glow */
-  const tex = (draw, s = 128) => { const c = document.createElement('canvas'); c.width = c.height = s; draw(c.getContext('2d'), s); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; };
-  const glowTex = tex((g, s) => { const gr = g.createRadialGradient(s / 2, s / 2, 0, s / 2, s / 2, s / 2); gr.addColorStop(0, 'rgba(90,210,140,1)'); gr.addColorStop(1, 'rgba(90,210,140,0)'); g.fillStyle = gr; g.fillRect(0, 0, s, s); });
-  const glow = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.MeshBasicMaterial({ map: glowTex, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending }));
-  glow.position.set(0, .45, R * 1.02); world.add(glow);
-  const logoMat = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false });
+  /* floating green logo inside */
+  const logoMat = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide });
   new THREE.TextureLoader().load(opts.logo || 'assets/logo-green.png', t => { t.colorSpace = THREE.SRGBColorSpace; logoMat.map = t; logoMat.needsUpdate = true; });
-  const logo = new THREE.Mesh(new THREE.PlaneGeometry(.66, .66), logoMat);
-  logo.position.set(0, .46, R * 1.04); world.add(logo);
-  const spot = new THREE.PointLight(0x38ad6d, 0, 3); spot.position.set(0, .5, R * 1.2); world.add(spot);
+  const logo = new THREE.Mesh(new THREE.PlaneGeometry(.62, .62), logoMat);
+  logo.position.set(0, .36, 1.5); world.add(logo);
+  const glowTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'); const gr = g.createRadialGradient(64, 64, 0, 64, 64, 64); gr.addColorStop(0, 'rgba(56,173,109,.55)'); gr.addColorStop(1, 'rgba(56,173,109,0)'); g.fillStyle = gr; g.fillRect(0, 0, 128, 128); return new THREE.CanvasTexture(c); })();
+  const glow = new THREE.Mesh(new THREE.PlaneGeometry(2.2, 2.2), new THREE.MeshBasicMaterial({ map: glowTex, transparent: true, opacity: 0, depthWrite: false }));
+  glow.position.set(0, .38, 1.45); world.add(glow);
+  const inner = new THREE.PointLight(0xe8fff1, 0, 4.5); inner.position.set(0, 1.2, .4); world.add(inner);
 
   /* soft contact shadow */
-  const shTex = tex((g, s) => { const gr = g.createRadialGradient(s / 2, s / 2, s * .1, s / 2, s / 2, s / 2); gr.addColorStop(0, 'rgba(10,25,45,.5)'); gr.addColorStop(1, 'rgba(10,25,45,0)'); g.fillStyle = gr; g.fillRect(0, 0, s, s); }, 256);
+  const shTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d'); const gr = g.createRadialGradient(128, 128, 25, 128, 128, 128); gr.addColorStop(0, 'rgba(10,25,45,.45)'); gr.addColorStop(1, 'rgba(10,25,45,0)'); g.fillStyle = gr; g.fillRect(0, 0, 256, 256); return new THREE.CanvasTexture(c); })();
   const shadow = new THREE.Mesh(new THREE.PlaneGeometry(8, 8), new THREE.MeshBasicMaterial({ map: shTex, transparent: true, depthWrite: false }));
-  shadow.rotation.x = -Math.PI / 2; shadow.position.set(0, .005, .5); world.add(shadow);
+  shadow.rotation.x = -Math.PI / 2; shadow.position.set(0, .004, .5); world.add(shadow);
 
   /* snow */
   const SN = 240, sp = new Float32Array(SN * 3), sv = new Float32Array(SN);
@@ -119,10 +119,10 @@ export function igloo(canvas, opts = {}) {
   scene.add(new THREE.Points(sg, new THREE.PointsMaterial({ color: 0xffffff, size: .05, transparent: true, opacity: .85, depthWrite: false })));
 
   /* lights */
-  scene.add(new THREE.HemisphereLight(0xf2f6ff, mode === 'hero' ? 0x2b8a55 : 0x6b5bce, 1.1));
-  const key = new THREE.DirectionalLight(0xffffff, 2.4); key.position.set(4, 8, 7); scene.add(key);
-  const rim = new THREE.DirectionalLight(mode === 'hero' ? 0xa6f0c6 : 0xc3b8ff, 1.4); rim.position.set(-6, 3, -4); scene.add(rim);
-  const doorLight = new THREE.PointLight(0x9b8cff, 0, 5); doorLight.position.set(0, .5, TZ0 + .9); scene.add(doorLight);
+  scene.add(new THREE.HemisphereLight(0xf4f7ff, mode === 'hero' ? 0x2b8a55 : 0x6b5bce, 1.15));
+  const key = new THREE.DirectionalLight(0xffffff, 2.3); key.position.set(4, 8, 7); scene.add(key);
+  const fill = new THREE.DirectionalLight(0xdfe8ff, .7); fill.position.set(-5, 2, 6); scene.add(fill);
+  const rim = new THREE.DirectionalLight(mode === 'hero' ? 0xa6f0c6 : 0xc3b8ff, 1.3); rim.position.set(-6, 3, -4); scene.add(rim);
 
   /* camera */
   const frame = () => {
@@ -130,7 +130,7 @@ export function igloo(canvas, opts = {}) {
     renderer.setSize(w, h, false); camera.aspect = w / h;
     const narrow = w / h < 1.2;
     if (mode === 'hero') { camera.position.set(0, 2.2, narrow ? 13 : 9.4); camera.lookAt(0, .9, 0); }
-    else { camera.position.set(0, 1.4, narrow ? 11 : 8.6); camera.lookAt(0, 1.05, 0); }
+    else { camera.position.set(0, 1.5, narrow ? 11 : 8.6); camera.lookAt(0, 1.05, 0); }
     camera.updateProjectionMatrix();
   };
   frame(); addEventListener('resize', frame);
@@ -176,17 +176,15 @@ export function igloo(canvas, opts = {}) {
       b.position.lerpVectors(u.from, u.home, e).addScaledVector(u.n, u.pop * .14 + w * .22);
       Q0.setFromEuler(u.spin); b.quaternion.slerpQuaternions(Q0, Q1, e);
       u.glow += (Math.max(u.pop, w) - u.glow) * .2;
-      b.material.emissive.copy(tint).multiplyScalar(u.glow * .5);
-      b.visible = k > 0 || mode === 'hero';
+      b.material.emissive.copy(tint).multiplyScalar(u.glow * .45);
     });
 
     const d = mode === 'hero' ? Math.min(1, Math.max(0, (build - 1.8) / .8)) : Math.min(1, Math.max(0, (p - .45) / .4));
-    logoMat.opacity = d; glow.material.opacity = d * (.55 + Math.sin(t * 2) * .15); doorLight.intensity = d * 8;
+    logoMat.opacity = d; glow.material.opacity = d * (.7 + Math.sin(t * 2) * .2); inner.intensity = d * 4;
     logo.scale.setScalar(.7 + d * .3);
-    logo.position.y = .46 + Math.sin(t * 1.6) * .06;
-    logo.rotation.y = -world.rotation.y * .6 + Math.sin(t * .9) * .25;
+    logo.position.y = .36 + Math.sin(t * 1.6) * .05;
+    logo.rotation.y = -world.rotation.y * .7 + Math.sin(t * .9) * .25;
     logo.rotation.z = Math.sin(t * 1.1) * .05;
-    spot.intensity = d * 3;
 
     if (!drag) { yawV *= .95; yaw += yawV; }
     world.rotation.y = yaw + (mode === 'hero' ? Math.sin(t * .35) * .3 + p * .6 : Math.sin(t * .3) * .15);
