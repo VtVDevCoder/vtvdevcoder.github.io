@@ -966,7 +966,7 @@ $$('.req').forEach(b=>b.addEventListener('click',()=>runReq(b.dataset.r)));
    -> the character turns 3D and runs toward the trophy (game3d.js, challenges 5-8). */
 const cv=$('#cv-game'), cx=cv.getContext('2d');
 const G=470, EDGE=4470, PIT=[4480,4610], END=5400;
-const P2=.345, FALL0=.35, FALL1=.36;      // timeline in fractions of the game section
+const P2=.345;      // timeline in fractions of the game section
 const CH=[
   {x:900, tag:'SyntaxError', t:'The first syntax error', d:'The first of thousands. I learned to read the error message instead of fearing it.'},
   {x:1900,tag:'while True:', t:'The infinite loop', d:'I learned the computer does exactly what I tell it, not what I want.'},
@@ -1004,33 +1004,40 @@ const pc=CH.map((c,i)=>i<4?(c.x-100)/(EDGE-100)*P2:.585+(([30,64,98,132][i-4])/1
 function drawGame(p,time){
   const W=cv.width,H=cv.height,s=H/600,VW=W/s;
   const q=clamp(p/P2,0,1), walk=100+q*(EDGE-100);
-  const fall=0;
-  /* fall: first a step over the edge while the camera zooms in, then the drop */
-  const step=smooth(clamp(fall/.3,0,1)), drop=clamp((fall-.3)/.7,0,1);
-  const px=fall>0?EDGE+step*150:walk;
-  const py=fall>0?G+Math.pow(drop,1.7)*1500:pathY(px);
+  /* the mistake: camera moves in, the character falls into the pit and drops out of view,
+     then the camera follows him down the (2D) pit; meanwhile he is drawn in 3D on top */
+  const zk=smooth(clamp((p-.345)/.025,0,1));                 // zoom toward the character
+  const step=smooth(clamp((p-.35)/.02,0,1));                  // steps over the edge
+  const drop=clamp((p-.37)/.03,0,1);                          // falls out of view
+  const follow=smooth(clamp((p-.398)/.14,0,1));               // camera goes down the pit after him
+  const fall=Math.max(step*.3,drop);                          // (used for the "oh no" face / leg pose)
+  const pitC=(PIT[0]+PIT[1])/2;
+  const px=p<.345?walk:lerpN(EDGE,pitC,step);
+  const py=p<.345?pathY(px):G+drop*drop*900;
   const cam0=clamp(walk-VW*.35,0,END-VW);
-  const zk=smooth(clamp(fall/.35,0,1));                     // camera move toward the character
-  const sZ=s*(1+zk*1.5);
-  const ox=lerpN(-cam0*s, W/2-px*sZ, zk), oy=lerpN(0, H*.5-(py-20)*sZ, zk);
-  if(p<.36){
+  const sZ=s*(1+zk*1.6);
+  const focusY=G-30+follow*5200;
+  const fx=lerpN(px,pitC,follow), fy=focusY;                 /* zoom anchored on the character: no drift */
+  const ax=lerpN((fx-cam0)*s, W/2, zk), ay=lerpN(fy*s, H*.5, zk);
+  const ox=ax-fx*sZ, oy=ay-fy*sZ;
+  if(p<.56){
   cx.setTransform(1,0,0,1,0,0);
   const sky=cx.createLinearGradient(0,0,0,H);sky.addColorStop(0,'#060d22');sky.addColorStop(1,'#1e3a8a');
   cx.fillStyle=sky;cx.fillRect(0,0,W,H);
   cx.setTransform(s,0,0,s,0,0);
   cx.fillStyle='#bfdbfe';
-  stars.forEach(st=>{const x=((st.x-cam0*.1)%2400+2400)%2400;if(x<VW)cx.fillRect(x,st.y-drop*200,st.s,st.s);});
-  const hills=(f,col,h,w)=>{cx.fillStyle=col;cx.beginPath();cx.moveTo(0,600);for(let x=0;x<=VW+20;x+=20){const wx=x+cam0*f;cx.lineTo(x,G+10-h*(.55+.45*Math.sin(wx/w)*Math.sin(wx/(w*2.7)))-drop*400);}cx.lineTo(VW,600);cx.fill();};
+  stars.forEach(st=>{const x=((st.x-cam0*.1)%2400+2400)%2400;if(x<VW)cx.fillRect(x,st.y-follow*900,st.s,st.s);});
+  const hills=(f,col,h,w)=>{cx.fillStyle=col;cx.beginPath();cx.moveTo(0,600);for(let x=0;x<=VW+20;x+=20){const wx=x+cam0*f;cx.lineTo(x,G+10-h*(.55+.45*Math.sin(wx/w)*Math.sin(wx/(w*2.7)))-follow*1400);}cx.lineTo(VW,600);cx.fill();};
   hills(.2,'#142c66',190,260);hills(.45,'#1b3a80',120,170);
   cx.setTransform(sZ,0,0,sZ,ox,oy);
   /* pit walls and the void */
-  const vg=cx.createLinearGradient(0,G,0,G+1600);vg.addColorStop(0,'#081431');vg.addColorStop(1,'#02050d');
-  cx.fillStyle=vg;cx.fillRect(PIT[0],G,PIT[1]-PIT[0],2200);
+  const vg=cx.createLinearGradient(0,G,0,G+900);vg.addColorStop(0,'#0b1a3f');vg.addColorStop(1,'#050a1a');
+  cx.fillStyle=vg;cx.fillRect(PIT[0],G,PIT[1]-PIT[0],6400);
   ground.forEach(([a,b])=>{
-    cx.fillStyle='#0c1d47';cx.fillRect(a,G,b-a,2200);
+    cx.fillStyle='#0c1d47';cx.fillRect(a,G,b-a,6400);
     cx.fillStyle='#38bdf8';cx.fillRect(a,G,b-a,10);
     cx.fillStyle='#0ea5e9';cx.fillRect(a,G+10,b-a,4);
-    cx.fillStyle='#132a5e';for(let x=a;x<b;x+=40)for(let y=G+24;y<G+(fall>0?1700:140);y+=32)cx.fillRect(x+((y/32)%2?20:0),y,36,28);
+    cx.fillStyle='#132a5e';{const y0=G+24,y1=p<.345?G+140:G+6400,vy0=Math.max(y0,y0+Math.floor((-oy/sZ-y0)/32)*32),vy1=Math.min(y1,-oy/sZ+H/sZ+40),xa=Math.max(a,-ox/sZ-60),xb=Math.min(b,-ox/sZ+W/sZ+60);for(let x=a+Math.max(0,Math.floor((xa-a)/40))*40;x<xb;x+=40)for(let y=vy0;y<vy1;y+=32)cx.fillRect(x+((Math.round(y/32))%2?20:0),y,36,28);}
   });
   [[2600,'</>'],[4200,'{ }']].forEach(([x,l])=>{cx.fillStyle='#1e3a8a';cx.fillRect(x-2,G-60,4,60);cx.fillStyle='#93c5fd';cx.fillRect(x-22,G-80,44,26);cx.fillStyle='#0f1d45';cx.font='700 13px "JetBrains Mono",monospace';cx.textAlign='center';cx.textBaseline='middle';cx.fillText(l,x,G-67);});
   /* warning sign before the pit */
@@ -1061,7 +1068,8 @@ function drawGame(p,time){
   if(bugs>prevBugs){const c=CH2[bugs-1];burst(c.x,G-12,'#c084fc',16);burst(c.x,G-12,'#22d3ee',6);}
   prevBugs=bugs;
   /* player (2D) */
-  const air=py<G-1||fall>.3, run=Math.floor(px/22)%2, wob=fall>0&&fall<.3?Math.sin(time/60)*.25*(1-step*.4):0;
+  const air=py<G-1||drop>0, run=Math.floor(px/22)%2, wob=step>0&&drop===0?Math.sin(time/60)*.22:0;
+  if(drop<1){
   cx.save();cx.translate(px,py);cx.rotate(wob+drop*drop*3);
   cx.fillStyle='#1e3a8a';if(air){cx.fillRect(-12,-4,8,6);cx.fillRect(4,-4,8,6);}else{cx.fillRect(run?-14:-8,-4,8,6);cx.fillRect(run?6:2,-4,8,6);}
   cx.fillStyle='#3b82f6';cx.fillRect(-17,-36,34,34);cx.fillStyle='#93c5fd';cx.fillRect(-17,-36,34,4);
@@ -1069,6 +1077,7 @@ function drawGame(p,time){
   cx.fillStyle='#0f172a';cx.fillRect(5,-25,3,5);cx.fillRect(13,-25,3,5);
   if(fall>.25){cx.fillStyle='#0f172a';cx.fillRect(6,-12,8,3);}            /* "oh no" mouth */
   cx.restore();
+  }
   const dt=Math.min(50,time-lastT)/16;lastT=time;
   particles=particles.filter(o=>(o.life-=.025*dt)>0);
   particles.forEach(o=>{o.x+=o.vx*dt;o.y+=o.vy*dt;o.vy+=.25*dt;cx.globalAlpha=o.life;cx.fillStyle=o.col;cx.fillRect(o.x-3,o.y-3,6,6);});
@@ -1077,9 +1086,10 @@ function drawGame(p,time){
   }
   /* black-out at the end of the fall, then the 3D runner fades in */
   gfade.style.opacity=0;
-  const show3=clamp((p-.35)/.006,0,1);                      /* seamless swap: same view, now in 3D */
-  g3d.style.opacity=show3; cv.style.opacity=1-show3;
-  if(runner&&p>.33) runner.render(p,time);
+  const show3=p>=.398?1:0;                                   /* 3D layer: just the character first, the 3D world from the pit's bottom */
+  const world3=clamp((p-.53)/.012,0,1);
+  g3d.style.opacity=show3; cv.style.opacity=1-world3;
+  if(runner&&p>.39) runner.render(p,time);
   /* HUD + toasts + checklist */
   const g2=window.__g2||{got:0,bugs:0}, done=(p<.5?g2.bugs:4)+(p>.5?r3.done:0), gotAll=g2.got+(p>.5?r3.got:0);
   $('#hg').textContent=gotAll;$('#hc').textContent=`${done}/${CH.length}`;$('#hp').textContent=Math.round(clamp(p/.95,0,1)*100)+'%';

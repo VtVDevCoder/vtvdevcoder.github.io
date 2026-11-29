@@ -6,17 +6,18 @@ import * as THREE from 'three';
 export function createRunner(canvas, opts) {
   const { CH3, onState } = opts;                  // CH3: last challenges, overcome in 3D
   let renderer;
-  try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false }); } catch (e) { return null; }
+  try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true }); } catch (e) { return null; }
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
 
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(0x081431);
+  const bgColor = new THREE.Color(0x081431);
+  scene.background = bgColor;
   scene.fog = new THREE.Fog(0x081431, 18, 75);
   const camera = new THREE.PerspectiveCamera(60, 1, .1, 200);
 
   const T = {                                      // timeline (fractions of the whole game section)
-    side: .35, step: .356, fall0: .372, fall1: .555, swing1: .585, run1: .915, end: .95
+    enter: .40, fall0: .53, fall1: .555, swing1: .585, run1: .915, end: .95
   };
   const Y0 = 40, SHAFT = 26;                       // the 2D level was always 3D: its ground sits at y=Y0, the pit is a shaft
   const L = 150, LANE = 1.7;
@@ -38,6 +39,11 @@ export function createRunner(canvas, opts) {
     return 0;
   };
 
+  /* overlay: while the scenery is still 2D, only the character is 3D */
+  const ov = new THREE.Scene(), ovCam = new THREE.PerspectiveCamera(32, 1, .1, 50);
+  ov.add(new THREE.HemisphereLight(0xdbe8ff, 0x1e3a8a, 1.3));
+  const ovKey = new THREE.DirectionalLight(0xffffff, 1.6); ovKey.position.set(3, 5, 6); ov.add(ovKey);
+  ovCam.position.set(0, 0, 12.5); ovCam.lookAt(0, 0, 0);
   /* ---------- world ---------- */
   const surface = new THREE.Group(); scene.add(surface);
   {
@@ -68,6 +74,7 @@ export function createRunner(canvas, opts) {
     const back = new THREE.Mesh(new THREE.PlaneGeometry(260, 130), new THREE.MeshBasicMaterial({ map: bt, fog: false }));
     back.position.set(0, Y0 + 6, -70); surface.add(back);
   }
+  surface.visible = false;
 
   const tex = (draw, w = 256, h = 256) => { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; };
   const floorTex = tex((g, w, h) => { g.fillStyle = '#0d2552'; g.fillRect(0, 0, w, h); g.fillStyle = '#123170'; for (let y = 0; y < h; y += 32) for (let x = 0; x < w; x += 64) g.fillRect(x + ((y / 32) % 2 ? 32 : 0) + 2, y + 2, 60, 28); });
@@ -154,7 +161,7 @@ export function createRunner(canvas, opts) {
   scene.add(new THREE.HemisphereLight(0xcfe1ff, 0x0b1a3f, 1.1));
   const sun = new THREE.DirectionalLight(0xffffff, 1.8); sun.position.set(4, 10, 6); scene.add(sun);
 
-  function size() { const w = canvas.clientWidth, h = canvas.clientHeight; if (!w || !h) return; renderer.setSize(w, h, false); camera.aspect = w / h; camera.fov = w / h < .9 ? 75 : 60; camera.updateProjectionMatrix(); }
+  function size() { const w = canvas.clientWidth, h = canvas.clientHeight; if (!w || !h) return; renderer.setSize(w, h, false); camera.aspect = w / h; ovCam.aspect = w / h; ovCam.updateProjectionMatrix(); camera.fov = w / h < .9 ? 75 : 60; camera.updateProjectionMatrix(); }
   size(); addEventListener('resize', size);
 
   const clamp = (v, a, b) => Math.min(b, Math.max(a, v)), sm = t => t * t * (3 - 2 * t), lerp = (a, b, t) => a + (b - a) * t;
@@ -163,21 +170,33 @@ export function createRunner(canvas, opts) {
 
   function render(p, time) {
     const t = time / 1000;
+    if (p < T.fall0) {                                   // falling down the 2D pit: draw only the 3D character
+      ov.add(player);
+      const en = sm(clamp((p - T.enter) / .022, 0, 1));
+      player.scale.setScalar(1);
+      player.position.set(0, lerp(4.2, -.25, en) + Math.sin(t * 3) * .05, 0);
+      player.rotation.set(p * 55, p * 80 + Math.PI, p * 30);
+      legL.position.z = .12; legR.position.z = -.12;
+      scene.background = null;
+      renderer.setClearColor(0x000000, 0);
+      renderer.render(ov, ovCam);
+      onState && onState({ done: 0, got: 0, gemsTotal: gems.length, pz: 0, run: 0 });
+      return;
+    }
+    scene.add(player);
+    scene.background = bgColor;
     const fall = clamp((p - T.fall0) / (T.fall1 - T.fall0), 0, 1);
-    const stepT = sm(clamp((p - T.step) / (T.fall0 - T.step), 0, 1));     // walks over the edge
+
     const run = clamp((p - T.swing1) / (T.run1 - T.swing1), 0, 1);
     const end = clamp((p - T.run1) / (T.end - T.run1), 0, 1);
     const pz = -run * (L - 2.2);
     const px = laneAt(pz);
     // fall from the sky onto the track
-    const fe = Math.pow(fall, 1.55);                                       // accelerating fall down the shaft
-    const onTop = p < T.fall0;
-    const sx = onTop ? -1.6 + stepT * 1.6 : 0;
-    const py = onTop ? Y0 : fall < 1 ? Y0 * (1 - fe) : jumpAt(pz) + (run > 0 && run < 1 ? Math.abs(Math.sin(t * 12)) * .06 : 0);
-    const wob = onTop && stepT > .6 ? Math.sin(t * 22) * .25 : 0;
-    player.position.set(onTop ? sx : px, py, pz);
-    const spin = fall > 0 && fall < 1 ? Math.sin(fall * Math.PI) : 0;
-    player.rotation.set(spin * 2.4 + wob * .3, onTop ? Math.PI : fall < 1 ? Math.PI * (1 - sm(fall)) + spin * 3 : (px - laneAt(pz + .6)) * 2, spin * 1.6 + wob);
+    const fe = Math.pow(fall, 1.4);
+    const py = fall < 1 ? 9 * (1 - fe) : jumpAt(pz) + (run > 0 && run < 1 ? Math.abs(Math.sin(t * 12)) * .06 : 0);
+    player.position.set(px, py, pz);
+    const spin = 1 - sm(fall);
+    player.rotation.set(spin * (p * 55 % (Math.PI * 2)), fall < 1 ? (p * 80 + Math.PI) * spin : (px - laneAt(pz + .6)) * 2, spin * (p * 30 % (Math.PI * 2)));
     const stride = run > 0 && run < 1 ? Math.sin(t * 16) : 0;
     legL.position.z = stride * .2; legR.position.z = -stride * .2;
     // reaching the trophy: shrink into it
@@ -200,22 +219,16 @@ export function createRunner(canvas, opts) {
     if (confettiT >= 0) { const dt = t - confettiT; for (let i = 0; i < CN; i++) { const v = cv[i]; cp[i * 3] = v[0] * dt * 30; cp[i * 3 + 1] = 2.4 + v[1] * dt * 30 - 9 * dt * dt; cp[i * 3 + 2] = -L + .5 + v[2] * dt * 30; } cgeo.attributes.position.needsUpdate = true; confetti.material.opacity = Math.max(0, 1 - dt / 3); } else confetti.material.opacity = 0;
 
     // streaks while falling
-    streaks.material.opacity = fall > .05 && fall < 1 ? .9 * (1 - fall * .8) : 0;
+    streaks.material.opacity = fall < 1 ? .7 * (1 - fall) : 0;
     if (fall < 1) { for (let i = 0; i < FN; i++) { fp[i * 3 + 1] += .8; if (fp[i * 3 + 1] > py + 30) fp[i * 3 + 1] = py - 10; } fg.attributes.position.needsUpdate = true; }
 
     // camera: side view (looks 2D) -> moves in to the character -> dives into the pit after it -> behind (runner)
     const ppos = player.position;
-    const side = new THREE.Vector3(ppos.x + 4.0, Y0 + 4.2, 58), sideLook = new THREE.Vector3(ppos.x + 4.0, Y0 + 4.2, 0);
-    const near = new THREE.Vector3(ppos.x + 1.2, ppos.y + 2.2, 7.5), nearLook = new THREE.Vector3(ppos.x, ppos.y + .4, 0);
     const above = new THREE.Vector3(ppos.x + .12, ppos.y + 6.2, .7), aboveLook = new THREE.Vector3(ppos.x, ppos.y, 0);
-    const a = sm(clamp((p - T.step) / .03, 0, 1)), b = sm(clamp((p - T.fall0 - .006) / .03, 0, 1));
     const behind = new THREE.Vector3(px * .55, 3.3 + py * .35, pz + 6.2), behindLook = new THREE.Vector3(px * .8, 1 + py * .3, pz - 7);
     const sw = sm(clamp((p - T.fall1 + .01) / (T.swing1 - T.fall1 + .01), 0, 1));
-    camPos.copy(side).lerp(near, a).lerp(above, b).lerp(behind, sw); camLook.copy(sideLook).lerp(nearLook, a).lerp(aboveLook, b).lerp(behindLook, sw);
-    const baseFov = camera.aspect < .9 ? 75 : 60;
-    camera.fov = lerp(lerp(lerp(15, 42, a), baseFov, b), baseFov, sw); camera.updateProjectionMatrix();
-    scene.fog.near = p < T.fall1 ? 400 : 18; scene.fog.far = p < T.fall1 ? 900 : 75;
-    surface.visible = p < T.swing1;
+    camPos.copy(above).lerp(behind, sw); camLook.copy(aboveLook).lerp(behindLook, sw);
+    camera.fov = camera.aspect < .9 ? 75 : 60; camera.updateProjectionMatrix();
     if (end > 0) { camPos.lerp(new THREE.Vector3(0, 3.5, -L + 7.5), sm(end)); camLook.lerp(new THREE.Vector3(0, 2, -L), sm(end)); }
     camera.position.copy(camPos); camera.lookAt(camLook);
 
