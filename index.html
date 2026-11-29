@@ -244,7 +244,15 @@ body.nav-on #nav{transform:translate(-50%,0)}
 .notif b{display:block;font-size:13px}
 
 /* ---------- GAME ---------- */
-#game{height:1000vh}
+#game{height:1400vh}
+#g3d{position:absolute;inset:0;width:100%;height:100%;opacity:0;pointer-events:none}
+.fade-black{position:absolute;inset:0;background:#02050d;opacity:0;pointer-events:none}
+.ghud{position:absolute;left:24px;right:24px;top:84px;display:flex;align-items:center;gap:26px;font:600 17px "JetBrains Mono",monospace;color:#fff;pointer-events:none;text-shadow:0 2px 0 rgba(0,0,0,.35)}
+.ghud .gm{color:#fde047}.ghud .gm b,.ghud .gc b{color:#fff}.ghud .gc{color:#a855f7}.ghud .gp{margin-left:auto}
+#game .win.gmsg{top:24vh;font:700 clamp(28px,4.4vw,60px)/1.12 "Space Grotesk",sans-serif;color:#fff;letter-spacing:-.02em;text-shadow:0 6px 30px rgba(0,0,0,.6)}
+.gmsg span{color:#f87171}.gmsg span.up{color:#4ade80}
+.quest li.fail{color:#fca5a5}.quest li.fail::before{content:"✗";color:#f87171}
+.quest li.fail.ok{color:#e2e8f0}.quest li.fail.ok::before{content:"↻";color:#4ade80}
 #game .stage{display:block;background:#0a1630}
 #cv-game{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
 #game .win{font-family:"JetBrains Mono",monospace;color:#fff;text-shadow:0 3px 0 #0a1630}
@@ -376,7 +384,7 @@ footer code{color:var(--fg)}
 <div id="bar"><i></i></div>
 <div id="hud"><small>journey</small><b id="chap">01</b></div>
 <nav id="nav">
-  <a href="#journey">Journey</a><a href="#today">Stack</a><a href="#backend">Back-end</a><a href="#mobile">Mobile</a><a href="#game">Games</a><a href="#work">Work</a><a href="#cv">Résumé</a>
+  <a href="#journey">Journey</a><a href="#today">Stack</a><a href="#game">Games</a><a href="#backend">Back-end</a><a href="#mobile">Mobile</a><a href="#work">Work</a><a href="#cv">Résumé</a>
 </nav>
 
 <!-- HERO -->
@@ -545,6 +553,22 @@ footer code{color:var(--fg)}
   <div class="marq"><div id="marq"><span>Python</span><span>Django</span><span>React</span><span>C#</span><span>.NET</span><span>React Native</span><span>PostgreSQL</span><span>MySQL</span><span>TypeScript</span><span>Godot</span><span>Docker</span><span>Redis</span></div></div>
 </section>
 
+<!-- GAME -->
+<section id="game" class="sticky-wrap" data-theme="pro" data-ch="">
+  <div class="stage">
+    <canvas id="cv-game"></canvas>
+    <canvas id="g3d" aria-hidden="true"></canvas>
+    <div class="fade-black" id="gfade"></div>
+    <div class="ghud" id="ghud"><span class="gm">◆ <b id="hg">0</b></span><span class="gc">■ CHALLENGES <b id="hc">0/8</b></span><span class="gp" id="hp">0%</span></div>
+    <div class="win gtitle" data-win="0,.004,.02,.035">LEVEL 1-1: THE JOURNEY<small>every bug defeated is a challenge I overcame. keep scrolling ↓</small></div>
+    <div class="toast" id="toast"><small><i>✓</i> challenge overcome · <span id="tn">1/8</span></small><b id="tt"></b><p id="td"></p></div>
+    <div class="quest" id="quest"><h6>CHALLENGES</h6><ul id="qlist"></ul></div>
+    <div class="win gmsg" data-win=".345,.365,.44,.465">But along the way,<br>I also made <span>mistakes.</span></div>
+    <div class="win gmsg" data-win=".49,.515,.565,.59">With every defeat, I found a way<br>to <span class="up">grow and evolve.</span></div>
+    <div class="win gend" data-win=".95,.975,2,2">LEVEL COMPLETE<small>I also build games with Godot, GDScript and C#.</small></div>
+  </div>
+</section>
+
 <!-- BACK-END -->
 <section id="backend" class="ch pro api" data-theme="pro" data-ch="">
   <div class="wrap grid">
@@ -628,17 +652,6 @@ footer code{color:var(--fg)}
         </div>
       </div>
     </div>
-  </div>
-</section>
-
-<!-- GAME -->
-<section id="game" class="sticky-wrap" data-theme="pro" data-ch="">
-  <div class="stage">
-    <canvas id="cv-game"></canvas>
-    <div class="win gtitle" data-win="0,.01,.04,.07">LEVEL 1-1: THE JOURNEY<small>every bug defeated is a challenge I overcame. keep scrolling ↓</small></div>
-    <div class="toast" id="toast"><small><i>✓</i> challenge overcome · <span id="tn">1/8</span></small><b id="tt"></b><p id="td"></p></div>
-    <div class="quest" id="quest"><h6>CHALLENGES</h6><ul id="qlist"></ul></div>
-    <div class="win gend" data-win=".95,.975,2,2">LEVEL COMPLETE<small>I also build games with Godot, GDScript and C#.</small></div>
   </div>
 </section>
 
@@ -949,134 +962,141 @@ async function runReq(k){
 $$('.req').forEach(b=>b.addEventListener('click',()=>runReq(b.dataset.r)));
 
 /* ================= GAME ================= */
+/* 2D platformer (challenges 1-4) -> a mistake: the camera zooms in and follows the fall into a pit
+   -> the character turns 3D and runs toward the trophy (game3d.js, challenges 5-8). */
 const cv=$('#cv-game'), cx=cv.getContext('2d');
-const G=470, GOAL=8200, END=8500;
+const G=470, EDGE=4470, PIT=[4480,4760], END=5400;
+const P2=.34, FALL0=.345, FALL1=.47;      // timeline in fractions of the game section
 const CH=[
   {x:900, tag:'SyntaxError', t:'The first syntax error', d:'The first of thousands. I learned to read the error message instead of fearing it.'},
   {x:1900,tag:'while True:', t:'The infinite loop', d:'I learned the computer does exactly what I tell it, not what I want.'},
   {x:2900,tag:'<<<<<<< HEAD', t:'The first merge conflict', d:'Git stopped being a mystery and became a teamwork tool.'},
   {x:3800,tag:'N+1 queries', t:'The slow API', d:'I learned to check the database before blaming the server. Indexes change everything.'},
-  {x:4700,tag:'"works for me"', t:'Works on my machine', d:'Docker standardized every environment, from development to deployment.'},
-  {x:5700,tag:'500 in production', t:'The production-only bug', d:'Logs, tests and monitoring became routine, not a last resort.'},
-  {x:6600,tag:'deadline', t:'The tight deadline', d:'Scrum, clear priorities and continuous delivery: shipping well and on time.'},
-  {x:7600,tag:'"you know nothing"', t:'Impostor syndrome', d:'The final boss. The criticism that hurt became the fuel to study like never before.', boss:true}
+  {tag:'"works for me"', t:'Works on my machine', d:'Docker standardized every environment, from development to deployment.'},
+  {tag:'500 in production', t:'The production-only bug', d:'Logs, tests and monitoring became routine, not a last resort.'},
+  {tag:'deadline', t:'The tight deadline', d:'Scrum, clear priorities and continuous delivery: shipping well and on time.'},
+  {tag:'"you know nothing"', t:'Impostor syndrome', d:'The final boss. The criticism that hurt became the fuel to study like never before.', boss:true}
 ];
-const pits=[[1350,1500],[2350,2520],[3300,3450],[5150,5320],[6150,6300],[7050,7200]];
-const ground=[];{let a=0;pits.forEach(([p0,p1])=>{ground.push([a,p0]);a=p1;});ground.push([a,END+600]);}
-const blocks=[{x:2150},{x:4250}];
+const CH2=CH.slice(0,4);
+const pits=[[1350,1500],[2350,2520],[3300,3450],PIT];
+const ground=[];{let a=0;pits.forEach(([p0,p1])=>{ground.push([a,p0]);a=p1;});ground.push([a,END+800]);}
+const blocks=[{x:2150}];
 const jumps=[];
-CH.forEach(c=>{jumps.push([c.x-(c.boss?210:160),c.x,c.boss?190:140],[c.x,c.x+(c.boss?160:120),c.boss?110:70]);});
-pits.forEach(([a,b])=>jumps.push([a-60,b+60,175]));
+CH2.forEach(c=>{jumps.push([c.x-160,c.x,140],[c.x,c.x+120,70]);});
+pits.slice(0,3).forEach(([a,b])=>jumps.push([a-60,b+60,175]));
 blocks.forEach(b=>jumps.push([b.x-80,b.x+80,112]));
 const pathY=x=>{for(const [a,b,h] of jumps) if(x>=a&&x<=b){const t=(x-a)/(b-a);return G-h*4*t*(1-t);}return G;};
-const gems=[];for(let x=360;x<GOAL-150;x+=185){if(CH.some(c=>Math.abs(c.x-x)<70)||blocks.some(b=>Math.abs(b.x-x)<40))continue;gems.push({x,y:pathY(x)-20});}
+const gems=[];for(let x=360;x<EDGE-120;x+=185){if(CH2.some(c=>Math.abs(c.x-x)<70)||blocks.some(b=>Math.abs(b.x-x)<40))continue;gems.push({x,y:pathY(x)-20});}
 const stars=Array.from({length:80},(_,i)=>({x:(i*397)%2400,y:(i*131)%300,s:i%3?1:2}));
-let particles=[], prevGems=0, prevBugs=0, lastT=performance.now(), poofed=false, shown=-1;
+let particles=[], prevGems=0, prevBugs=0, lastT=performance.now(), shown=-1;
 const toast=$('#toast'), quest=$('#quest'), qlist=$('#qlist');
-qlist.innerHTML=CH.map(c=>`<li>${c.t}</li>`).join('');
-const qItems=[...qlist.children];
+qlist.innerHTML=CH.map((c,i)=>(i===4?'<li class="fail" id="qfail">I fell — and got back up</li>':'')+`<li>${c.t}</li>`).join('');
+const qItems=[...qlist.querySelectorAll('li:not(.fail)')], qFail=$('#qfail');
 function burst(x,y,col,n=10){for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,v=2+Math.random()*4;particles.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-2,life:1,col});}}
 function sizeCanvas(){const d=Math.min(devicePixelRatio||1,2);cv.width=cv.clientWidth*d;cv.height=cv.clientHeight*d;}
 addEventListener('resize',sizeCanvas);sizeCanvas();
+const g3d=$('#g3d'), gfade=$('#gfade');
+let runner=null, r3={done:0,got:0,gemsTotal:0};
+window.__initRunner=(create)=>{runner=create(g3d,{CH3:CH.slice(4),onState:s=>{r3=s;}});};
+/* when each challenge counts as overcome (fraction of the section) */
+const pc=CH.map((c,i)=>i<4?(c.x-100)/(EDGE-100)*P2:.585+(([30,64,98,132][i-4])/148)*.33);
 
 function drawGame(p,time){
   const W=cv.width,H=cv.height,s=H/600,VW=W/s;
-  const q=clamp(p/.9,0,1), px=100+q*(GOAL-100), py=pathY(px);
-  const cam=clamp(px-VW*.35,0,END-VW);
+  const q=clamp(p/P2,0,1), walk=100+q*(EDGE-100);
+  const fall=clamp((p-FALL0)/(FALL1-FALL0),0,1);
+  /* fall: first a step over the edge while the camera zooms in, then the drop */
+  const step=smooth(clamp(fall/.3,0,1)), drop=clamp((fall-.3)/.7,0,1);
+  const px=fall>0?EDGE+step*150:walk;
+  const py=fall>0?G+Math.pow(drop,1.7)*1500:pathY(px);
+  const cam0=clamp(walk-VW*.35,0,END-VW);
+  const zk=smooth(clamp(fall/.35,0,1));                     // camera move toward the character
+  const sZ=s*(1+zk*1.5);
+  const ox=lerpN(-cam0*s, W/2-px*sZ, zk), oy=lerpN(0, H*.5-(py-20)*sZ, zk);
+  if(p<.5){
   cx.setTransform(1,0,0,1,0,0);
   const sky=cx.createLinearGradient(0,0,0,H);sky.addColorStop(0,'#060d22');sky.addColorStop(1,'#1e3a8a');
   cx.fillStyle=sky;cx.fillRect(0,0,W,H);
   cx.setTransform(s,0,0,s,0,0);
   cx.fillStyle='#bfdbfe';
-  stars.forEach(st=>{const x=((st.x-cam*.1)%2400+2400)%2400;if(x<VW)cx.fillRect(x,st.y,st.s,st.s);});
-  const hills=(f,col,h,w)=>{cx.fillStyle=col;cx.beginPath();cx.moveTo(0,600);for(let x=0;x<=VW+20;x+=20){const wx=x+cam*f;cx.lineTo(x,G+10-h*(.55+.45*Math.sin(wx/w)*Math.sin(wx/(w*2.7))));}cx.lineTo(VW,600);cx.fill();};
+  stars.forEach(st=>{const x=((st.x-cam0*.1)%2400+2400)%2400;if(x<VW)cx.fillRect(x,st.y-drop*200,st.s,st.s);});
+  const hills=(f,col,h,w)=>{cx.fillStyle=col;cx.beginPath();cx.moveTo(0,600);for(let x=0;x<=VW+20;x+=20){const wx=x+cam0*f;cx.lineTo(x,G+10-h*(.55+.45*Math.sin(wx/w)*Math.sin(wx/(w*2.7)))-drop*400);}cx.lineTo(VW,600);cx.fill();};
   hills(.2,'#142c66',190,260);hills(.45,'#1b3a80',120,170);
-  cx.save();cx.translate(-cam,0);
-  ground.forEach(([a,b])=>{ if(b<cam-50||a>cam+VW+50)return;
-    cx.fillStyle='#0c1d47';cx.fillRect(a,G,b-a,140);
+  cx.setTransform(sZ,0,0,sZ,ox,oy);
+  /* pit walls and the void */
+  const vg=cx.createLinearGradient(0,G,0,G+1600);vg.addColorStop(0,'#081431');vg.addColorStop(1,'#02050d');
+  cx.fillStyle=vg;cx.fillRect(PIT[0],G,PIT[1]-PIT[0],2200);
+  ground.forEach(([a,b])=>{
+    cx.fillStyle='#0c1d47';cx.fillRect(a,G,b-a,2200);
     cx.fillStyle='#38bdf8';cx.fillRect(a,G,b-a,10);
     cx.fillStyle='#0ea5e9';cx.fillRect(a,G+10,b-a,4);
-    cx.fillStyle='#132a5e';for(let x=a;x<b;x+=40)for(let y=G+24;y<600;y+=32)cx.fillRect(x+((y/32)%2?20:0),y,36,28);
+    cx.fillStyle='#132a5e';for(let x=a;x<b;x+=40)for(let y=G+24;y<G+(fall>0?1700:140);y+=32)cx.fillRect(x+((y/32)%2?20:0),y,36,28);
   });
-  /* checkpoint signs */
-  [[2600,'</>'],[5000,'{ }'],[7300,'λ']].forEach(([x,l])=>{cx.fillStyle='#1e3a8a';cx.fillRect(x-2,G-60,4,60);cx.fillStyle='#93c5fd';cx.fillRect(x-22,G-80,44,26);cx.fillStyle='#0f1d45';cx.font='700 13px "JetBrains Mono",monospace';cx.textAlign='center';cx.textBaseline='middle';cx.fillText(l,x,G-67);});
-  /* code blocks */
-  blocks.forEach(bk=>{const bumped=px>bk.x, bt=bumped?clamp((px-bk.x)/60,0,1):0, by=G-188-Math.sin(bt*Math.PI)*10;
+  [[2600,'</>'],[4200,'{ }']].forEach(([x,l])=>{cx.fillStyle='#1e3a8a';cx.fillRect(x-2,G-60,4,60);cx.fillStyle='#93c5fd';cx.fillRect(x-22,G-80,44,26);cx.fillStyle='#0f1d45';cx.font='700 13px "JetBrains Mono",monospace';cx.textAlign='center';cx.textBaseline='middle';cx.fillText(l,x,G-67);});
+  /* warning sign before the pit */
+  cx.fillStyle='#fbbf24';cx.beginPath();cx.moveTo(4380,G-90);cx.lineTo(4410,G-40);cx.lineTo(4350,G-40);cx.closePath();cx.fill();cx.fillStyle='#1e1b4b';cx.font='700 22px "JetBrains Mono"';cx.textAlign='center';cx.fillText('!',4380,G-52);cx.fillStyle='#1e3a8a';cx.fillRect(4378,G-40,4,40);
+  blocks.forEach(bk=>{const bumped=walk>bk.x, bt=bumped?clamp((walk-bk.x)/60,0,1):0, by=G-188-Math.sin(bt*Math.PI)*10;
     cx.fillStyle=bumped?'#1e3a8a':'#f8fafc';cx.fillRect(bk.x-22,by,44,44);
     cx.fillStyle=bumped?'#60a5fa':'#2563eb';cx.font='700 16px "JetBrains Mono",monospace';cx.textAlign='center';cx.textBaseline='middle';cx.fillText('</>',bk.x,by+23);
     if(bumped&&bt<1){cx.fillStyle=`rgba(253,224,71,${1-bt})`;star(bk.x,by-20-bt*40,9);}});
-  /* gems */
   let got=0;
-  gems.forEach(g=>{ if(px>=g.x){got++;return;} if(g.x<cam-20||g.x>cam+VW+20)return; const k=Math.abs(Math.sin(time/300+g.x));cx.fillStyle='#fde047';diamond(g.x,g.y+Math.sin(time/250+g.x)*3,8*Math.max(.25,k),12);});
+  gems.forEach(g=>{ if(walk>=g.x){got++;return;} const k=Math.abs(Math.sin(time/300+g.x));cx.fillStyle='#fde047';diamond(g.x,g.y+Math.sin(time/250+g.x)*3,8*Math.max(.25,k),12);});
   if(got>prevGems){const g=gems[got-1];burst(g.x,g.y,'#fde047');}
   prevGems=got;
-  /* enemies (challenges) */
   let bugs=0;
-  CH.forEach(c=>{ const ex=c.x, dead=px>=ex-8, sc=c.boss?1.9:1; if(dead)bugs++;
-    if(ex<cam-120||ex>cam+VW+120)return;
+  CH2.forEach(c=>{ const ex=c.x, dead=walk>=ex-8; if(dead)bugs++;
     const bob=dead?0:Math.sin(time/180+ex)*2;
-    cx.save();cx.translate(ex,G);cx.scale(sc,sc);
-    cx.fillStyle=c.boss?'#6d28d9':'#a855f7';
+    cx.save();cx.translate(ex,G);
+    cx.fillStyle='#a855f7';
     if(dead){cx.fillRect(-18,-8,36,8);}
     else{cx.beginPath();cx.ellipse(0,-15+bob,19,15,0,Math.PI,0);cx.fill();cx.fillRect(-19,-15+bob,38,15);
       cx.fillStyle='#fff';cx.fillRect(-9,-20+bob,6,7);cx.fillRect(3,-20+bob,6,7);cx.fillStyle='#1e1b4b';cx.fillRect(-7,-17+bob,3,4);cx.fillRect(5,-17+bob,3,4);
-      if(c.boss){cx.fillStyle='#1e1b4b';cx.fillRect(-11,-23+bob,9,2);cx.fillRect(2,-23+bob,9,2);cx.fillStyle='#fde047';cx.fillRect(-12,-36+bob,24,5);cx.fillRect(-12,-42+bob,4,6);cx.fillRect(-2,-44+bob,4,8);cx.fillRect(8,-42+bob,4,6);}
-      else{cx.fillStyle='#e9d5ff';cx.fillRect(-12,-32+bob,2,6);cx.fillRect(10,-32+bob,2,6);}}
+      cx.fillStyle='#e9d5ff';cx.fillRect(-12,-32+bob,2,6);cx.fillRect(10,-32+bob,2,6);}
     cx.restore();
-    if(!dead){ /* label */
-      cx.font='600 12px "JetBrains Mono",monospace';cx.textAlign='center';cx.textBaseline='middle';
-      const tw=cx.measureText(c.tag).width+14, ty=G-(c.boss?92:54)+bob;
+    if(!dead){cx.font='600 12px "JetBrains Mono",monospace';cx.textAlign='center';cx.textBaseline='middle';
+      const tw=cx.measureText(c.tag).width+14, ty=G-54+bob;
       cx.fillStyle='rgba(15,10,40,.85)';cx.fillRect(ex-tw/2,ty-10,tw,20);
-      cx.fillStyle=c.boss?'#fde047':'#e9d5ff';cx.fillText(c.tag,ex,ty+1);
-    }
+      cx.fillStyle='#e9d5ff';cx.fillText(c.tag,ex,ty+1);}
   });
-  if(bugs>prevBugs){const c=CH[bugs-1];burst(c.x,G-12,'#c084fc',c.boss?40:16);burst(c.x,G-12,'#22d3ee',c.boss?20:6);}
+  if(bugs>prevBugs){const c=CH2[bugs-1];burst(c.x,G-12,'#c084fc',16);burst(c.x,G-12,'#22d3ee',6);}
   prevBugs=bugs;
-  /* trophy */
-  const tx=GOAL+40, glow=clamp((p-.88)/.05,0,1);
-  if(glow>0){const gr=cx.createRadialGradient(tx,G-70,0,tx,G-70,120);gr.addColorStop(0,`rgba(253,224,71,${.45*glow})`);gr.addColorStop(1,'rgba(253,224,71,0)');cx.fillStyle=gr;cx.fillRect(tx-130,G-200,260,200);}
-  cx.fillStyle='#334155';cx.fillRect(tx-30,G-24,60,24);cx.fillStyle='#475569';cx.fillRect(tx-24,G-32,48,8);
-  cx.fillStyle='#facc15';cx.fillRect(tx-6,G-52,12,20);cx.fillRect(tx-16,G-58,32,6);
-  cx.beginPath();cx.moveTo(tx-24,G-110);cx.lineTo(tx+24,G-110);cx.lineTo(tx+16,G-70);cx.quadraticCurveTo(tx,G-56,tx-16,G-70);cx.closePath();cx.fill();
-  cx.strokeStyle='#facc15';cx.lineWidth=5;cx.beginPath();cx.arc(tx-24,G-96,10,Math.PI*.5,Math.PI*1.5);cx.stroke();cx.beginPath();cx.arc(tx+24,G-96,10,-Math.PI*.5,Math.PI*.5);cx.stroke();
-  cx.fillStyle='#fef9c3';cx.fillRect(tx-14,G-104,5,22);
-  /* player */
-  const e=clamp((p-.9)/.05,0,1);
-  if(e>=1&&!poofed){burst(tx,G-120,'#60a5fa',30);burst(tx,G-120,'#fde047',20);poofed=true;}
-  if(e<1)poofed=false;
-  if(e<1){
-    const k=1-e, size=34*k, ex=px+(tx-px)*smooth(e), ey=py-(py-(G-120))*smooth(e);
-    const air=py<G-1, run=Math.floor(px/22)%2;
-    cx.save();cx.translate(ex,ey);cx.rotate(e*Math.PI*2);
-    if(k>.9){cx.fillStyle='#1e3a8a';if(air){cx.fillRect(-12,-4,8,6);cx.fillRect(4,-4,8,6);}else{cx.fillRect(run?-14:-8,-4,8,6);cx.fillRect(run?6:2,-4,8,6);}}
-    cx.fillStyle='#3b82f6';cx.fillRect(-size/2,-size-2,size,size);
-    cx.fillStyle='#93c5fd';cx.fillRect(-size/2,-size-2,size,4*k);
-    cx.fillStyle='#fff';cx.fillRect(2*k,-size+6*k,7*k,9*k);cx.fillRect(11*k,-size+6*k,6*k,9*k);
-    cx.fillStyle='#0f172a';cx.fillRect(5*k,-size+9*k,3*k,5*k);cx.fillRect(13*k,-size+9*k,3*k,5*k);
-    cx.restore();
-  }
+  /* player (2D) */
+  const air=py<G-1||fall>.3, run=Math.floor(px/22)%2, wob=fall>0&&fall<.3?Math.sin(time/60)*.25*(1-step*.4):0;
+  cx.save();cx.translate(px,py);cx.rotate(wob+drop*drop*3);
+  cx.fillStyle='#1e3a8a';if(air){cx.fillRect(-12,-4,8,6);cx.fillRect(4,-4,8,6);}else{cx.fillRect(run?-14:-8,-4,8,6);cx.fillRect(run?6:2,-4,8,6);}
+  cx.fillStyle='#3b82f6';cx.fillRect(-17,-36,34,34);cx.fillStyle='#93c5fd';cx.fillRect(-17,-36,34,4);
+  cx.fillStyle='#fff';cx.fillRect(2,-28,7,fall>.25?11:9);cx.fillRect(11,-28,6,fall>.25?11:9);
+  cx.fillStyle='#0f172a';cx.fillRect(5,-25,3,5);cx.fillRect(13,-25,3,5);
+  if(fall>.25){cx.fillStyle='#0f172a';cx.fillRect(6,-12,8,3);}            /* "oh no" mouth */
+  cx.restore();
   const dt=Math.min(50,time-lastT)/16;lastT=time;
   particles=particles.filter(o=>(o.life-=.025*dt)>0);
   particles.forEach(o=>{o.x+=o.vx*dt;o.y+=o.vy*dt;o.vy+=.25*dt;cx.globalAlpha=o.life;cx.fillStyle=o.col;cx.fillRect(o.x-3,o.y-3,6,6);});
   cx.globalAlpha=1;
-  cx.restore();
-  /* HUD */
-  cx.font='600 18px "JetBrains Mono",monospace';cx.textAlign='left';cx.textBaseline='top';
-  cx.fillStyle='#fde047';diamond(34,80,7,10);cx.fillStyle='#fff';cx.fillText(`× ${got}/${gems.length}`,50,71);
-  cx.fillStyle='#a855f7';cx.fillRect(170,72,18,14);cx.fillStyle='#fff';cx.fillText(`CHALLENGES ${bugs}/${CH.length}`,196,71);
-  cx.textAlign='right';cx.fillText(`${Math.round(q*100)}%`,VW-30,71);
-  /* toast + list */
-  let cur=-1;for(let i=bugs-1;i>=0;i--){if(px<CH[i].x+(CH[i].boss?1100:850)){cur=i;}break;}
+  window.__g2={got,bugs};
+  }
+  /* black-out at the end of the fall, then the 3D runner fades in */
+  gfade.style.opacity=clamp((fall-.72)/.25,0,1)*clamp((.5-p)/.03,0,1);
+  const show3=clamp((p-.465)/.03,0,1);
+  g3d.style.opacity=show3; cv.style.opacity=1-show3;
+  if(runner&&p>.44) runner.render(p,time);
+  /* HUD + toasts + checklist */
+  const g2=window.__g2||{got:0,bugs:0}, done=(p<.5?g2.bugs:4)+(p>.5?r3.done:0), gotAll=g2.got+(p>.5?r3.got:0);
+  $('#hg').textContent=gotAll;$('#hc').textContent=`${done}/${CH.length}`;$('#hp').textContent=Math.round(clamp(p/.95,0,1)*100)+'%';
+  let cur=-1;for(let i=CH.length-1;i>=0;i--){if(p>=pc[i]){if(p<pc[i]+.035)cur=i;break;}}
   let o=0;
-  if(cur>=0){const t=(px-CH[cur].x)/(CH[cur].boss?1100:850);o=t<.08?t/.08:t>.85?(1-t)/.15:1;
+  if(cur>=0){const t=(p-pc[cur])/.035;o=t<.12?t/.12:t>.82?(1-t)/.18:1;
     if(shown!==cur){shown=cur;$('#tt').textContent=CH[cur].t;$('#td').textContent=CH[cur].d;$('#tn').textContent=`${cur+1}/${CH.length}`;}}
   o*=clamp((.945-p)/.02,0,1);
   toast.style.setProperty('--to',clamp(o,0,1).toFixed(3));toast.style.setProperty('--ty',((1-clamp(o,0,1))*-16).toFixed(1)+'px');toast.style.setProperty('--ts',(.96+.04*clamp(o,0,1)).toFixed(3));
-  quest.style.setProperty('--qo',p>.03&&p<.95?1:0);
-  qItems.forEach((li,i)=>li.classList.toggle('ok',i<bugs));
+  quest.style.setProperty('--qo',p>.03&&p<.95&&!(p>.34&&p<.6)?1:0);
+  qItems.forEach((li,i)=>li.classList.toggle('ok',i<done));
+  qFail.style.display=p>.36?'':'none';qFail.classList.toggle('ok',p>.56);
+  $('#ghud').style.opacity=p>.36&&p<.585?0:1;
   function diamond(x,y,w,h){cx.beginPath();cx.moveTo(x,y-h);cx.lineTo(x+w,y);cx.lineTo(x,y+h);cx.lineTo(x-w,y);cx.closePath();cx.fill();}
   function star(x,y,r){cx.beginPath();for(let i=0;i<10;i++){const a=i*Math.PI/5-Math.PI/2,rr=i%2?r/2:r;cx.lineTo(x+Math.cos(a)*rr,y+Math.sin(a)*rr);}cx.closePath();cx.fill();}
 }
+function lerpN(a,b,t){return a+(b-a)*t;}
 
 /* ================= LOOP ================= */
 const stickies=$$('.sticky-wrap'), themed=$$('[data-theme]'), sq=$('#sq'), chap=$('#chap'), bar=$('#bar'), orb=$('#orb');
@@ -1159,6 +1179,12 @@ function frame(time){
 }
 requestAnimationFrame(frame);
 })();
+</script>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
+<script type="module">
+import {createRunner} from './game3d.js';
+const boot=()=>{ if(window.__initRunner) window.__initRunner(createRunner); else setTimeout(boot,100); };
+boot();
 </script>
 </body>
 </html>
