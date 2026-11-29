@@ -7,6 +7,6 @@
    While these are empty, the form falls back to opening the visitor's email app. */
 window.OC_EMAIL = {
   publicKey: '',
-  serviceId: '',
+  serviceId: 'service_v5gwlq3',
   templateId: ''
 };
