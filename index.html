@@ -315,6 +315,12 @@ body.nav-on #nav{transform:translate(-50%,0)}
 .xp .co{color:#60a5fa;font-size:14px}
 .xp .ds{color:#8a93a6;font-size:14.5px}
 .cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:30px}
+.share{margin-top:18px;padding:20px;border:1px solid #1f2940;border-radius:18px;background:#0b0f19;max-width:560px}
+.share[hidden]{display:none}
+.share-msg{color:#cbd5e1;font-size:15px;line-height:1.6;margin:0 0 14px}
+.share-row{display:flex;flex-wrap:wrap;gap:8px}
+.share-row a,.share-row button{font:500 14px "Space Grotesk",sans-serif;color:#e2e8f0;text-decoration:none;padding:9px 14px;border-radius:999px;border:1px solid #243049;background:#111727;cursor:pointer}
+.share-row a:hover,.share-row button:hover{border-color:#3b82f6;color:#fff}
 .btn{display:inline-flex;align-items:center;gap:10px;padding:15px 24px;border-radius:999px;font:500 15px "Space Grotesk",sans-serif;text-decoration:none;color:var(--fg);border:1px solid #243049;background:transparent;cursor:pointer;transition:transform .2s,background .3s,border-color .3s}
 .btn:hover{border-color:#3b4a6b;background:#0e1424}
 .btn.main{background:#2563eb;border-color:#2563eb;color:#fff}
@@ -713,6 +719,18 @@ footer code{color:var(--fg)}
         <button class="btn mag dlCv">Download PDF ↓</button>
         <a class="btn mag" href="mailto:VtV.Dev@tuta.io?subject=Contact%20from%20your%20portfolio&body=Hi%20Vitor%2C%0A%0AI%20saw%20your%20portfolio%20and%20I%27d%20like%20to%20talk%20with%20you.%0A%0APortfolio%3A%20https%3A//vtvdevcoder.github.io/%0AR%C3%A9sum%C3%A9%20%28PDF%29%3A%20https%3A//vtvdevcoder.github.io/Vitor-Olipia-Resume.pdf%0A%0A">Email</a>
         <a class="btn mag" href="https://www.linkedin.com/in/vtvdev" target="_blank" rel="noopener">LinkedIn</a>
+        <button class="btn mag" id="shareBtn" aria-haspopup="dialog">Share</button>
+      </div>
+      <div class="share" id="sharePanel" hidden>
+        <p class="share-msg" id="shareMsg"></p>
+        <div class="share-row">
+          <a id="shWa" target="_blank" rel="noopener">WhatsApp</a>
+          <a id="shLi" target="_blank" rel="noopener">LinkedIn</a>
+          <a id="shX" target="_blank" rel="noopener">X</a>
+          <a id="shTg" target="_blank" rel="noopener">Telegram</a>
+          <a id="shMail">Email</a>
+          <button type="button" id="shCopy">Copy link</button>
+        </div>
       </div>
     </div>
   </div>
@@ -853,6 +871,21 @@ function buildPDF(){
   return doc;
 }
 window.__buildResumePDF=buildPDF;
+/* share */
+const SHARE_URL='https://vtvdevcoder.github.io/';
+const SHARE_TEXT="This portfolio starts as a blank page with a Hello World and turns into a 3D game as you scroll. Worth 2 minutes:";
+$('#shareMsg').textContent=SHARE_TEXT+' '+SHARE_URL;
+const enc=encodeURIComponent, full=SHARE_TEXT+' '+SHARE_URL;
+$('#shWa').href='https://wa.me/?text='+enc(full);
+$('#shLi').href='https://www.linkedin.com/sharing/share-offsite/?url='+enc(SHARE_URL);
+$('#shX').href='https://twitter.com/intent/tweet?text='+enc(SHARE_TEXT)+'&url='+enc(SHARE_URL);
+$('#shTg').href='https://t.me/share/url?url='+enc(SHARE_URL)+'&text='+enc(SHARE_TEXT);
+$('#shMail').href='mailto:?subject='+enc("Vitor Olipia's portfolio")+'&body='+enc(full);
+$('#shCopy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(full);$('#shCopy').textContent='Copied!';}catch(e){$('#shCopy').textContent='Copy failed — select the text above';}setTimeout(()=>$('#shCopy').textContent='Copy link',2200);});
+$('#shareBtn').addEventListener('click',async()=>{
+  if(navigator.share&&matchMedia('(pointer:coarse)').matches){try{await navigator.share({title:"Vitor Olipia — Portfolio",text:SHARE_TEXT,url:SHARE_URL});return;}catch(e){if(e.name==='AbortError')return;}}
+  const p=$('#sharePanel');p.hidden=!p.hidden;
+});
 document.querySelectorAll('.dlCv').forEach(b=>b.addEventListener('click',()=>{
   if(!window.jspdf){open();setTimeout(()=>print(),300);return;}
   buildPDF().save('Vitor-Olipia-Resume.pdf');
