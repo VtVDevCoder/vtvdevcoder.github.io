@@ -7,7 +7,7 @@
 <meta name="description" content="From Hello World to senior: back end, front end, mobile and games.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth}
@@ -377,6 +377,77 @@ footer code{color:var(--fg)}
   .modal{position:static;background:#fff;backdrop-filter:none}.mbar{display:none}.mscroll{padding:0;overflow:visible}
   .paper{box-shadow:none;width:100%;padding:0;animation:none}
 }
+
+/* ================= present-day pages: plain, typeset, one accent ================= */
+body[data-t=pro]{--bg:#ffffff;--fg:#16181d;--muted:#5d636e;--accent:#e10600;--sqc:#e10600;--sqs:14px;--sqr:0px;--sqg:none;--hud:"Archivo",sans-serif}
+body[data-t=pro] #bar i{background:#e10600}
+body[data-t=pro] #nav{background:rgba(255,255,255,.94);border-color:#d9dce2;box-shadow:0 1px 0 rgba(0,0,0,.04)}
+body[data-t=pro] #nav a{color:#5d636e;border-radius:0;font-family:"Archivo",sans-serif}
+body[data-t=pro] #nav a:hover,body[data-t=pro] #nav a.on{background:none;color:#16181d;box-shadow:inset 0 -2px 0 #e10600}
+#today,#backend,#work,#cv{font-family:"Archivo",system-ui,sans-serif;color:#16181d}
+#today .r,#backend .r,#work .r,#cv .r{opacity:1;transform:none;transition:none}
+#today .hd,#backend .hd,#work .hd{font:800 clamp(34px,4.6vw,64px)/1.04 "Archivo",sans-serif;font-stretch:112%;letter-spacing:-.02em;max-width:18ch;margin:0 0 22px}
+#today .lead,#backend .lead{font-size:clamp(17px,1.35vw,20px);line-height:1.6;color:#3d424b;max-width:58ch;margin:0}
+#today{padding:16vh 0 14vh}
+.stack{margin-top:56px;border-top:1.5px solid #16181d;max-width:960px}
+.stack>div{display:grid;grid-template-columns:200px 1fr;gap:24px;padding:18px 0;border-bottom:1px solid #d9dce2}
+.stack dt{font-weight:700;font-size:17px;display:flex;align-items:center;gap:12px}
+.stack dt::before{content:"";width:9px;height:9px;background:#e10600;flex:none}
+.stack dd{font-size:17px;line-height:1.55;color:#3d424b}
+#backend{padding:14vh 0}
+#backend.api li{color:#3d424b}
+#backend.api li::before{background:#e10600;border-radius:0}
+#backend ul{margin-top:28px}
+#backend .panel{border-radius:6px;box-shadow:none;border:1px solid #23262d;background:#15171c}
+#backend .req{border-radius:3px}
+#backend .req:hover{border-color:#e10600}
+#mobile .mcap h2.mid{font:800 clamp(30px,3.6vw,52px)/1.06 "Archivo",sans-serif;font-stretch:110%;letter-spacing:-.02em;color:#16181d;margin-bottom:14px}
+#mobile .mcap .lead{font-family:"Archivo",sans-serif;color:#3d424b;font-size:clamp(16px,1.3vw,19px);line-height:1.6}
+#mobile .mcap .tags{display:block;margin-top:14px;color:#5d636e;font:500 15px "Archivo",sans-serif}
+#mobile .mcap .tags span{background:none;border:0;padding:0;color:inherit;font:inherit;border-radius:0}
+#mobile .mcap .tags span+span::before{content:", "}
+#mobile .phone{box-shadow:0 0 0 2px #16181d,0 30px 60px rgba(22,24,29,.18)}
+#work{padding:14vh 0;display:block}
+#work .proj{display:grid;grid-template-columns:1.35fr 1fr;gap:48px;align-items:start;margin:56px 0 0;padding-top:40px;border-top:1.5px solid #16181d}
+#work .proj+.proj{margin-top:72px}
+#work .shot{display:block;border:1px solid #d9dce2;border-radius:4px;overflow:hidden;transform:none;box-shadow:none;transition:border-color .2s}
+#work .shot:hover{border-color:#16181d}
+#work .shot img{display:block;width:100%;transition:none}
+#work .shot:hover img{transform:none}
+#work .pt h3{font:800 clamp(28px,2.6vw,40px)/1.05 "Archivo",sans-serif;font-stretch:112%;letter-spacing:-.02em;margin:0 0 14px}
+#work .pt p{font-size:17px;line-height:1.6;color:#3d424b;max-width:52ch}
+#work .pt .used{margin:14px 0 24px;color:#5d636e;font-size:15px}
+#cv{padding:14vh 0}
+#cv .photo{border-radius:4px;background:#f1f2f4;border:1px solid #d9dce2}
+#cv .photo::after{display:none}
+#cv .photo .ph{color:#8b9099;font:500 14px "Archivo",sans-serif;letter-spacing:0;text-transform:none}
+#cv .photo .ph i{border-color:#c4c8cf}
+#cv h2.mid{font:800 clamp(30px,3.4vw,48px)/1.05 "Archivo",sans-serif;font-stretch:108%;letter-spacing:-.02em;color:#16181d}
+#cv .lead{color:#3d424b;font-size:17px}
+#cv .cvb{border-top:1px solid #d9dce2}
+#cv .cvb h4{font:700 16px "Archivo",sans-serif;letter-spacing:0;text-transform:none;color:#16181d}
+#cv .cvb p,#cv .cvb li{color:#3d424b}
+#cv .cvb li b,#cv .xp .row b{color:#16181d}
+#cv .cvb a{color:#16181d;text-decoration:underline;text-decoration-color:#e10600;text-underline-offset:3px}
+#cv .xp .dt{font:500 14px "Archivo",sans-serif;color:#5d636e}
+#cv .xp .co{color:#16181d;font-weight:600}
+#cv .xp .ds{color:#5d636e}
+#today .btn,#work .btn,#cv .btn,.modal .btn{border-radius:3px;border:1.5px solid #16181d;background:#fff;color:#16181d;font:600 15px "Archivo",sans-serif;padding:13px 22px;transform:none!important;box-shadow:none}
+#today .btn:hover,#work .btn:hover,#cv .btn:hover,.modal .btn:hover{background:#16181d;color:#fff}
+#work .btn.main,#cv .btn.main,.modal .btn.main{background:#16181d;color:#fff}
+#work .btn.main:hover,#cv .btn.main:hover,.modal .btn.main:hover{background:#e10600;border-color:#e10600}
+.modal .mbar{font-family:"Archivo",sans-serif}
+.modal .mbar .btn{background:transparent;color:#fff;border-color:#fff}
+.modal .mbar .btn.main{background:#fff;color:#16181d}
+footer{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;width:min(1100px,100% - 48px);margin:0 auto;padding:28px 0 40px;border-top:1px solid #d9dce2;font:500 14px "Archivo",sans-serif;color:#5d636e;text-align:left}
+footer code{font:500 14px "JetBrains Mono",monospace;color:#16181d;background:none}
+footer code::before{content:"";display:inline-block;width:9px;height:9px;background:#e10600;margin-right:10px;vertical-align:1px}
+@media (max-width:860px){
+  .stack>div{grid-template-columns:1fr;gap:6px}
+  #work .proj{grid-template-columns:1fr;gap:24px}
+  #today .hd,#backend .hd,#work .hd{max-width:none}
+  footer{width:calc(100% - 32px)}
+}
 </style>
 </head>
 <body data-t="raw" id="top">
@@ -514,44 +585,18 @@ footer code{color:var(--fg)}
 
 <!-- TODAY -->
 <section id="today" class="ch pro" data-theme="pro" data-ch="">
-  <div class="orb" id="orb"></div>
-  <div class="gridbg"></div>
   <div class="wrap">
-    <p class="eyebrow r">today</p>
-    <h2 class="big splitw r-split">Senior <span class="grad">back-end</span> &amp; <span class="grad">front-end.</span></h2>
-    <p class="lead r" style="--d:.5s">From server to interface, including mobile and games. <b>Python, Django, React and C#</b> at the core, plus practically the whole stack that goes with them.</p>
-    <div class="bento">
-      <div class="cell w4 r"><div class="card">
-        <span class="ic">01 / back-end</span><h3>Back end</h3>
-        <p>APIs, business logic, queues and integrations. Code built to scale and to be maintained.</p>
-        <div class="tags"><span>Python</span><span>Django</span><span>Django REST</span><span>C#</span><span>.NET</span><span>ASP.NET Core</span><span>Node.js</span><span>REST</span><span>GraphQL</span><span>Celery</span></div>
-      </div></div>
-      <div class="cell r"><div class="card">
-        <span class="ic">02 / data</span><h3>Databases</h3>
-        <div class="tags"><span>PostgreSQL</span><span>MySQL</span><span>SQL Server</span><span>SQLite</span><span>MongoDB</span><span>Redis</span></div>
-      </div></div>
-      <div class="cell w3 r"><div class="card">
-        <span class="ic">03 / front-end</span><h3>Front end</h3>
-        <p>Fast, accessible and polished interfaces. Like this page.</p>
-        <div class="tags"><span>React</span><span>Next.js</span><span>TypeScript</span><span>JavaScript</span><span>Tailwind</span><span>HTML</span><span>CSS</span></div>
-      </div></div>
-      <div class="cell w3 r"><div class="card">
-        <span class="ic">04 / mobile</span><h3>Mobile</h3>
-        <p>Android and iOS apps from a single codebase.</p>
-        <div class="tags"><span>React Native</span><span>Expo</span><span>TypeScript</span></div>
-      </div></div>
-      <div class="cell w3 r"><div class="card">
-        <span class="ic">05 / games</span><h3>Games</h3>
-        <p>From prototype to playable game.</p>
-        <div class="tags"><span>Godot</span><span>GDScript</span><span>C#</span></div>
-      </div></div>
-      <div class="cell w3 r"><div class="card">
-        <span class="ic">06 / infra</span><h3>Infra &amp; tools</h3>
-        <div class="tags"><span>Docker</span><span>Git</span><span>Linux</span><span>Nginx</span><span>CI/CD</span></div>
-      </div></div>
-    </div>
+    <h2 class="hd">Today I work as a senior full-stack developer.</h2>
+    <p class="lead">Most of my work is on the web: back ends in Python with Django or in C# with ASP.NET Core, and front ends in React with TypeScript. I also ship mobile apps with React Native and make games in Godot.</p>
+    <dl class="stack">
+      <div><dt>Back end</dt><dd>Python, Django, Django REST Framework, C#, .NET, ASP.NET Core, Node.js, REST, GraphQL, Celery</dd></div>
+      <div><dt>Front end</dt><dd>React, Next.js, TypeScript, JavaScript, Tailwind, HTML, CSS</dd></div>
+      <div><dt>Mobile</dt><dd>React Native, Expo</dd></div>
+      <div><dt>Games</dt><dd>Godot, GDScript, C#</dd></div>
+      <div><dt>Databases</dt><dd>PostgreSQL, MySQL, SQL Server, SQLite, MongoDB, Redis</dd></div>
+      <div><dt>Infrastructure</dt><dd>Docker, Git, Linux, Nginx, CI/CD</dd></div>
+    </dl>
   </div>
-  <div class="marq"><div id="marq"><span>Python</span><span>Django</span><span>React</span><span>C#</span><span>.NET</span><span>React Native</span><span>PostgreSQL</span><span>MySQL</span><span>TypeScript</span><span>Godot</span><span>Docker</span><span>Redis</span></div></div>
 </section>
 
 <!-- GAME -->
@@ -574,9 +619,8 @@ footer code{color:var(--fg)}
 <section id="backend" class="ch pro api" data-theme="pro" data-ch="">
   <div class="wrap grid">
     <div>
-      <p class="eyebrow r">back end, live</p>
-      <h2 class="mid r">What happens <span class="grad">after the click.</span></h2>
-      <p class="lead r" style="--d:.1s">Click a request and follow its path through the architecture.</p>
+      <h2 class="hd">Follow a request</h2>
+      <p class="lead">Pick one of the requests on the right. The dot shows which services it passes through, the log shows what each one did, and the response appears below it.</p>
       <ul class="r" style="--d:.2s">
         <li>REST and GraphQL APIs with Django and ASP.NET Core</li>
         <li>Caching with Redis and async tasks with Celery</li>
@@ -612,19 +656,16 @@ footer code{color:var(--fg)}
     <div class="mgrid">
       <div class="mtext">
         <div class="mcap" data-win="0,.08,.3,.36">
-          <p class="eyebrow">mobile</p>
-          <h2 class="mid">One codebase. <span class="grad">Two stores.</span></h2>
-          <p class="lead">Android and iOS apps with React Native and Expo, with the same quality as the web.</p>
+          <h2 class="mid">One codebase for iOS and Android</h2>
+          <p class="lead">I build mobile apps with React Native and Expo.</p>
         </div>
         <div class="mcap" data-win=".36,.42,.6,.66">
-          <p class="eyebrow">mobile</p>
-          <h2 class="mid">Interfaces that <span class="grad">respond to touch.</span></h2>
-          <p class="lead">Fluid lists, gestures and native animations.</p>
+          <h2 class="mid">Made for touch</h2>
+          <p class="lead">Lists that scroll smoothly, gestures and native animations.</p>
         </div>
         <div class="mcap" data-win=".66,.72,2,2">
-          <p class="eyebrow">mobile</p>
-          <h2 class="mid">Real data, <span class="grad">in real time.</span></h2>
-          <p class="lead">API integration, charts and push notifications.</p>
+          <h2 class="mid">Connected to the API</h2>
+          <p class="lead">Live data, charts and push notifications.</p>
           <div class="tags"><span>React Native</span><span>Expo</span><span>TypeScript</span><span>Push</span><span>Offline</span></div>
         </div>
       </div>
@@ -659,34 +700,25 @@ footer code{color:var(--fg)}
 <!-- WORK -->
 <section id="work" class="ch pro" data-theme="pro" data-ch="">
   <div class="wrap">
-    <p class="eyebrow r">selected work</p>
-    <h2 class="mid r">Real projects, <span class="grad">brought to life.</span></h2>
-    <div class="proj">
-      <a class="shot r" href="onigloo/" aria-label="Open the Onigloo landing page">
-        <div class="bar"><i></i><i></i><i></i><span>onigloo / landing page</span></div>
-        <img src="onigloo/assets/preview.jpg" alt="Onigloo landing page preview" loading="lazy">
-      </a>
-      <div>
-        <span class="ic r">landing page · Onigloo</span>
-        <h3 class="r">Onigloo</h3>
-        <p class="r" style="--d:.08s">Landing page for Onigloo, the first social network focused on human and professional development. Rebuilt in English with scroll-driven storytelling: a 3D igloo built block by block in three.js (drag it, click it), the official video, an interactive expert menu, looping showcase rows, a sticky step-by-step mentor journey and an igloo finale.</p>
-        <div class="tags r" style="--d:.12s"><span>three.js</span><span>HTML</span><span>CSS</span><span>JavaScript</span><span>Scroll animation</span><span>Responsive</span></div>
-        <a class="btn main mag r" href="onigloo/" style="--d:.16s">View live project →</a>
+    <h2 class="hd">Work</h2>
+    <article class="proj">
+      <a class="shot" href="onigloo/" aria-label="Open the Onigloo site"><img src="onigloo/assets/preview.jpg" alt="Onigloo landing page" loading="lazy"></a>
+      <div class="pt">
+        <h3>Onigloo</h3>
+        <p>A landing page for Onigloo, a social network for personal and professional growth. I rebuilt it in English and added a 3D igloo made in three.js that you can drag and click, plus sign-up, login and account pages that work in the browser.</p>
+        <p class="used">three.js, JavaScript, HTML, CSS</p>
+        <a class="btn main" href="onigloo/">Open Onigloo</a>
       </div>
-    </div>
-    <div class="proj rev">
-      <div>
-        <span class="ic r" style="color:#ff509f">website · OutCortex LLC</span>
-        <h3 class="r">OutCortex</h3>
-        <p class="r" style="--d:.08s">Website for OutCortex LLC, a studio that builds custom websites and apps. The brand's aperture mark becomes a real-time 3D object in three.js that reacts to the mouse and opens as you scroll, with code streaming across the page, a pinned horizontal services gallery, a process timeline that draws itself and a validated contact form.</p>
-        <div class="tags r" style="--d:.12s"><span>three.js</span><span>WebGL</span><span>JavaScript</span><span>Scroll animation</span><span>Responsive</span></div>
-        <a class="btn main mag r" href="outcortex/" style="--d:.16s">View live project →</a>
+    </article>
+    <article class="proj">
+      <a class="shot" href="outcortex/" aria-label="Open the OutCortex site"><img src="outcortex/assets/preview.jpg" alt="OutCortex website" loading="lazy"></a>
+      <div class="pt">
+        <h3>OutCortex</h3>
+        <p>The site for OutCortex LLC, a studio that builds websites and apps. Its logo is a 3D object in three.js that opens as you scroll, and the contact form sends the visitor a confirmation email automatically.</p>
+        <p class="used">three.js, WebGL, JavaScript, EmailJS</p>
+        <a class="btn main" href="outcortex/">Open OutCortex</a>
       </div>
-      <a class="shot r" href="outcortex/" aria-label="Open the OutCortex website" style="--ry:6deg">
-        <div class="bar"><i></i><i></i><i></i><span>outcortex / website</span></div>
-        <img src="outcortex/assets/preview.jpg" alt="OutCortex website preview" loading="lazy">
-      </a>
-    </div>
+    </article>
   </div>
 </section>
 
@@ -699,7 +731,6 @@ footer code{color:var(--fg)}
       <div class="ph"><i></i>photo</div>
     </div>
     <div>
-      <p class="eyebrow r">résumé</p>
       <h2 class="mid r" id="cvName"></h2>
       <p class="lead r" id="cvTitle"></p>
       <div class="cvb r"><h4>Summary</h4><p id="cvSummary"></p></div>
@@ -707,24 +738,24 @@ footer code{color:var(--fg)}
       <div class="cvb r"><h4>Education</h4><ul id="cvEdu"></ul></div>
       <div class="cvb r"><h4>Certifications</h4><ul id="cvCert"></ul></div>
       <div class="cvb r"><h4>Languages</h4><ul id="cvLang"></ul></div>
-      <div class="cvb r"><h4>Contact</h4><p><a href="mailto:VtV.Dev@tuta.io?subject=Contact%20from%20your%20portfolio&body=Hi%20Vitor%2C%0A%0AI%20saw%20your%20portfolio%20and%20I%27d%20like%20to%20talk%20with%20you.%0A%0APortfolio%3A%20https%3A//vtvdevcoder.github.io/%0AR%C3%A9sum%C3%A9%20%28PDF%29%3A%20https%3A//vtvdevcoder.github.io/Vitor-Olipia-Resume.pdf%0A%0A">VtV.Dev@tuta.io</a> · <a href="https://www.linkedin.com/in/vtvdev" target="_blank" rel="noopener">linkedin.com/in/vtvdev</a></p></div>
+      <div class="cvb r"><h4>Contact</h4><p><a href="mailto:VtV.Dev@tuta.io?subject=Contact%20from%20your%20portfolio&body=Hi%20Vitor%2C%0A%0AI%20saw%20your%20portfolio%20and%20I%27d%20like%20to%20talk%20with%20you.%0A%0APortfolio%3A%20https%3A//vtvdevcoder.github.io/%0AR%C3%A9sum%C3%A9%20%28PDF%29%3A%20https%3A//vtvdevcoder.github.io/Vitor-Olipia-Resume.pdf%0A%0A">VtV.Dev@tuta.io</a><br><a href="https://www.linkedin.com/in/vtvdev" target="_blank" rel="noopener">linkedin.com/in/vtvdev</a></p></div>
       <div class="cta r">
-        <button class="btn main mag" id="openCv">Preview résumé</button>
-        <button class="btn mag dlCv">Download PDF ↓</button>
-        <a class="btn mag" href="mailto:VtV.Dev@tuta.io?subject=Contact%20from%20your%20portfolio&body=Hi%20Vitor%2C%0A%0AI%20saw%20your%20portfolio%20and%20I%27d%20like%20to%20talk%20with%20you.%0A%0APortfolio%3A%20https%3A//vtvdevcoder.github.io/%0AR%C3%A9sum%C3%A9%20%28PDF%29%3A%20https%3A//vtvdevcoder.github.io/Vitor-Olipia-Resume.pdf%0A%0A">Email</a>
-        <a class="btn mag" href="https://www.linkedin.com/in/vtvdev" target="_blank" rel="noopener">LinkedIn</a>
+        <button class="btn main" id="openCv">Preview résumé</button>
+        <button class="btn dlCv">Download PDF</button>
+        <a class="btn" href="mailto:VtV.Dev@tuta.io?subject=Contact%20from%20your%20portfolio&body=Hi%20Vitor%2C%0A%0AI%20saw%20your%20portfolio%20and%20I%27d%20like%20to%20talk%20with%20you.%0A%0APortfolio%3A%20https%3A//vtvdevcoder.github.io/%0AR%C3%A9sum%C3%A9%20%28PDF%29%3A%20https%3A//vtvdevcoder.github.io/Vitor-Olipia-Resume.pdf%0A%0A">Email</a>
+        <a class="btn" href="https://www.linkedin.com/in/vtvdev" target="_blank" rel="noopener">LinkedIn</a>
       </div>
     </div>
   </div>
 </section>
 
 <div class="modal" id="cvModal" hidden role="dialog" aria-modal="true" aria-label="Résumé preview">
-  <div class="mbar"><span>Résumé preview · English · A4</span><div><button class="btn main dlCv">Download PDF ↓</button><button class="btn" id="closeCv">Close ✕</button></div></div>
+  <div class="mbar"><span>Résumé preview (A4)</span><div><button class="btn main dlCv">Download PDF</button><button class="btn" id="closeCv">Close</button></div></div>
   <div class="mscroll"><article class="paper" id="paper"></article></div>
 </div>
 
 <footer>
-  <code><span style="color:#c084fc">print</span>(<span style="color:#86efac">"Hello World"</span>)</code> — where it all began. © <span id="yr"></span>
+  <span>Vitor Olipia, <span id="yr"></span></span><code>print("Hello World")</code>
 </footer>
 
 <script src="vendor/jspdf.umd.min.js" defer></script>
@@ -794,8 +825,8 @@ const $=s=>document.querySelector(s), esc=s=>String(s).replace(/&/g,'&amp;').rep
 $('#cvName').textContent=CV.name;
 $('#cvTitle').innerHTML=esc(CV.title)+'<br>'+esc(CV.location);
 $('#cvSummary').textContent=CV.summary;
-$('#cvXp').innerHTML=CV.experience.map(x=>`<li><div class="row"><b>${esc(x.role)}</b><span class="dt">${esc(x.dates)}</span></div><span class="co">${esc(x.company)}${x.location?' · '+esc(x.location):''}</span><span class="ds">${esc(x.desc)}</span></li>`).join('');
-$('#cvEdu').innerHTML=CV.education.map(e=>`<li><b>${esc(e.school)}</b><br>${esc(e.degree)} · ${esc(e.dates)}</li>`).join('');
+$('#cvXp').innerHTML=CV.experience.map(x=>`<li><div class="row"><b>${esc(x.role)}</b><span class="dt">${esc(x.dates)}</span></div><span class="co">${esc(x.company)}${x.location?', '+esc(x.location):''}</span><span class="ds">${esc(x.desc)}</span></li>`).join('');
+$('#cvEdu').innerHTML=CV.education.map(e=>`<li><b>${esc(e.school)}</b><br>${esc(e.degree)}, ${esc(e.dates)}</li>`).join('');
 $('#cvCert').innerHTML=CV.certifications.map(c=>`<li>${esc(c)}</li>`).join('');
 $('#cvLang').innerHTML=CV.languages.map(([l,v])=>`<li><b>${l}</b> — ${v}</li>`).join('');
 
@@ -895,7 +926,7 @@ $$('.splitw').forEach(h=>{
   })(h);
   $$('.w>span',h).forEach((s,i)=>s.style.setProperty('--d',(i*.08)+'s'));
 });
-const mq=$('#marq'); mq.innerHTML+=mq.innerHTML;
+const mq=$('#marq'); if(mq) mq.innerHTML+=mq.innerHTML;
 
 /* reveal */
 const io=new IntersectionObserver(es=>es.forEach(e=>{
@@ -1183,7 +1214,7 @@ function frame(time){
   const inGame=cur===game&&game._p<.99;
   sq.style.setProperty('--sqk',inGame?0:1);
   sq.style.setProperty('--jx',jx+'px'); sq.style.setProperty('--jy',jy+'px');
-  sq.style.setProperty('--rot',(theme==='raw'?(sy*.06)%360:theme==='void'?0:45)+'deg');
+  sq.style.setProperty('--rot',(theme==='raw'?(sy*.06)%360:theme==='void'||theme==='pro'?0:45)+'deg');
 
   const c=cur?cur.dataset.ch:'';
   body.classList.toggle('hud-on',!!c);
