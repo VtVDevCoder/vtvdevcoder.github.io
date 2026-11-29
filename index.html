@@ -563,7 +563,7 @@ footer code{color:var(--fg)}
     <div class="win gtitle" data-win="0,.004,.02,.035">LEVEL 1-1: THE JOURNEY<small>every bug defeated is a challenge I overcame. keep scrolling ↓</small></div>
     <div class="toast" id="toast"><small><i>✓</i> challenge overcome · <span id="tn">1/8</span></small><b id="tt"></b><p id="td"></p></div>
     <div class="quest" id="quest"><h6>CHALLENGES</h6><ul id="qlist"></ul></div>
-    <div class="win gmsg" data-win=".345,.365,.44,.465">But along the way,<br>I also made <span>mistakes.</span></div>
+    <div class="win gmsg" data-win=".35,.362,.44,.465">But along the way,<br>I also made <span>mistakes.</span></div>
     <div class="win gmsg" data-win=".49,.515,.565,.59">With every defeat, I found a way<br>to <span class="up">grow and evolve.</span></div>
     <div class="win gend" data-win=".95,.975,2,2">LEVEL COMPLETE<small>I also build games with Godot, GDScript and C#.</small></div>
   </div>
@@ -965,8 +965,8 @@ $$('.req').forEach(b=>b.addEventListener('click',()=>runReq(b.dataset.r)));
 /* 2D platformer (challenges 1-4) -> a mistake: the camera zooms in and follows the fall into a pit
    -> the character turns 3D and runs toward the trophy (game3d.js, challenges 5-8). */
 const cv=$('#cv-game'), cx=cv.getContext('2d');
-const G=470, EDGE=4470, PIT=[4480,4760], END=5400;
-const P2=.34, FALL0=.345, FALL1=.47;      // timeline in fractions of the game section
+const G=470, EDGE=4470, PIT=[4480,4610], END=5400;
+const P2=.345, FALL0=.35, FALL1=.36;      // timeline in fractions of the game section
 const CH=[
   {x:900, tag:'SyntaxError', t:'The first syntax error', d:'The first of thousands. I learned to read the error message instead of fearing it.'},
   {x:1900,tag:'while True:', t:'The infinite loop', d:'I learned the computer does exactly what I tell it, not what I want.'},
@@ -1004,7 +1004,7 @@ const pc=CH.map((c,i)=>i<4?(c.x-100)/(EDGE-100)*P2:.585+(([30,64,98,132][i-4])/1
 function drawGame(p,time){
   const W=cv.width,H=cv.height,s=H/600,VW=W/s;
   const q=clamp(p/P2,0,1), walk=100+q*(EDGE-100);
-  const fall=clamp((p-FALL0)/(FALL1-FALL0),0,1);
+  const fall=0;
   /* fall: first a step over the edge while the camera zooms in, then the drop */
   const step=smooth(clamp(fall/.3,0,1)), drop=clamp((fall-.3)/.7,0,1);
   const px=fall>0?EDGE+step*150:walk;
@@ -1013,7 +1013,7 @@ function drawGame(p,time){
   const zk=smooth(clamp(fall/.35,0,1));                     // camera move toward the character
   const sZ=s*(1+zk*1.5);
   const ox=lerpN(-cam0*s, W/2-px*sZ, zk), oy=lerpN(0, H*.5-(py-20)*sZ, zk);
-  if(p<.5){
+  if(p<.36){
   cx.setTransform(1,0,0,1,0,0);
   const sky=cx.createLinearGradient(0,0,0,H);sky.addColorStop(0,'#060d22');sky.addColorStop(1,'#1e3a8a');
   cx.fillStyle=sky;cx.fillRect(0,0,W,H);
@@ -1076,10 +1076,10 @@ function drawGame(p,time){
   window.__g2={got,bugs};
   }
   /* black-out at the end of the fall, then the 3D runner fades in */
-  gfade.style.opacity=clamp((fall-.72)/.25,0,1)*clamp((.5-p)/.03,0,1);
-  const show3=clamp((p-.465)/.03,0,1);
+  gfade.style.opacity=0;
+  const show3=clamp((p-.35)/.006,0,1);                      /* seamless swap: same view, now in 3D */
   g3d.style.opacity=show3; cv.style.opacity=1-show3;
-  if(runner&&p>.44) runner.render(p,time);
+  if(runner&&p>.33) runner.render(p,time);
   /* HUD + toasts + checklist */
   const g2=window.__g2||{got:0,bugs:0}, done=(p<.5?g2.bugs:4)+(p>.5?r3.done:0), gotAll=g2.got+(p>.5?r3.got:0);
   $('#hg').textContent=gotAll;$('#hc').textContent=`${done}/${CH.length}`;$('#hp').textContent=Math.round(clamp(p/.95,0,1)*100)+'%';
