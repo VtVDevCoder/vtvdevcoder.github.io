@@ -1,0 +1,592 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OutCortex LLC — Websites &amp; Apps</title>
+<meta name="description" content="OutCortex LLC builds custom websites and apps: high-performance digital solutions with modern design and enterprise-grade security.">
+<link rel="icon" href="assets/mark.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--pink:#db2777;--pink-2:#b61c61;--pink-l:#ff509f;--pink-d:#912153;--bg:#0a0a0a;--bg-2:#141414;--line:#232323;--fg:#f5f5f5;--muted:#9a9a9a}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;overflow-x:clip}
+body{background:var(--bg);color:var(--fg);font-family:Poppins,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+::selection{background:var(--pink);color:#fff}
+a{color:inherit}
+img{display:block;max-width:100%}
+.wrap{width:min(1200px,100% - 48px);margin:0 auto}
+.eyebrow{font:600 12px "JetBrains Mono",monospace;letter-spacing:.2em;text-transform:uppercase;color:var(--pink-l);display:inline-flex;align-items:center;gap:10px}
+.eyebrow::before{content:"";width:28px;height:1px;background:currentColor}
+.grad{background:linear-gradient(100deg,#ff509f,#db2777 50%,#ff8ac0);-webkit-background-clip:text;background-clip:text;color:transparent}
+.r{opacity:0;transform:translateY(40px);transition:opacity 1s cubic-bezier(.2,.7,.2,1),transform 1s cubic-bezier(.2,.7,.2,1);transition-delay:var(--d,0s)}
+.r.in{opacity:1;transform:none}
+.btn{position:relative;display:inline-flex;align-items:center;gap:12px;padding:17px 30px;border-radius:999px;font:600 15px Poppins,sans-serif;text-decoration:none;color:#fff;background:var(--pink);border:0;cursor:pointer;overflow:hidden;isolation:isolate;transition:transform .25s cubic-bezier(.2,.8,.2,1),box-shadow .3s}
+.btn::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(100deg,var(--pink-l),var(--pink),var(--pink-d));background-size:200% 100%;animation:grad 5s ease infinite}
+@keyframes grad{50%{background-position:100% 0}}
+.btn:hover{box-shadow:0 14px 40px rgba(219,39,119,.45)}
+.btn .arr{display:inline-block;transition:transform .3s}
+.btn:hover .arr{transform:translateX(5px)}
+.btn.ghost{background:transparent;border:1px solid #333}.btn.ghost::before{display:none}
+.btn.ghost:hover{border-color:var(--pink);box-shadow:none}
+
+/* cursor */
+.cursor,.dot{position:fixed;left:0;top:0;z-index:200;pointer-events:none;border-radius:50%;transform:translate(-50%,-50%)}
+.cursor{width:38px;height:38px;border:1px solid rgba(255,80,159,.7);transition:width .25s,height .25s,background .25s,border-color .25s}
+.cursor.big{width:76px;height:76px;background:rgba(219,39,119,.12);border-color:var(--pink-l)}
+.dot{width:6px;height:6px;background:var(--pink-l)}
+@media (hover:none),(max-width:900px){.cursor,.dot{display:none}}
+
+/* loader */
+#loader{position:fixed;inset:0;z-index:300;background:#000;display:grid;place-items:center;transition:opacity .7s .2s,visibility .7s .2s}
+#loader.done{opacity:0;visibility:hidden}
+#loader .m{width:90px;height:90px;animation:spinIn 1.4s cubic-bezier(.7,0,.2,1) both}
+#loader .bar{position:absolute;left:50%;top:calc(50% + 80px);width:160px;height:2px;background:#222;transform:translateX(-50%);overflow:hidden}
+#loader .bar i{display:block;height:100%;width:100%;background:var(--pink);transform-origin:left;animation:load 1.2s cubic-bezier(.7,0,.2,1) both}
+@keyframes spinIn{from{transform:rotate(-180deg) scale(.4);opacity:0}}
+@keyframes load{from{transform:scaleX(0)}}
+
+/* header */
+#prog{position:fixed;left:0;top:0;height:2px;z-index:120;background:linear-gradient(90deg,var(--pink-d),var(--pink-l));transform-origin:left;transform:scaleX(var(--sp,0));width:100%}
+header{position:fixed;inset:0 0 auto 0;z-index:100;padding:20px 0;transition:padding .35s,background .35s,border-color .35s;border-bottom:1px solid transparent}
+header.solid{padding:12px 0;background:rgba(10,10,10,.72);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-color:#1b1b1b}
+header .wrap{display:flex;align-items:center;justify-content:space-between;gap:20px}
+.logo{display:flex;align-items:center;gap:12px;text-decoration:none;font:700 20px Poppins;letter-spacing:.02em}
+.logo img{width:32px;height:32px;transition:transform .6s cubic-bezier(.2,.8,.2,1)}
+.logo:hover img{transform:rotate(120deg)}
+nav.links{display:flex;gap:4px}
+nav.links a{position:relative;text-decoration:none;font:500 14px Poppins;color:#bdbdbd;padding:8px 14px;border-radius:999px;transition:color .2s}
+nav.links a::after{content:"";position:absolute;left:14px;right:14px;bottom:4px;height:1px;background:var(--pink);transform:scaleX(0);transition:transform .3s;transform-origin:left}
+nav.links a:hover,nav.links a.on{color:#fff}
+nav.links a:hover::after,nav.links a.on::after{transform:none}
+header .btn{padding:11px 20px;font-size:13.5px}
+.burger{display:none;width:44px;height:44px;border-radius:12px;border:1px solid #2a2a2a;background:transparent;color:#fff;font-size:18px}
+
+/* hero */
+#hero{position:relative;height:200vh}
+#hero .stage{position:sticky;top:0;height:100vh;overflow:hidden}
+.hero-bg{position:absolute;inset:-6%;background:url(assets/hero.webp) center/cover;filter:grayscale(1) brightness(.22) contrast(1.1);transform:scale(calc(1.05 + var(--p,0)*.15)) translateY(calc(var(--p,0)*-4%))}
+.hero-bg::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 70% 45%,rgba(219,39,119,.28),transparent 55%),linear-gradient(180deg,rgba(10,10,10,.2),#0a0a0a 96%)}
+.gridlines{position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.045) 1px,transparent 1px);background-size:80px 80px;mask-image:radial-gradient(ellipse at 60% 50%,#000 10%,transparent 70%);-webkit-mask-image:radial-gradient(ellipse at 60% 50%,#000 10%,transparent 70%);transform:perspective(800px) rotateX(calc(var(--p,0)*35deg)) translateY(calc(var(--p,0)*10%))}
+#three{position:absolute;inset:0;width:100%;height:100%}
+.fallback{position:absolute;right:8%;top:50%;width:min(36vw,420px);transform:translateY(-50%);opacity:0;animation:rot 30s linear infinite}
+.no-webgl .fallback{opacity:.9}
+@keyframes rot{to{transform:translateY(-50%) rotate(360deg)}}
+.hero-copy{position:absolute;left:0;right:0;top:50%;transform:translateY(calc(-50% - var(--p,0)*18vh));opacity:calc(1 - var(--p,0)*1.8);pointer-events:none}
+.hero-copy .wrap>*{pointer-events:auto}
+.hero-copy h1{font-size:clamp(42px,7vw,104px);line-height:.98;letter-spacing:-.045em;font-weight:800;max-width:850px;margin:22px 0 24px}
+.hero-copy h1 .ln{display:block;overflow:hidden;padding-bottom:.06em}
+.hero-copy h1 .ln>span{display:inline-block;transform:translateY(110%);animation:rise 1.1s cubic-bezier(.2,.8,.1,1) forwards;animation-delay:var(--d)}
+@keyframes rise{to{transform:none}}
+.hero-copy p{font-size:clamp(16px,1.4vw,19px);color:#bbb;max-width:560px;line-height:1.65;opacity:0;animation:fadeUp 1s 1.9s forwards}
+.hero-copy .ctas{display:flex;gap:14px;flex-wrap:wrap;margin-top:34px;opacity:0;animation:fadeUp 1s 2.05s forwards}
+@keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:none}}
+.hero-copy .eyebrow{opacity:0;animation:fadeUp 1s 1.4s forwards}
+.scroll-hint{position:absolute;left:50%;bottom:28px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:10px;font:500 11px "JetBrains Mono";letter-spacing:.2em;color:#777;opacity:calc(1 - var(--p,0)*6)}
+.scroll-hint i{width:1px;height:44px;background:linear-gradient(var(--pink),transparent);animation:drip 1.8s ease-in-out infinite;transform-origin:top}
+@keyframes drip{0%{transform:scaleY(0)}50%{transform:scaleY(1)}100%{transform:scaleY(1);opacity:0}}
+.hud{position:absolute;right:24px;bottom:28px;font:12px "JetBrains Mono";color:#666;text-align:right;line-height:1.7}
+.hud b{color:var(--pink-l);font-weight:600}
+
+/* code streams */
+.streams{position:relative;padding:26px 0;overflow:hidden;border-block:1px solid #161616;background:#070707}
+.streams.soft{position:absolute;inset:0;border:0;background:transparent;opacity:.13;padding:40px 0;pointer-events:none;display:flex;flex-direction:column;justify-content:space-around}
+.stream{white-space:nowrap;font:500 15px/2.1 "JetBrains Mono",monospace;color:#5d5d5d;will-change:transform}
+.stream span{margin-right:42px}
+.k{color:#ff79b8}.s{color:#f8c4dc}.f{color:#fff}.c{color:#4a4a4a}.n{color:#ff509f}
+
+/* about — words light up */
+#about{padding:22vh 0 18vh}
+.statement{font-size:clamp(28px,4.2vw,60px);line-height:1.18;font-weight:600;letter-spacing:-.03em;max-width:1100px;margin-top:28px}
+.statement .w{color:#2a2a2a;transition:color .25s}
+.statement .w.on{color:#fff}
+.statement .w.pk.on{color:var(--pink-l)}
+.facts{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:70px}
+.fact{border:1px solid var(--line);border-radius:22px;padding:26px;background:linear-gradient(180deg,#121212,#0c0c0c);position:relative;overflow:hidden}
+.fact::before{content:"";position:absolute;inset:0;background:radial-gradient(360px circle at var(--mx,50%) var(--my,50%),rgba(219,39,119,.16),transparent 45%);opacity:0;transition:opacity .3s}
+.fact:hover::before{opacity:1}
+.fact b{display:block;font-size:20px;margin:16px 0 6px}
+.fact p{color:var(--muted);font-size:14.5px;line-height:1.6}
+.fact svg{width:40px;height:40px;stroke:var(--pink-l);fill:none;stroke-width:1.6}
+
+/* services — pinned horizontal */
+#services{position:relative;height:340vh}
+#services .stage{position:sticky;top:0;height:100vh;overflow:hidden;display:flex;flex-direction:column;justify-content:center}
+#services .head{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;margin-bottom:34px}
+#services h2{font-size:clamp(36px,5vw,72px);letter-spacing:-.04em;line-height:1}
+.count{font:600 14px "JetBrains Mono";color:var(--muted)}
+.count b{color:#fff;font-size:28px}
+.track{display:flex;gap:28px;padding-left:max(24px,calc((100vw - 1200px)/2));transform:translateX(calc(var(--x,0)*1px));will-change:transform}
+.svc{flex:none;width:min(820px,82vw);height:min(62vh,520px);border-radius:30px;position:relative;overflow:hidden;border:1px solid #222;background:#111}
+.svc .img{position:absolute;inset:0;background:var(--img) center/cover;transform:scale(1.15) translateX(calc(var(--px,0)*1%));filter:saturate(.9) brightness(.75);transition:filter .5s}
+.svc:hover .img{filter:saturate(1.1) brightness(.85)}
+.svc::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.88) 0%,rgba(0,0,0,.55) 45%,transparent 75%),linear-gradient(0deg,rgba(0,0,0,.6),transparent 40%)}
+.svc .txt{position:absolute;z-index:2;left:42px;bottom:42px;max-width:430px}
+.svc .num{font:600 13px "JetBrains Mono";color:var(--pink-l);letter-spacing:.2em}
+.svc h3{font-size:clamp(30px,3.6vw,52px);letter-spacing:-.03em;line-height:1;margin:12px 0 14px}
+.svc p{color:#cfcfcf;font-size:16px;line-height:1.6}
+.svc ul{list-style:none;display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+.svc li{font:500 12.5px "JetBrains Mono";padding:7px 12px;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);backdrop-filter:blur(6px)}
+.svc .badge{position:absolute;z-index:2;right:28px;top:28px;width:64px;height:64px;border-radius:50%;border:1px solid rgba(255,255,255,.25);display:grid;place-items:center;backdrop-filter:blur(6px);transition:transform .5s,background .3s}
+.svc:hover .badge{transform:rotate(-45deg);background:var(--pink)}
+.svc .badge svg{width:22px;stroke:#fff;fill:none;stroke-width:2}
+.svc.end{width:min(520px,70vw);display:flex;flex-direction:column;justify-content:center;padding:46px;background:linear-gradient(140deg,#1a0a12,#0c0c0c 60%);border-color:#3a1527}
+.svc.end::after{display:none}
+.svc.end h3{font-size:clamp(28px,3vw,44px)}
+.svc.end p{margin-bottom:28px;color:var(--muted)}
+.hbar{margin-top:34px;height:2px;background:#1e1e1e;border-radius:2px;overflow:hidden}
+.hbar i{display:block;height:100%;background:var(--pink);transform-origin:left;transform:scaleX(var(--hp,0))}
+
+/* mission */
+#mission{position:relative;padding:20vh 0;overflow:hidden}
+#mission .grid{display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:center}
+.ring{position:relative;aspect-ratio:1;max-width:480px;margin:0 auto;width:100%}
+.ring svg{position:absolute;inset:0;width:100%;height:100%}
+.ring .o1{animation:spin 40s linear infinite}
+.ring .o2{animation:spin 25s linear infinite reverse}
+@keyframes spin{to{transform:rotate(360deg)}}
+.ring img{position:absolute;inset:28%;width:44%;height:44%;transform:rotate(calc(var(--mr,0)*1deg));filter:drop-shadow(0 0 40px rgba(219,39,119,.45))}
+#mission h2{font-size:clamp(34px,4.6vw,64px);letter-spacing:-.04em;line-height:1.02;margin:20px 0 26px}
+#mission p{color:#bdbdbd;font-size:18px;line-height:1.75}
+#mission p b{color:#fff;font-weight:600}
+.pillars{display:flex;flex-wrap:wrap;gap:10px;margin-top:30px}
+.pillars span{padding:10px 18px;border-radius:999px;border:1px solid #2a2a2a;font-size:14px;transition:border-color .3s,color .3s,transform .3s}
+.pillars span:hover{border-color:var(--pink);color:var(--pink-l);transform:translateY(-3px)}
+
+/* process */
+#process{position:relative;padding:18vh 0;overflow:hidden;background:#070707;border-block:1px solid #151515}
+#process .wrap{position:relative;z-index:1}
+#process h2{font-size:clamp(36px,5vw,72px);letter-spacing:-.04em;line-height:1;margin:18px 0 70px;max-width:800px}
+.steps{position:relative;display:grid;grid-template-columns:repeat(4,1fr);gap:26px}
+.pline{position:absolute;left:0;right:0;top:38px;height:2px;background:#1f1f1f}
+.pline i{position:absolute;inset:0;background:linear-gradient(90deg,var(--pink-d),var(--pink-l));transform-origin:left;transform:scaleX(var(--pp,0));box-shadow:0 0 18px var(--pink)}
+.step{position:relative;padding-top:0}
+.step .node{position:relative;width:78px;height:78px;border-radius:24px;background:#0f0f0f;border:1px solid #262626;display:grid;place-items:center;transition:background .5s,border-color .5s,box-shadow .5s,transform .5s}
+.step .node svg{width:34px;height:34px;stroke:#777;fill:none;stroke-width:1.6;transition:stroke .5s}
+.step.on .node{background:linear-gradient(140deg,var(--pink),var(--pink-d));border-color:var(--pink-l);box-shadow:0 0 0 8px rgba(219,39,119,.12),0 20px 40px rgba(219,39,119,.3);transform:translateY(-4px)}
+.step.on .node svg{stroke:#fff}
+.step .no{font:600 12px "JetBrains Mono";color:#555;margin:26px 0 8px;letter-spacing:.15em;transition:color .5s}
+.step.on .no{color:var(--pink-l)}
+.step h3{font-size:22px;letter-spacing:-.02em;margin-bottom:10px;color:#666;transition:color .5s}
+.step.on h3{color:#fff}
+.step p{color:#555;font-size:15px;line-height:1.65;transition:color .5s}
+.step.on p{color:#b5b5b5}
+.pcta{margin-top:70px;text-align:center}
+
+/* big marquee */
+.bigmarq{padding:70px 0;overflow:hidden;border-bottom:1px solid #151515}
+.bigmarq .t{display:flex;width:max-content;transform:translateX(calc(var(--mx,0)*1px))}
+.bigmarq span{font-size:clamp(60px,11vw,170px);font-weight:800;letter-spacing:-.05em;line-height:1;white-space:nowrap;padding-right:60px;-webkit-text-stroke:1px #3a3a3a;color:transparent}
+.bigmarq span:nth-child(even){color:var(--pink);-webkit-text-stroke:0}
+
+/* contact */
+#contact{position:relative;padding:18vh 0;overflow:hidden}
+#contact::before{content:"";position:absolute;width:900px;height:900px;left:-300px;top:-200px;background:radial-gradient(circle,rgba(219,39,119,.18),transparent 60%);pointer-events:none}
+#contact .grid{position:relative;display:grid;grid-template-columns:.85fr 1.15fr;gap:60px;align-items:start}
+#contact h2{font-size:clamp(44px,6vw,90px);letter-spacing:-.05em;line-height:.95;margin:18px 0 22px}
+#contact .lead{color:#bdbdbd;font-size:18px;line-height:1.7}
+#contact .lead b{color:#fff}
+#contact .lead span{color:var(--pink-l)}
+.form{background:linear-gradient(180deg,#131313,#0d0d0d);border:1px solid #222;border-radius:28px;padding:34px;display:grid;gap:18px;position:relative}
+.field{position:relative}
+.field input,.field textarea,.field select{width:100%;background:#0a0a0a;border:1px solid #262626;border-radius:14px;padding:22px 16px 10px;font:500 15px Poppins;color:#fff;outline:none;transition:border-color .25s,box-shadow .25s}
+.field textarea{min-height:150px;resize:vertical}
+.field label{position:absolute;left:17px;top:17px;color:#777;font-size:15px;pointer-events:none;transition:all .2s}
+.field input:focus,.field textarea:focus,.field select:focus{border-color:var(--pink);box-shadow:0 0 0 4px rgba(219,39,119,.15)}
+.field input:focus+label,.field input:not(:placeholder-shown)+label,.field textarea:focus+label,.field textarea:not(:placeholder-shown)+label{top:7px;font-size:11px;color:var(--pink-l);letter-spacing:.05em}
+.row2{display:grid;grid-template-columns:150px 1fr;gap:12px}
+.field select{padding:16px 14px;appearance:none;cursor:pointer;background-image:linear-gradient(45deg,transparent 50%,#888 50%),linear-gradient(135deg,#888 50%,transparent 50%);background-position:calc(100% - 20px) 50%,calc(100% - 15px) 50%;background-size:5px 5px;background-repeat:no-repeat}
+.counter{position:absolute;right:14px;bottom:12px;font:12px "JetBrains Mono";color:#666}
+.field.err input,.field.err textarea{border-color:#ff3b5c;animation:shake .4s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.form .btn{justify-content:center;width:100%}
+.form small{color:#666;font-size:12.5px;text-align:center}
+.form small a{color:#aaa}
+.done{position:absolute;inset:0;border-radius:28px;background:#0d0d0d;display:grid;place-items:center;text-align:center;padding:30px;opacity:0;visibility:hidden;transition:opacity .5s,visibility .5s}
+.form.sent .done{opacity:1;visibility:visible}
+.done svg{width:90px;height:90px;margin:0 auto 18px}
+.done circle{stroke:var(--pink);stroke-width:3;fill:none;stroke-dasharray:283;stroke-dashoffset:283}
+.done path{stroke:#fff;stroke-width:4;fill:none;stroke-linecap:round;stroke-dasharray:60;stroke-dashoffset:60}
+.form.sent .done circle{transition:stroke-dashoffset .8s .2s;stroke-dashoffset:0}
+.form.sent .done path{transition:stroke-dashoffset .5s .9s;stroke-dashoffset:0}
+.done h3{font-size:26px;margin-bottom:8px}
+.done p{color:var(--muted)}
+
+/* footer */
+footer{border-top:1px solid #161616;padding:70px 0 30px;background:#070707}
+.fgrid{display:grid;grid-template-columns:1.5fr 1fr 1fr;gap:40px}
+.fgrid p{color:var(--muted);font-size:14.5px;line-height:1.7;max-width:420px;margin-top:16px}
+.fgrid h5{font:600 12px "JetBrains Mono";letter-spacing:.18em;text-transform:uppercase;color:#777;margin-bottom:16px}
+.fgrid a{display:block;text-decoration:none;color:#ccc;font-size:15px;margin-bottom:10px;transition:color .2s,transform .2s}
+.fgrid a:hover{color:var(--pink-l);transform:translateX(4px)}
+.fbottom{display:flex;justify-content:space-between;flex-wrap:wrap;gap:14px;margin-top:50px;padding-top:24px;border-top:1px solid #161616;color:#666;font-size:13px}
+.fbottom a{color:#aaa;text-decoration:none}.fbottom a:hover{color:var(--pink-l)}
+.credit{position:fixed;left:16px;bottom:16px;z-index:90;padding:9px 14px;border-radius:999px;background:rgba(20,20,20,.85);border:1px solid #2a2a2a;color:#ddd;font:500 12.5px Poppins;text-decoration:none;backdrop-filter:blur(8px);transition:border-color .25s,color .25s}
+.credit:hover{border-color:var(--pink);color:#fff}
+
+@media (max-width:900px){
+  nav.links,header .btn.hide-m{display:none}
+  .facts{grid-template-columns:1fr}
+  #mission .grid,#contact .grid{grid-template-columns:1fr}
+  .ring{max-width:320px}
+  .steps{grid-template-columns:1fr;gap:34px}
+  .pline{left:38px;right:auto;top:0;bottom:0;width:2px;height:auto}
+  .pline i{transform-origin:top;transform:scaleY(var(--pp,0))}
+  .step{display:grid;grid-template-columns:78px 1fr;gap:0 22px}
+  .step .no{margin-top:0}
+  .step>div{grid-column:2}
+  .svc .txt{left:24px;right:24px;bottom:26px}
+  .svc{height:min(66vh,560px)}
+  .row2{grid-template-columns:120px 1fr}
+  .form{padding:22px}
+  .hud{display:none}
+  .stream{font-size:13px}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+</style>
+<script type="importmap">{"imports":{"three":"../vendor/three.module.min.js"}}</script>
+</head>
+<body>
+
+<div id="loader"><img class="m" src="assets/mark.svg" alt=""><div class="bar"><i></i></div></div>
+<div class="cursor" id="cur"></div><div class="dot" id="dot"></div>
+<div id="prog"></div>
+<a class="credit" href="../#work">← Portfolio project by Vitor Olipia</a>
+
+<header id="hdr">
+  <div class="wrap">
+    <a class="logo" href="#hero" aria-label="OutCortex home"><img src="assets/mark.svg" alt="">OutCortex</a>
+    <nav class="links" id="nav"><a href="#about">About Us</a><a href="#services">Services</a><a href="#mission">Our Mission</a><a href="#process">Process</a><a href="#contact">Contact</a></nav>
+    <a class="btn hide-m mag" href="#contact">Request a Quote</a>
+  </div>
+</header>
+
+<main>
+<!-- HERO -->
+<section id="hero">
+  <div class="stage">
+    <div class="hero-bg"></div>
+    <div class="gridlines"></div>
+    <canvas id="three" aria-hidden="true"></canvas>
+    <img class="fallback" src="assets/mark.svg" alt="">
+    <div class="hero-copy">
+      <div class="wrap">
+        <span class="eyebrow">OutCortex LLC · Websites &amp; Apps</span>
+        <h1><span class="ln"><span style="--d:.9s">We Build Custom</span></span><span class="ln"><span style="--d:1.05s" class="grad">Websites &amp; Apps</span></span></h1>
+        <p>At OutCortex LLC, we turn your ideas into high-performance digital solutions — with modern design and enterprise-grade security.</p>
+        <div class="ctas"><a class="btn mag" href="#contact">Request a Quote <span class="arr">→</span></a><a class="btn ghost mag" href="#services">Our Services</a></div>
+      </div>
+    </div>
+    <div class="scroll-hint"><i></i>SCROLL</div>
+    <div class="hud" id="hud">aperture <b id="ap">0%</b><br>render <b>three.js</b></div>
+  </div>
+</section>
+
+<div class="streams" id="streams1"></div>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="wrap">
+    <span class="eyebrow r">About Us</span>
+    <p class="statement" id="statement">With years of experience in the industry, OutCortex LLC delivers *tailored *solutions — from corporate websites to cutting-edge mobile apps. We prioritize *usability, *performance, and *ongoing *support.</p>
+    <div class="facts">
+      <div class="fact r"><svg viewBox="0 0 24 24"><path d="M4 7l8-4 8 4-8 4-8-4z"/><path d="M4 12l8 4 8-4"/><path d="M4 17l8 4 8-4"/></svg><b>Usability</b><p>Interfaces people understand at first glance, designed around real user journeys.</p></div>
+      <div class="fact r" style="--d:.1s"><svg viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z"/></svg><b>Performance</b><p>Fast, optimized code from the first load to the last interaction.</p></div>
+      <div class="fact r" style="--d:.2s"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6l8-3z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg><b>Ongoing support</b><p>Enterprise-grade security and a team that stays with you after launch.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- SERVICES -->
+<section id="services">
+  <div class="stage">
+    <div class="wrap head">
+      <div><span class="eyebrow">Our Services</span><h2 style="margin-top:16px">What we <span class="grad">build.</span></h2></div>
+      <div class="count"><b id="sn">01</b> / 03</div>
+    </div>
+    <div class="track" id="track">
+      <article class="svc" style="--img:url(assets/service-web.webp)"><div class="img"></div><span class="badge"><svg viewBox="0 0 24 24"><path d="M7 17L17 7M8 7h9v9"/></svg></span><div class="txt"><span class="num">01 — WEB</span><h3>Web Development</h3><p>Responsive websites, e-commerce platforms, and corporate portals.</p><ul><li>Responsive</li><li>E-commerce</li><li>Portals</li></ul></div></article>
+      <article class="svc" style="--img:url(assets/service-mobile.webp)"><div class="img"></div><span class="badge"><svg viewBox="0 0 24 24"><path d="M7 17L17 7M8 7h9v9"/></svg></span><div class="txt"><span class="num">02 — MOBILE</span><h3>Mobile Apps</h3><p>Native and hybrid apps for iOS and Android.</p><ul><li>iOS</li><li>Android</li><li>Native &amp; hybrid</li></ul></div></article>
+      <article class="svc" style="--img:url(assets/service-uiux.webp)"><div class="img"></div><span class="badge"><svg viewBox="0 0 24 24"><path d="M7 17L17 7M8 7h9v9"/></svg></span><div class="txt"><span class="num">03 — DESIGN</span><h3>UI/UX Design</h3><p>User-centered design to boost engagement and conversions.</p><ul><li>Research</li><li>Prototyping</li><li>Conversion</li></ul></div></article>
+      <article class="svc end"><span class="eyebrow">Next step</span><h3 style="margin:16px 0 12px">Have a project in mind?</h3><p>Tell us about it and we'll shape the right solution together.</p><a class="btn mag" href="#contact">Request a Quote <span class="arr">→</span></a></article>
+    </div>
+    <div class="wrap"><div class="hbar"><i id="hbar"></i></div></div>
+  </div>
+</section>
+
+<!-- MISSION -->
+<section id="mission">
+  <div class="wrap grid">
+    <div class="ring r">
+      <svg class="o1" viewBox="0 0 200 200"><circle cx="100" cy="100" r="96" fill="none" stroke="#2a2a2a" stroke-dasharray="2 6"/><circle cx="100" cy="4" r="3" fill="#ff509f"/></svg>
+      <svg class="o2" viewBox="0 0 200 200"><circle cx="100" cy="100" r="78" fill="none" stroke="#3a1527" stroke-width="1"/><circle cx="178" cy="100" r="4" fill="#db2777"/></svg>
+      <img src="assets/mark.svg" alt="OutCortex mark">
+    </div>
+    <div>
+      <span class="eyebrow r">Our Mission</span>
+      <h2 class="r">Innovation and personal growth go <span class="grad">hand in hand.</span></h2>
+      <p class="r" style="--d:.1s">At OutCortex LLC, our mission is to <b>empower individuals and businesses</b> through tailored digital solutions, meaningful education, and human-centered design.</p>
+      <div class="pillars r" style="--d:.2s"><span>Tailored digital solutions</span><span>Meaningful education</span><span>Human-centered design</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- PROCESS -->
+<section id="process">
+  <div class="streams soft" id="streams2"></div>
+  <div class="wrap">
+    <span class="eyebrow r">Process</span>
+    <h2 class="r">From first conversation to <span class="grad">final refinement.</span></h2>
+    <div class="steps" id="steps">
+      <div class="pline"><i id="pline"></i></div>
+      <div class="step"><span class="node"><svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M8.5 11h7M8.5 14h4"/></svg></span><div><div class="no">STEP 01</div><h3>Understanding</h3><p>Before writing any code, we listen. We gather your ideas, goals, and needs to understand exactly what you want to achieve.</p></div></div>
+      <div class="step"><span class="node"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M3 8h18M7 12h4M7 15h7"/><path d="M15 12l3 1.5-3 1.5z"/></svg></span><div><div class="no">STEP 02</div><h3>Functional Prototype</h3><p>Based on our discussions, we build a functional and navigable prototype that represents the core structure and features of your solution.</p></div></div>
+      <div class="step"><span class="node"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14.3-4.9L4 8"/><path d="M4 3v5h5"/><path d="M4 13a8 8 0 0 0 14.3 4.9L20 16"/><path d="M20 21v-5h-5"/></svg></span><div><div class="no">STEP 03</div><h3>Iteration and Adjustments</h3><p>We present the prototype to you, gather your feedback, and make the necessary improvements. This iterative process ensures every detail meets your expectations.</p></div></div>
+      <div class="step"><span class="node"><svg viewBox="0 0 24 24"><path d="M12 2l2.4 6.2L21 9l-5 4.4L17.5 20 12 16.6 6.5 20 8 13.4 3 9l6.6-.8z"/></svg></span><div><div class="no">STEP 04</div><h3>Final Refinement</h3><p>With the adjustments implemented, we move into a final refinement phase to reach the highest possible quality. Our goal is not just to deliver what you asked for — but what truly works best.</p></div></div>
+    </div>
+    <div class="pcta r"><a class="btn mag" href="#contact">I want a custom solution <span class="arr">→</span></a></div>
+  </div>
+</section>
+
+<div class="bigmarq"><div class="t" id="bigt"></div></div>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="wrap grid">
+    <div>
+      <span class="eyebrow r">Contact</span>
+      <h2 class="r">Let's <span class="grad">Talk.</span></h2>
+      <p class="lead r" style="--d:.1s"><b>OutCortex</b> has a dedicated team of <span>experts</span> ready to bring your project to life.</p>
+    </div>
+    <form class="form r" id="form" novalidate style="--d:.15s">
+      <div class="field"><input id="f-name" name="fullname" placeholder=" " required><label for="f-name">Your full name*</label></div>
+      <div class="field"><input id="f-email" name="email" type="email" placeholder=" " required><label for="f-email">Your corporate email*</label></div>
+      <div class="row2">
+        <div class="field"><select id="country" name="country" aria-label="Country code"></select></div>
+        <div class="field"><input id="f-phone" name="phone" type="tel" placeholder=" " required><label for="f-phone">Your phone number*</label></div>
+      </div>
+      <div class="field"><textarea id="f-project" name="project" maxlength="2000" placeholder=" " required></textarea><label for="f-project">Tell us more about your project*</label><span class="counter"><span id="cnt">0</span>/2000</span></div>
+      <button class="btn" type="submit">Contact Us <span class="arr">→</span></button>
+      <small>By submitting this form, I agree to the <a href="#">privacy terms</a>.</small>
+      <div class="done"><div><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="45"/><path d="M30 52l13 13 27-29"/></svg><h3>Message received</h3><p>Thank you! Our team will get back to you soon.</p></div></div>
+    </form>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="fgrid">
+      <div><a class="logo" href="#hero"><img src="assets/mark.svg" alt="">OutCortex</a><p>OutCortex is a project dedicated to human development through education, technology, and self-awareness. Our mission is to nurture critical, creative minds aligned with the future.</p></div>
+      <div><h5>Quick links</h5><a href="#about">About</a><a href="#mission">Our Mission</a><a href="#process">Process</a><a href="#services">Services</a><a href="#contact">Contact</a></div>
+      <div><h5>Follow us</h5><a href="#">Facebook</a><a href="#">Instagram</a><a href="#">LinkedIn</a></div>
+    </div>
+    <div class="fbottom"><span>© <span id="yr"></span> OutCortex LLC. All rights reserved.</span><span>Designed &amp; developed by <a href="../">Vitor Olipia</a></span></div>
+  </div>
+</footer>
+
+<script>
+(()=>{
+const $=(s,c=document)=>c.querySelector(s),$$=(s,c=document)=>[...c.querySelectorAll(s)];
+const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+$('#yr').textContent=new Date().getFullYear();
+addEventListener('load',()=>setTimeout(()=>$('#loader').classList.add('done'),reduce?0:900));
+setTimeout(()=>$('#loader').classList.add('done'),3500);
+
+/* cursor */
+const cur=$('#cur'),dot=$('#dot');let mx=innerWidth/2,my=innerHeight/2,cx=mx,cy=my;
+addEventListener('pointermove',e=>{mx=e.clientX;my=e.clientY;dot.style.transform=`translate(${mx}px,${my}px) translate(-50%,-50%)`;});
+$$('a,button,.svc,select,input,textarea').forEach(el=>{el.addEventListener('pointerenter',()=>cur.classList.add('big'));el.addEventListener('pointerleave',()=>cur.classList.remove('big'));});
+
+/* magnetic */
+$$('.mag').forEach(b=>{b.addEventListener('pointermove',e=>{if(reduce)return;const r=b.getBoundingClientRect();b.style.transform=`translate(${(e.clientX-r.left-r.width/2)*.25}px,${(e.clientY-r.top-r.height/2)*.35}px)`;});b.addEventListener('pointerleave',()=>b.style.transform='');});
+
+/* spotlight */
+$$('.fact').forEach(c=>c.addEventListener('pointermove',e=>{const r=c.getBoundingClientRect();c.style.setProperty('--mx',e.clientX-r.left+'px');c.style.setProperty('--my',e.clientY-r.top+'px');}));
+
+/* reveal */
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}}),{threshold:.15});
+$$('.r').forEach(el=>io.observe(el));
+
+/* statement words */
+const st=$('#statement');
+st.innerHTML=st.textContent.split(/\s+/).map(w=>w.startsWith('*')?`<span class="w pk">${w.slice(1)}</span>`:`<span class="w">${w}</span>`).join(' ');
+const words=$$('.w',st);
+
+/* code streams (left → right) */
+const SN=[
+ '<span class="k">from</span> django.db <span class="k">import</span> models',
+ '<span class="k">class</span> <span class="f">Project</span>(models.Model):',
+ 'name = models.CharField(max_length=<span class="n">120</span>)',
+ '<span class="k">export default function</span> <span class="f">App</span>() { <span class="k">return</span> &lt;Hero /&gt; }',
+ '<span class="k">const</span> [state, setState] = useState(<span class="n">0</span>)',
+ '<span class="k">public async</span> Task&lt;IActionResult&gt; <span class="f">Get</span>() =&gt; Ok(<span class="k">await</span> _repo.All());',
+ '<span class="k">SELECT</span> id, name <span class="k">FROM</span> projects <span class="k">WHERE</span> active = <span class="n">true</span>;',
+ '<span class="c">// secure by default</span>',
+ 'app.use(helmet()); app.use(cors({ origin: <span class="s">"https://outcortex.com"</span> }))',
+ '<span class="k">await</span> fetch(<span class="s">"/api/quote"</span>, { method: <span class="s">"POST"</span> })',
+ 'docker compose up -d --build',
+ '<span class="k">def</span> <span class="f">deploy</span>(env=<span class="s">"production"</span>): ...',
+ '&lt;View style={styles.screen}&gt;&lt;Text&gt;Hello&lt;/Text&gt;&lt;/View&gt;',
+ 'git commit -m <span class="s">"feat: ship it 🚀"</span>',
+ '<span class="k">interface</span> <span class="f">Props</span> { title: <span class="k">string</span> }',
+ '<span class="c"># performance budget: LCP &lt; 2.5s</span>'
+];
+const shuffle=(a,seed)=>a.map((v,i)=>[v,Math.sin(i*99+seed)]).sort((x,y)=>x[1]-y[1]).map(x=>x[0]);
+function buildStreams(el,rows){const out=[];for(let i=0;i<rows;i++){const d=document.createElement('div');d.className='stream';const line=shuffle(SN,i+1).map(s=>`<span>${s}</span>`).join('');d.innerHTML=line+line;el.appendChild(d);out.push({el:d,speed:(.35+((i*37)%10)/14)*(i%2?1:1.35),x:0,w:0});}return out;}
+const streams=[...buildStreams($('#streams1'),3),...buildStreams($('#streams2'),7)];
+const measure=()=>streams.forEach(s=>s.w=s.el.scrollWidth/2);measure();addEventListener('resize',measure);document.fonts&&document.fonts.ready.then(measure);
+
+/* big marquee */
+$('#bigt').innerHTML='<span>Let\'s build</span><span>your idea</span>'.repeat(4);
+
+/* services count */
+const svcs=$$('.svc:not(.end)');
+
+/* process */
+const stepEls=$$('.step');
+
+/* country select (from original site) */
+const countries=[{c:'us',d:'+1',f:'🇺🇸',l:10},{c:'br',d:'+55',f:'🇧🇷',l:11},{c:'gb',d:'+44',f:'🇬🇧',l:10},{c:'fr',d:'+33',f:'🇫🇷',l:9},{c:'de',d:'+49',f:'🇩🇪',l:10}];
+const sel=$('#country'),ph=$('#f-phone');
+sel.innerHTML=countries.map(x=>`<option value="${x.c}">${x.f} ${x.d}</option>`).join('');
+const ta=$('#f-project');ta.addEventListener('input',()=>$('#cnt').textContent=ta.value.length);
+const form=$('#form');
+form.addEventListener('submit',e=>{
+  e.preventDefault();let ok=true;
+  const c=countries.find(x=>x.c===sel.value), digits=ph.value.replace(/\D/g,'');
+  const checks=[[$('#f-name'),v=>v.trim().length>1],[$('#f-email'),v=>/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)],[ph,()=>digits.length===c.l],[ta,v=>v.trim().length>5]];
+  checks.forEach(([el,fn])=>{const f=el.closest('.field');f.classList.remove('err');void f.offsetWidth;if(!fn(el.value)){f.classList.add('err');ok=false;}});
+  if(!ok)return;
+  /* Hook a backend / form service here to deliver the message. */
+  const btn=form.querySelector('button');btn.innerHTML='Sending…';
+  setTimeout(()=>form.classList.add('sent'),700);
+});
+
+/* nav active + loop */
+const hdr=$('#hdr'),prog=$('#prog'),hero=$('#hero'),services=$('#services'),track=$('#track'),hbar=$('#hbar'),sn=$('#sn'),pline=$('#pline'),process=$('#process'),mission=$('#mission'),bigt=$('#bigt'),navA=$$('#nav a'),navT=navA.map(a=>$(a.getAttribute('href')));
+const pr=s=>{const r=s.getBoundingClientRect();return clamp(-r.top/(r.height-innerHeight),0,1);};
+let lastY=scrollY,vel=0,last=performance.now();
+window.__heroP=0;
+function frame(t){
+  const dt=Math.min(64,t-last);last=t;
+  const y=scrollY,max=document.documentElement.scrollHeight-innerHeight;
+  vel=vel*.9+(y-lastY)*.1;lastY=y;
+  prog.style.setProperty('--sp',max>0?y/max:0);
+  hdr.classList.toggle('solid',y>40);
+  cx+=(mx-cx)*.18;cy+=(my-cy)*.18;cur.style.transform=`translate(${cx}px,${cy}px) translate(-50%,-50%)`;
+
+  const hp=pr(hero);window.__heroP=hp;hero.style.setProperty('--p',hp.toFixed(4));
+  $('#ap').textContent=Math.round(hp*100)+'%';
+
+  /* streams: left→right, speed boosted by scroll velocity */
+  streams.forEach(s=>{if(!s.w)return;s.x=(s.x+(s.speed*dt*.06)+Math.abs(vel)*s.speed*.35)%s.w;s.el.style.transform=`translateX(${s.x-s.w}px)`;});
+
+  /* statement */
+  const sr=st.getBoundingClientRect(),k=clamp((innerHeight*.85-sr.top)/(sr.height+innerHeight*.35),0,1),lit=Math.floor(k*words.length*1.05);
+  words.forEach((w,i)=>w.classList.toggle('on',i<lit));
+
+  /* services horizontal */
+  const sp=pr(services),dist=Math.max(0,track.scrollWidth-innerWidth+Math.max(24,(innerWidth-1200)/2));
+  track.style.setProperty('--x',(-sp*dist).toFixed(1));hbar.style.setProperty('--hp',sp);
+  sn.textContent='0'+Math.min(3,1+Math.floor(sp*3.2));
+  svcs.forEach((s,i)=>{const r=s.getBoundingClientRect();s.style.setProperty('--px',((r.left+r.width/2-innerWidth/2)/innerWidth*-8).toFixed(2));});
+
+  /* mission rotate */
+  const mr=mission.getBoundingClientRect();mission.style.setProperty('--mr',(mr.top*-.15).toFixed(1));
+
+  /* process line */
+  const prr=$('#steps').getBoundingClientRect(),pp=clamp((innerHeight*.75-prr.top)/(prr.height+innerHeight*.1),0,1);
+  pline.style.setProperty('--pp',pp);stepEls.forEach((s,i)=>s.classList.toggle('on',pp>=i/4+.02));
+
+  /* big marquee */
+  const br=bigt.getBoundingClientRect();bigt.style.setProperty('--mx',(br.top*.6-200).toFixed(1));
+
+  /* nav */
+  let act=-1;navT.forEach((s,i)=>{if(s&&s.getBoundingClientRect().top<=innerHeight*.4)act=i;});navA.forEach((a,i)=>a.classList.toggle('on',i===act));
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+})();
+</script>
+
+<script type="module">
+import * as THREE from 'three';
+const canvas=document.getElementById('three');
+let renderer;
+try{renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});}catch(e){document.body.classList.add('no-webgl');}
+if(renderer){
+  renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+  const scene=new THREE.Scene();
+  const camera=new THREE.PerspectiveCamera(35,1,.1,100);camera.position.set(0,0,9);
+
+  /* aperture blades (6) — the OutCortex mark in 3D */
+  const group=new THREE.Group();scene.add(group);
+  const V=k=>{const a=Math.PI/2+k*Math.PI/3;return new THREE.Vector2(Math.cos(a),Math.sin(a));};
+  const lerp=(a,b,t)=>a.clone().lerp(b,t);
+  const blades=[];
+  const mat=new THREE.MeshStandardMaterial({color:0xf2f2f2,metalness:.15,roughness:.4});
+  const matEdge=new THREE.MeshStandardMaterial({color:0xdb2777,metalness:.6,roughness:.35,emissive:0x4a0a24});
+  for(let k=0;k<6;k++){
+    const A=V(k),B=V(k+1),C=new THREE.Vector2(0,0);
+    const p0=lerp(A,B,.06),p1=lerp(A,B,.9),p2=lerp(lerp(B,C,.5),lerp(A,C,.5),.05),p3=lerp(lerp(A,C,.42),p0,.15);
+    const pts=[p0,p1,p2,p3];
+    const cen=pts.reduce((s,p)=>s.add(p),new THREE.Vector2()).multiplyScalar(.25);
+    const shape=new THREE.Shape(pts.map(p=>lerp(p,cen,.1).sub(cen)));
+    const geo=new THREE.ExtrudeGeometry(shape,{depth:.28,bevelEnabled:true,bevelThickness:.05,bevelSize:.04,bevelSegments:4});
+    geo.translate(0,0,-.14);
+    const m=new THREE.Mesh(geo,[mat,matEdge]);
+    m.position.set(cen.x,cen.y,0);
+    m.userData={dir:new THREE.Vector3(cen.x,cen.y,0).normalize(),base:new THREE.Vector3(cen.x,cen.y,0),k};
+    group.add(m);blades.push(m);
+  }
+  group.scale.setScalar(1.3);
+
+  /* particles */
+  const N=500,pos=new Float32Array(N*3),col=new Float32Array(N*3);
+  for(let i=0;i<N;i++){const r=3+Math.random()*9,a=Math.random()*Math.PI*2,h=(Math.random()-.5)*10;pos.set([Math.cos(a)*r,h,Math.sin(a)*r-4],i*3);const pk=Math.random()<.35;col.set(pk?[1,.31,.62]:[.8,.8,.8],i*3);}
+  const pg=new THREE.BufferGeometry();pg.setAttribute('position',new THREE.BufferAttribute(pos,3));pg.setAttribute('color',new THREE.BufferAttribute(col,3));
+  const points=new THREE.Points(pg,new THREE.PointsMaterial({size:.035,vertexColors:true,transparent:true,opacity:.8}));scene.add(points);
+
+  /* ring */
+  const ring=new THREE.Mesh(new THREE.TorusGeometry(2.25,.012,8,160),new THREE.MeshBasicMaterial({color:0xdb2777,transparent:true,opacity:.6}));scene.add(ring);
+  const ring2=new THREE.Mesh(new THREE.TorusGeometry(2.6,.006,8,160),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.18}));scene.add(ring2);
+
+  scene.add(new THREE.AmbientLight(0xffffff,.35));
+  const key=new THREE.DirectionalLight(0xffffff,2.2);key.position.set(3,4,6);scene.add(key);
+  const pink=new THREE.PointLight(0xff3d8f,14,30);pink.position.set(-3,-2,4);scene.add(pink);
+  const rim=new THREE.PointLight(0xffffff,18,30);rim.position.set(4,-3,-3);scene.add(rim);
+
+  let tx=0,ty=0,rx=0,ry=0,hover=0,hoverT=0;
+  addEventListener('pointermove',e=>{tx=(e.clientX/innerWidth-.5);ty=(e.clientY/innerHeight-.5);});
+  const ray=new THREE.Raycaster(),mv=new THREE.Vector2();
+  canvas.parentElement.addEventListener('pointermove',e=>{mv.set(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);ray.setFromCamera(mv,camera);hoverT=ray.intersectObjects(blades).length?1:0;});
+  let spin=0;canvas.parentElement.addEventListener('click',()=>{if(hoverT)spin+=Math.PI*2/3;});
+
+  function size(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();
+    const mob=w<900;group.position.x=mob?0:3.05;group.position.y=mob?2.35:0;ring.position.copy(group.position);ring2.position.copy(group.position);group.userData.mob=mob;}
+  size();addEventListener('resize',size);
+
+  let visible=true;new IntersectionObserver(([e])=>visible=e.isIntersecting).observe(canvas);
+  const clock=new THREE.Clock();let spinCur=0;
+  (function loop(){
+    requestAnimationFrame(loop);if(!visible)return;
+    const t=clock.getElapsedTime(),p=window.__heroP||0;
+    rx+=(ty*.5-rx)*.05;ry+=(tx*.8-ry)*.05;hover+=(hoverT-hover)*.08;spinCur+=(spin-spinCur)*.06;
+    const intro=Math.min(1,t/1.8),e=1-Math.pow(1-intro,3);
+    group.rotation.set(rx+.18*Math.sin(t*.3)+p*.9,ry+.35*Math.sin(t*.4)+p*1.4,t*.12+spinCur+p*1.2);
+    const open=(1-e)*2.5+p*1.6+hover*.25+Math.sin(t*1.3)*.03;
+    blades.forEach(b=>{b.position.copy(b.userData.base).addScaledVector(b.userData.dir,open);b.rotation.z=open*.35;b.rotation.x=Math.sin(t+b.userData.k)*.08*hover;});
+    const sc=(group.userData.mob?.62:1.12)*(1-p*.2);group.scale.setScalar(sc);
+    ring.rotation.set(Math.PI/2.4+rx,ry*.5,t*.2);ring2.rotation.set(Math.PI/2.1-rx,t*-.1,0);
+    ring.scale.setScalar(1+p*.6);ring.material.opacity=.6*(1-p);
+    points.rotation.y=t*.03+p;points.position.y=p*2;
+    renderer.render(scene,camera);
+  })();
+}
+</script>
+</body>
+</html>

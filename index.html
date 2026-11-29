@@ -268,6 +268,7 @@ body.nav-on #nav{transform:translate(-50%,0)}
 /* ---------- WORK ---------- */
 #work .wrap{position:relative}
 .proj{display:grid;grid-template-columns:1.15fr .85fr;gap:48px;align-items:center;margin-top:40px}
+.proj.rev{grid-template-columns:.85fr 1.15fr;margin-top:90px}
 .shot{position:relative;display:block;border-radius:22px;overflow:hidden;border:1px solid #1b2336;box-shadow:0 40px 100px rgba(0,0,0,.5),0 0 120px rgba(56,173,109,.12);transform:perspective(1200px) rotateY(var(--ry,-6deg)) rotateX(var(--rx,3deg));transition:transform .5s cubic-bezier(.2,.8,.2,1)}
 .shot:hover{--ry:0deg;--rx:0deg}
 .shot .bar{display:flex;gap:6px;align-items:center;padding:10px 14px;background:#0d121d;border-bottom:1px solid #1b2336;font:12px "JetBrains Mono",monospace;color:#6b7690}
@@ -279,7 +280,7 @@ body.nav-on #nav{transform:translate(-50%,0)}
 .proj p{color:var(--muted);font-size:16.5px;line-height:1.65}
 .proj .tags{margin:20px 0 26px}
 .proj .ic{font:600 12px "JetBrains Mono",monospace;color:#4ade80;letter-spacing:.12em;text-transform:uppercase}
-@media (max-width:860px){.proj{grid-template-columns:1fr;gap:28px}.shot{--ry:0deg;--rx:0deg}}
+@media (max-width:860px){.proj,.proj.rev{grid-template-columns:1fr;gap:28px}.proj.rev>.shot{order:-1}.shot{--ry:0deg;--rx:0deg}}
 
 /* ---------- RÉSUMÉ ---------- */
 #cv .grid{display:grid;grid-template-columns:.8fr 1.2fr;gap:64px;align-items:start}
@@ -654,10 +655,23 @@ footer code{color:var(--fg)}
       <div>
         <span class="ic r">landing page · Onigloo</span>
         <h3 class="r">Onigloo</h3>
-        <p class="r" style="--d:.08s">Landing page for Onigloo, the first social network focused on human and professional development. Rebuilt in English with scroll-driven storytelling: an igloo that opens into the official video, an interactive expert menu, looping showcase rows, a sticky step-by-step mentor journey and an igloo finale.</p>
-        <div class="tags r" style="--d:.12s"><span>HTML</span><span>CSS</span><span>JavaScript</span><span>Scroll animation</span><span>Responsive</span></div>
+        <p class="r" style="--d:.08s">Landing page for Onigloo, the first social network focused on human and professional development. Rebuilt in English with scroll-driven storytelling: a 3D igloo built block by block in three.js (drag it, click it), the official video, an interactive expert menu, looping showcase rows, a sticky step-by-step mentor journey and an igloo finale.</p>
+        <div class="tags r" style="--d:.12s"><span>three.js</span><span>HTML</span><span>CSS</span><span>JavaScript</span><span>Scroll animation</span><span>Responsive</span></div>
         <a class="btn main mag r" href="onigloo/" style="--d:.16s">View live project →</a>
       </div>
+    </div>
+    <div class="proj rev">
+      <div>
+        <span class="ic r" style="color:#ff509f">website · OutCortex LLC</span>
+        <h3 class="r">OutCortex</h3>
+        <p class="r" style="--d:.08s">Website for OutCortex LLC, a studio that builds custom websites and apps. The brand's aperture mark becomes a real-time 3D object in three.js that reacts to the mouse and opens as you scroll, with code streaming across the page, a pinned horizontal services gallery, a process timeline that draws itself and a validated contact form.</p>
+        <div class="tags r" style="--d:.12s"><span>three.js</span><span>WebGL</span><span>JavaScript</span><span>Scroll animation</span><span>Responsive</span></div>
+        <a class="btn main mag r" href="outcortex/" style="--d:.16s">View live project →</a>
+      </div>
+      <a class="shot r" href="outcortex/" aria-label="Open the OutCortex website" style="--ry:6deg">
+        <div class="bar"><i></i><i></i><i></i><span>outcortex / website</span></div>
+        <img src="outcortex/assets/preview.jpg" alt="OutCortex website preview" loading="lazy">
+      </a>
     </div>
   </div>
 </section>
