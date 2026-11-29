@@ -535,7 +535,7 @@ form.addEventListener('submit',e=>{
   /* Sends the reply email automatically (EmailJS, from Vitor's account), citing the portfolio and the résumé. */
   const PORT='https://vtvdevcoder.github.io/',CV=PORT+'Vitor-Olipia-Resume.pdf';
   const name=$('#f-name').value.trim(),email=$('#f-email').value.trim();
-  const params={to_name:name,to_email:email,phone:`${c.d} ${ph.value.trim()}`,project:ta.value.trim(),portfolio_url:PORT,resume_url:CV};
+  const params={from_name:name,priority:'Website',subject:`Thanks for contacting OutCortex, ${name.split(' ')[0]}!`,to_name:name,to_email:email,phone:`${c.d} ${ph.value.trim()}`,project:ta.value.trim(),portfolio_url:PORT,resume_url:CV};
   const btn=form.querySelector('button'),label=btn.innerHTML;btn.disabled=true;btn.innerHTML='Sending…';
   const cfg=window.OC_EMAIL||{},ready=window.emailjs&&cfg.publicKey&&cfg.serviceId&&cfg.templateId;
   const done=(title,msg)=>{$('#doneTitle').textContent=title;$('#doneMsg').textContent=msg;form.classList.add('sent');};
