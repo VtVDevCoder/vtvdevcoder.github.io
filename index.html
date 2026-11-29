@@ -1086,7 +1086,7 @@ function drawGame(p,time){
   }
   /* black-out at the end of the fall, then the 3D runner fades in */
   gfade.style.opacity=0;
-  const show3=p>=.398?1:0;                                   /* 3D layer: just the character first, the 3D world from the pit's bottom */
+  const show3=p>=.42?1:0;                                   /* 3D layer: just the character first, the 3D world from the pit's bottom */
   const world3=clamp((p-.53)/.012,0,1);
   g3d.style.opacity=show3; cv.style.opacity=1-world3;
   if(runner&&p>.39) runner.render(p,time);

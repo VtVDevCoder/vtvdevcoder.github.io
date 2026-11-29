@@ -17,7 +17,7 @@ export function createRunner(canvas, opts) {
   const camera = new THREE.PerspectiveCamera(60, 1, .1, 200);
 
   const T = {                                      // timeline (fractions of the whole game section)
-    enter: .40, fall0: .53, fall1: .555, swing1: .585, run1: .915, end: .95
+    enter: .425, fall0: .53, fall1: .555, swing1: .585, run1: .915, end: .95
   };
   const Y0 = 40, SHAFT = 26;                       // the 2D level was always 3D: its ground sits at y=Y0, the pit is a shaft
   const L = 150, LANE = 1.7;
@@ -172,9 +172,9 @@ export function createRunner(canvas, opts) {
     const t = time / 1000;
     if (p < T.fall0) {                                   // falling down the 2D pit: draw only the 3D character
       ov.add(player);
-      const en = sm(clamp((p - T.enter) / .022, 0, 1));
+      const en = sm(clamp((p - T.enter) / .045, 0, 1));          // the camera catches up from above: he rises into frame from below
       player.scale.setScalar(1);
-      player.position.set(0, lerp(4.2, -.25, en) + Math.sin(t * 3) * .05, 0);
+      player.position.set(0, lerp(-6.5, -.25, en) + Math.sin(t * 3) * .05, 0);
       player.rotation.set(p * 55, p * 80 + Math.PI, p * 30);
       legL.position.z = .12; legR.position.z = -.12;
       scene.background = null;
