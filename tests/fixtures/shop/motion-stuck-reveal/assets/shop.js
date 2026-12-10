@@ -1,0 +1,362 @@
+/* Sal & Linho — demo shop logic. No server: cart, favourites, profile and
+   orders live on the visitor's device (STORE below). Nothing is sent anywhere
+   except the order text the visitor chooses to send on WhatsApp and, when they
+   give an e-mail at checkout, a confirmation e-mail (/assets/portfolio-email.js). */
+(() => {
+  // ---- settings the owner can change
+  const WHATSAPP_NUMBER = ''; // e.g. '5548999999999'; empty: WhatsApp asks which contact to send to
+  const STORE = window.localStorage; // switch to window.sessionStorage to forget everything when the tab closes
+  const FREE_SHIPPING_FROM = 299;
+  const SHIPPING = { local: 19.9, mail: 29.9, pickup: 0 };
+  const DELIVERY_NAMES = { local: 'Entrega local', mail: 'Correios', pickup: 'Retirada no ateliê' };
+
+  const BASE = new URL('..', document.currentScript.src).pathname; // the shop's root: this file lives in BASE/assets/
+  const $ = (s, el = document) => el.querySelector(s);
+  const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+  const brl = (n) => n.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+  const read = (key, fallback) => { try { return JSON.parse(STORE.getItem(`sl_${key}`)) ?? fallback; } catch { return fallback; } };
+  const write = (key, value) => { try { STORE.setItem(`sl_${key}`, JSON.stringify(value)); } catch { /* storage full or blocked */ } };
+  const drop = (key) => { try { STORE.removeItem(`sl_${key}`); } catch { /* blocked */ } };
+
+  const catalogEl = $('#catalog');
+  const CATALOG = catalogEl ? JSON.parse(catalogEl.textContent) : { colors: {}, products: [] };
+  const product = (slug) => CATALOG.products.find((p) => p.s === slug);
+
+  // ---- cart: [{slug, color, size, qty}]
+  const cart = () => read('cart', []);
+  const saveCart = (items) => { write('cart', items.filter((i) => i.qty > 0)); updateBadges(); };
+  const sameLine = (a, b) => a.slug === b.slug && a.color === b.color && a.size === b.size;
+  function addToCart(line) {
+    const items = cart();
+    const found = items.find((i) => sameLine(i, line));
+    if (found) found.qty = Math.min(10, found.qty + line.qty); else items.push(line);
+    saveCart(items);
+  }
+  const favs = () => read('favs', []);
+  const subtotalOf = (items) => items.reduce((sum, i) => sum + (product(i.slug)?.p ?? Number(i.price) ?? 0) * i.qty, 0);
+
+  function updateBadges() {
+    const count = cart().reduce((n, i) => n + i.qty, 0);
+    $$('[data-cart-count]').forEach((b) => { b.textContent = count; b.hidden = count === 0; });
+    const f = favs().length;
+    $$('[data-fav-count]').forEach((b) => { b.textContent = f; b.hidden = f === 0; });
+    const profile = read('profile', null);
+    $$('[data-account-link]').forEach((a) => a.setAttribute('aria-label', profile ? `Minha conta (${profile.name})` : 'Minha conta'));
+  }
+
+  const still = matchMedia('(prefers-reduced-motion: reduce)');
+
+  // ---- motion: feedback on add to cart, favourites, reveal on scroll
+  function popBadges(sel) { $$(sel).forEach((b) => { b.classList.remove('badge-pop'); void b.offsetWidth; b.classList.add('badge-pop'); }); }
+  function flyToBag(img) { // a thumbnail of the photo flies into the bag icon
+    const bag = $$('[data-cart-count]').map((b) => b.closest('a') ?? b).find((a) => a.getBoundingClientRect().width > 0);
+    if (!img || !bag || still.matches || !img.animate) return;
+    const from = img.getBoundingClientRect(), to = bag.getBoundingClientRect();
+    const fly = img.cloneNode(); fly.removeAttribute('id'); fly.removeAttribute('srcset'); fly.className = 'fly'; fly.alt = '';
+    Object.assign(fly.style, { left: `${from.left}px`, top: `${from.top}px`, width: `${from.width}px`, height: `${from.height}px` });
+    document.body.append(fly);
+    const dx = to.left + to.width / 2 - (from.left + from.width / 2), dy = to.top + to.height / 2 - (from.top + from.height / 2);
+    fly.animate([{ transform: 'none', opacity: 0.95 }, { transform: `translate(${dx}px,${dy}px) scale(.06)`, opacity: 0.6 }], { duration: 600, easing: 'cubic-bezier(.3,.8,.4,1)' }).finished.then(() => fly.remove(), () => fly.remove());
+  }
+  if (!still.matches && 'IntersectionObserver' in window) {
+    const seen = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { /* FAULT: never revealed */ seen.unobserve(e.target); } }), { rootMargin: '0px 0px -6% 0px' });
+    const groups = new Map();
+    requestAnimationFrame(() => $$('.card,.tile,.perks>*,.story-in,.photo').forEach((el) => { // after this script's own layout changes (filters fold on phones)
+      if (el.getBoundingClientRect().top < innerHeight) return; // already on screen: never hide it
+      const n = groups.get(el.parentElement) ?? 0; groups.set(el.parentElement, n + 1);
+      el.style.setProperty('--d', `${(n % 4) * 0.07}s`); el.classList.add('rv'); seen.observe(el);
+    }));
+  }
+
+  // ---- photo zoom: hover with a mouse; on a touch screen press and hold, slide to look around
+  const zoom = $('.zoom');
+  if (zoom) {
+    const place = (e) => { const r = zoom.getBoundingClientRect(); zoom.style.setProperty('--zx', `${Math.max(0, Math.min(100, ((e.clientX - r.left) / r.width) * 100))}%`); zoom.style.setProperty('--zy', `${Math.max(0, Math.min(100, ((e.clientY - r.top) / r.height) * 100))}%`); };
+    const sharp = () => { // the 1200 px photo, fetched the first time someone zooms
+      if (!zoom.dataset.zoom || $('.lg', zoom)) return;
+      const lg = new Image(); lg.className = 'lg'; lg.alt = ''; lg.draggable = false; lg.decoding = 'async';
+      lg.onload = () => lg.classList.add('ready'); lg.src = zoom.dataset.zoom; zoom.append(lg);
+    };
+    let hold = 0;
+    const on = (e) => { sharp(); place(e); zoom.classList.add('on'); };
+    const off = () => { clearTimeout(hold); zoom.classList.remove('on'); };
+    zoom.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') on(e); });
+    zoom.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') off(); });
+    zoom.addEventListener('pointermove', (e) => { if (zoom.classList.contains('on')) place(e); });
+    zoom.addEventListener('pointerdown', (e) => { if (e.pointerType !== 'mouse') { clearTimeout(hold); hold = setTimeout(() => on(e), 220); } });
+    for (const t of ['pointerup', 'pointercancel']) zoom.addEventListener(t, (e) => { if (e.pointerType !== 'mouse') off(); });
+    zoom.addEventListener('touchmove', (e) => { if (zoom.classList.contains('on')) e.preventDefault(); }, { passive: false }); // while zoomed, the finger pans the photo, not the page
+    zoom.addEventListener('contextmenu', (e) => { if (e.pointerType !== 'mouse') e.preventDefault(); });
+  }
+
+  let toastTimer;
+  function toast(text) {
+    const t = $('.toast'); if (!t) return;
+    t.textContent = text; t.classList.add('on');
+    clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('on'), 2600);
+  }
+
+  // ---- product page
+  const form = $('[data-add-form]');
+  if (form) {
+    const slug = $('[data-product]').dataset.product;
+    const price = Number($('[data-product]').dataset.price);
+    const img = $('#pdp-img');
+    form.addEventListener('change', (e) => {
+      if (e.target.name === 'color') {
+        // Photos show one colour only, so they stay as they are; drawings change colour.
+        if (e.target.dataset.img) {
+          img.src = e.target.dataset.img;
+          img.alt = img.alt.replace(/cor .*/, `cor ${e.target.dataset.name}`);
+        }
+        $('[data-color-name]').textContent = e.target.dataset.name;
+      }
+      if (e.target.name === 'size') $('[data-size-error]').hidden = true;
+    });
+    const qty = $('#qty');
+    $$('[data-step]', form).forEach((b) => b.addEventListener('click', () => {
+      qty.value = Math.max(1, Math.min(10, (Number(qty.value) || 1) + Number(b.dataset.step)));
+    }));
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const data = new FormData(form);
+      if (!data.get('size')) {
+        const box = $('[data-size-error]'); box.hidden = false; $('input[name=size]', form).focus();
+        box.closest('fieldset').classList.remove('shake'); void box.offsetWidth; box.closest('fieldset').classList.add('shake');
+        return;
+      }
+      addToCart({ slug, color: data.get('color'), size: data.get('size'), qty: Math.max(1, Math.min(10, Number(data.get('qty')) || 1)), price });
+      toast('Adicionado à sacola');
+      const add = $('[data-add]', form); // the button answers at once: tick, then back to normal
+      clearTimeout(add._t); add.classList.add('added'); add.textContent = '✓ Adicionado';
+      add._t = setTimeout(() => { add.classList.remove('added'); add.textContent = 'Adicionar à sacola'; }, 1600);
+      flyToBag(img); popBadges('[data-cart-count]');
+    });
+  }
+  $$('[data-fav]').forEach((b) => {
+    const slug = b.dataset.fav;
+    const sync = () => { const on = favs().includes(slug); b.setAttribute('aria-pressed', String(on)); b.setAttribute('aria-label', on ? 'Remover dos favoritos' : 'Salvar nos favoritos'); };
+    sync();
+    b.addEventListener('click', () => {
+      const list = favs();
+      write('favs', list.includes(slug) ? list.filter((s) => s !== slug) : [...list, slug]);
+      sync(); updateBadges(); toast(favs().includes(slug) ? 'Salvo nos favoritos' : 'Removido dos favoritos');
+      b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop'); popBadges('[data-fav-count]');
+    });
+  });
+
+  // ---- category filters (cards are already in the HTML; filters only show or hide them)
+  const filters = $('[data-filters]');
+  if (filters) {
+    if (matchMedia('(max-width: 900px)').matches) $('[data-filter-box]').open = false; // phones: products first, filters on demand
+    const list = $('[data-list]');
+    const cards = $$('.card', list);
+    const original = cards.slice();
+    const apply = () => {
+      const data = new FormData(filters);
+      const sizes = data.getAll('size'); const cs = data.getAll('color'); const max = Number(data.get('max'));
+      filters.elements.maxOut.value = brl(max);
+      let shown = 0;
+      for (const c of cards) {
+        const ok = (!sizes.length || sizes.some((s) => c.dataset.sizes.split(' ').includes(s)))
+          && (!cs.length || cs.some((k) => c.dataset.colors.split(' ').includes(k)))
+          && Number(c.dataset.price) <= max;
+        c.hidden = !ok; if (ok) shown += 1;
+      }
+      const sort = data.get('sort');
+      const sorted = original.slice().sort((a, b) => sort === 'price-asc' ? a.dataset.price - b.dataset.price
+        : sort === 'price-desc' ? b.dataset.price - a.dataset.price : sort === 'new' ? b.dataset.new - a.dataset.new : 0);
+      sorted.forEach((c) => list.append(c));
+      $('[data-shown]').textContent = shown;
+      $('[data-empty]').hidden = shown > 0;
+    };
+    filters.addEventListener('input', apply);
+    filters.addEventListener('change', apply);
+    filters.addEventListener('reset', () => setTimeout(apply));
+    $('[data-clear]')?.addEventListener('click', () => filters.reset());
+  }
+
+  // ---- card markup for pages rendered from storage
+  const cardHtml = (p) => `<article class="card" data-slug="${p.s}"><a href="${BASE}p/${p.s}/"><img src="${p.i}" srcset="${p.t} 300w, ${p.i} 600w" sizes="(max-width: 600px) 50vw, (max-width: 900px) 33vw, 300px" alt="${esc(p.n)}" width="600" height="750" loading="lazy"><h3>${esc(p.n)}</h3></a><span class="price">${p.k ? `<s>${brl(p.k)}</s> ` : ''}<b>${brl(p.p)}</b></span></article>`;
+
+  // ---- search
+  const results = $('[data-search-results]');
+  if (results) {
+    const q = new URLSearchParams(location.search).get('q') ?? '';
+    const input = $('[data-search-input]'); input.value = q;
+    const norm = (s) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+    const words = norm(q).split(/\s+/).filter(Boolean);
+    const found = CATALOG.products.filter((p) => words.every((w) => norm(`${p.n} ${p.c} ${p.cl.map((k) => CATALOG.colors[k]).join(' ')}`).includes(w)));
+    results.innerHTML = found.map(cardHtml).join('');
+    $('[data-search-status]').textContent = q ? `${found.length} resultado${found.length === 1 ? '' : 's'} para “${q}”` : `${found.length} produtos`;
+  }
+
+  // ---- cart page
+  const linesEl = $('[data-cart-lines]');
+  function renderCart() {
+    const items = cart();
+    $('[data-cart]').hidden = items.length === 0;
+    $('[data-cart-empty]').hidden = items.length > 0;
+    linesEl.innerHTML = items.map((i, n) => {
+      const p = product(i.slug); if (!p) return '';
+      return `<div class="line" data-line="${n}"><a href="${BASE}p/${p.s}/"><img src="${p.im[i.color] ?? p.i}" alt="${esc(p.n)}" width="96" height="120"></a>
+<div><h3><a href="${BASE}p/${p.s}/">${esc(p.n)}</a></h3><p>Cor: ${esc(CATALOG.colors[i.color] ?? i.color)} · Tamanho: ${esc(i.size)}</p><p>${brl(p.p)} cada</p></div>
+<div class="end"><div class="qty"><button type="button" data-line-step="-1" aria-label="Diminuir quantidade de ${esc(p.n)}">−</button><input type="number" min="0" max="10" value="${i.qty}" aria-label="Quantidade de ${esc(p.n)}" data-line-qty><button type="button" data-line-step="1" aria-label="Aumentar quantidade de ${esc(p.n)}">+</button></div>
+<b data-line-total>${brl(p.p * i.qty)}</b><button class="link" type="button" data-remove>Remover</button></div></div>`;
+    }).join('');
+    $('[data-subtotal]').textContent = brl(subtotalOf(items));
+  }
+  if (linesEl) {
+    renderCart();
+    linesEl.addEventListener('click', (e) => {
+      const line = e.target.closest('[data-line]'); if (!line) return;
+      const items = cart(); const item = items[Number(line.dataset.line)];
+      if (e.target.closest('[data-remove]')) item.qty = 0;
+      else if (e.target.closest('[data-line-step]')) item.qty = Math.max(0, Math.min(10, item.qty + Number(e.target.closest('[data-line-step]').dataset.lineStep)));
+      else return;
+      saveCart(items); renderCart();
+    });
+    linesEl.addEventListener('change', (e) => {
+      if (!e.target.matches('[data-line-qty]')) return;
+      const items = cart(); items[Number(e.target.closest('[data-line]').dataset.line)].qty = Math.max(0, Math.min(10, Number(e.target.value) || 0));
+      saveCart(items); renderCart();
+    });
+  }
+
+  // ---- checkout
+  const checkout = $('[data-checkout]');
+  if (checkout) {
+    const items = cart();
+    checkout.hidden = items.length === 0;
+    $('[data-cart-empty]').hidden = items.length > 0;
+    const profile = read('profile', null);
+    if (profile) { checkout.elements.name.value ||= profile.name; checkout.elements.email.value ||= profile.email; }
+    const last = read('address', null);
+    if (last) for (const [k, v] of Object.entries(last)) if (checkout.elements[k] && !checkout.elements[k].value) checkout.elements[k].value = v;
+    const shippingOf = (sub, d) => (d === 'local' && sub >= FREE_SHIPPING_FROM ? 0 : SHIPPING[d]);
+    const refresh = () => {
+      const d = checkout.elements.delivery.value; const sub = subtotalOf(items); const ship = shippingOf(sub, d);
+      $('[data-address]').hidden = d === 'pickup';
+      $$('[data-address] input').forEach((i) => { i.disabled = d === 'pickup'; });
+      $('[data-summary-lines]').innerHTML = items.map((i) => { const p = product(i.slug); return p ? `<p class="sline"><span>${i.qty}× ${esc(p.n)} (${esc(i.size)}, ${esc(CATALOG.colors[i.color] ?? i.color)})</span><span>${brl(p.p * i.qty)}</span></p>` : ''; }).join('');
+      $('[data-subtotal]').textContent = brl(sub);
+      $('[data-shipping]').textContent = ship ? brl(ship) : 'Grátis';
+      $('[data-total]').textContent = brl(sub + ship);
+      return { sub, ship, d };
+    };
+    refresh();
+    checkout.addEventListener('change', refresh);
+    checkout.addEventListener('input', (e) => { if (e.target.matches('[aria-invalid]')) e.target.removeAttribute('aria-invalid'); });
+    checkout.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const bad = $$('input,textarea', checkout).filter((i) => !i.disabled && !i.checkValidity());
+      $$('[aria-invalid]', checkout).forEach((i) => i.removeAttribute('aria-invalid'));
+      bad.forEach((i) => i.setAttribute('aria-invalid', 'true'));
+      $('[data-form-error]').hidden = bad.length === 0;
+      if (bad.length) { bad[0].focus(); return; }
+      const f = Object.fromEntries(new FormData(checkout));
+      const { sub, ship, d } = refresh();
+      const id = `SL${Date.now().toString(36).toUpperCase().slice(-6)}`;
+      const lines = items.map((i) => { const p = product(i.slug); return `• ${i.qty}× ${p.n} — tam. ${i.size}, cor ${CATALOG.colors[i.color] ?? i.color} — ${brl(p.p * i.qty)}`; });
+      const address = d === 'pickup' ? 'Retirada no ateliê' : `${f.street}, ${f.number}${f.extra ? ` (${f.extra})` : ''} — ${f.district}, ${f.city} — CEP ${f.cep}`;
+      const text = [`Olá! Quero fazer o pedido ${id} na Sal & Linho:`, '', ...lines, '',
+        `Subtotal: ${brl(sub)}`, `Frete (${DELIVERY_NAMES[d]}): ${ship ? brl(ship) : 'grátis'}`, `Total: ${brl(sub + ship)}`, '',
+        `Nome: ${f.name}`, `WhatsApp: ${f.phone}`, `Entrega: ${address}`, `Pagamento: ${f.payment}`, ...(f.notes ? [`Obs.: ${f.notes}`] : [])].join('\n');
+      const link = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`;
+      const orders = read('orders', []);
+      orders.unshift({ id, date: new Date().toISOString(), items, subtotal: sub, shipping: ship, total: sub + ship, delivery: d, text, link });
+      write('orders', orders.slice(0, 20));
+      if (d !== 'pickup') write('address', { cep: f.cep, street: f.street, number: f.number, extra: f.extra, district: f.district, city: f.city });
+      write('cart', []);
+      window.open(link, '_blank', 'noopener');
+      if (f.email) {
+        const btn = $('[type=submit]', checkout); btn.disabled = true; btn.textContent = 'Enviando a confirmação…';
+        const sent = await Promise.race([sendOrderEmail({ id, f, items, sub, ship, d, address }), new Promise((r) => setTimeout(() => r(false), 8000))]);
+        write('orders', read('orders', []).map((o) => (o.id === id ? { ...o, email: f.email, emailSent: sent } : o)));
+      }
+      location.href = `${BASE}order/?id=${id}`;
+    });
+  }
+
+  // ---- order confirmation e-mail: resolves true when sent, false when not
+  function sendOrderEmail({ id, f, items, sub, ship, d, address }) {
+    const mail = window.portfolioEmail;
+    if (!mail) return Promise.resolve(false);
+    const e = mail.esc, ACCENT = '#9a4a2b', td = 'padding:8px 0;border-bottom:1px solid #eee';
+    const rows = items.map((i) => { const p = product(i.slug); return p ? `<tr><td style="${td}">${i.qty}× ${e(p.n)}<br><small style="color:#666">tam. ${e(i.size)} · cor ${e(CATALOG.colors[i.color] ?? i.color)}</small></td><td style="${td};text-align:right;white-space:nowrap">${brl(p.p * i.qty)}</td></tr>` : ''; }).join('');
+    const sum = (label, value, bold) => `<tr><td style="padding:4px 0${bold ? ';font-weight:700' : ''}">${label}</td><td style="padding:4px 0;text-align:right${bold ? ';font-weight:700' : ''}">${value}</td></tr>`;
+    return mail.send({
+      to: f.email, fromName: 'Sal & Linho', lang: 'pt', project: 'A Sal & Linho', color: ACCENT,
+      subject: `Recebemos seu pedido ${id} · Sal & Linho (demonstração)`,
+      header: `<div style="background:#f6f2ea;padding:24px 32px;border-radius:16px 16px 0 0;border:1px solid #eee;border-bottom:0"><span style="font:700 24px Georgia,serif;color:#1f1d1a">Sal &amp; Linho</span><span style="display:block;color:${ACCENT};font-size:13px;margin-top:2px">Roupas de linho para o verão</span></div>`,
+      body: `<p>Olá, ${e(f.name.split(' ')[0])}!</p>
+<p>Recebemos seu pedido <b>${id}</b>. Ele também foi montado no WhatsApp para você confirmar com a loja.</p>
+<table style="width:100%;border-collapse:collapse;font-size:15px;margin:16px 0">${rows}
+${sum('Subtotal', brl(sub))}${sum(`Frete (${DELIVERY_NAMES[d]})`, ship ? brl(ship) : 'grátis')}${sum('Total', brl(sub + ship), true)}</table>
+<p style="font-size:14px;color:#555;margin:0">Entrega: ${e(address)}<br>Pagamento: ${e(f.payment)}</p>`,
+    }).then(() => true, () => false);
+  }
+
+  // ---- order confirmation
+  const orderEl = $('[data-order]');
+  if (orderEl) {
+    const id = new URLSearchParams(location.search).get('id');
+    const order = read('orders', []).find((o) => o.id === id);
+    orderEl.hidden = !order; $('[data-order-missing]').hidden = !!order;
+    if (order) {
+      $('[data-order-id]').textContent = order.id; $('[data-wa-link]').href = order.link; $('[data-wa-text]').textContent = order.text;
+      const status = $('[data-email-status]');
+      if (order.email) {
+        status.hidden = false;
+        status.textContent = order.emailSent ? `Enviamos a confirmação para ${order.email}. Confira também o spam.` : `Não conseguimos enviar o e-mail para ${order.email} agora; o pedido continua salvo aqui e no WhatsApp.`;
+      }
+    }
+  }
+
+  // ---- login and account (no password is asked or stored)
+  const login = $('[data-login]');
+  if (login) {
+    login.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const bad = $$('input', login).filter((i) => !i.checkValidity());
+      $$('input', login).forEach((i) => i.toggleAttribute('aria-invalid', bad.includes(i)));
+      $('[data-form-error]').hidden = !bad.length;
+      if (bad.length) { bad[0].focus(); return; }
+      write('profile', { name: login.elements.name.value.trim(), email: login.elements.email.value.trim() });
+      location.href = `${BASE}account/`;
+    });
+  }
+  const account = $('[data-account]');
+  if (account) {
+    const profile = read('profile', null);
+    $('[data-signed-in]').hidden = !profile; $('[data-signed-out]').hidden = !!profile;
+    if (profile) {
+      $('[data-profile-name]').textContent = profile.name; $('[data-profile-email]').textContent = profile.email;
+      const orders = read('orders', []);
+      $('[data-orders-empty]').hidden = orders.length > 0;
+      $('[data-orders]').innerHTML = orders.map((o) => `<div class="order" data-order-row="${o.id}"><p><b>${o.id}</b> · ${new Date(o.date).toLocaleDateString('pt-BR')} · ${brl(o.total)}</p><p class="muted">${o.items.map((i) => `${i.qty}× ${esc(product(i.slug)?.n ?? i.slug)}`).join(', ')}</p><p><a class="link" href="${o.link}" target="_blank" rel="noopener">Reenviar no WhatsApp</a></p></div>`).join('');
+      $('[data-fav-total]').textContent = favs().length;
+    }
+    $('[data-logout]')?.addEventListener('click', () => { drop('profile'); location.reload(); });
+  }
+
+  // ---- favourites page
+  const favList = $('[data-fav-list]');
+  if (favList) {
+    const list = favs().map(product).filter(Boolean);
+    favList.innerHTML = list.map(cardHtml).join('');
+    $('[data-fav-empty]').hidden = list.length > 0;
+  }
+
+  // ---- newsletter (demo: nothing is sent)
+  $$('[data-newsletter]').forEach((f) => f.addEventListener('submit', (e) => {
+    e.preventDefault();
+    $('.msg', f).textContent = 'Pronto! (demonstração: nenhum e-mail é enviado)';
+    f.reset();
+  }));
+
+  addEventListener('storage', updateBadges);
+  updateBadges();
+})();

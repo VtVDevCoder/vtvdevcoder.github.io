@@ -111,7 +111,7 @@ ${catalog ? `<script type="application/json" id="catalog">${json({ colors: COLOR
 
 const price = (p) => `<span class="price">${p.compareAt ? `<s>${brl(p.compareAt)}</s> ` : ''}<b>${brl(p.price)}</b></span>`;
 const card = (p, { lazy = true } = {}) => `<article class="card" data-slug="${p.slug}" data-price="${p.price}" data-sizes="${p.sizes.join(' ')}" data-colors="${p.colors.join(' ')}" data-best="${p.bestseller ? 1 : 0}" data-new="${p.new ? 1 : 0}">
-  <a href="${productUrl(p)}"><img src="${imageOf(p)}"${srcset(p)}${CARD_SIZES} alt="${esc(p.name)}, cor ${esc(colors[p.colors[0]].name)}" width="600" height="750"${lazy ? ' loading="lazy" decoding="async"' : ''}>
+  <a href="${productUrl(p)}"><span class="ph"><img src="${imageOf(p)}"${srcset(p)}${CARD_SIZES} alt="${esc(p.name)}, cor ${esc(colors[p.colors[0]].name)}" width="600" height="750"${lazy ? ' loading="lazy" decoding="async"' : ''}></span>
   <h3>${esc(p.name)}</h3></a>
   ${price(p)}
   <p class="sw" aria-label="Cores: ${p.colors.map((c) => colors[c].name).join(', ')}">${p.colors.map((c) => `<i style="--c:${colors[c].hex}"></i>`).join('')}</p>
@@ -133,7 +133,7 @@ const orgLd = {
 function generate() {
 const pages = {};
 
-if (BASE === '/shop/') pages[''] = layout({
+pages[''] = layout({
   url: BASE,
   description: 'Sal & Linho: vestidos, camisas, calças e acessórios de linho para o verão, feitos em pequenos lotes. Peça pelo WhatsApp.',
   ld: [orgLd, { '@context': 'https://schema.org', '@type': 'WebSite', name: brand, url: ORIGIN + BASE,
@@ -223,7 +223,8 @@ for (const p of products) {
     body: `${crumbs(trail)}
 <section class="wrap pdp" data-product="${p.slug}" data-price="${p.price}">
   <div class="gallery">
-    <img id="pdp-img" src="${imageOf(p)}"${srcset(p)} sizes="(max-width: 900px) 100vw, 560px" alt="${esc(p.name)}, cor ${esc(colors[p.colors[0]].name)}" width="600" height="750" fetchpriority="high">
+    <div class="zoom"${p.photo ? ` data-zoom="${photoUrl(`${p.photo.file}-lg`)}"` : ''}><img id="pdp-img" src="${imageOf(p)}"${srcset(p)} sizes="(max-width: 900px) 100vw, 560px" alt="${esc(p.name)}, cor ${esc(colors[p.colors[0]].name)}" width="600" height="750" fetchpriority="high" draggable="false"></div>
+    ${p.photo ? '<p class="zoom-hint" aria-hidden="true"><span class="mouse">Passe o mouse para ver de perto</span><span class="touch">Segure a foto para ver de perto</span></p>' : ''}
     ${p.photo ? `<p class="credit">Na foto: cor ${esc(colors[p.colors[0]].name)} · <a href="${p.photo.credit}" rel="noopener">foto: Pexels</a></p>` : ''}
   </div>
   <div class="buy">
@@ -450,6 +451,10 @@ const FAULTS = {
   'flow-no-items': (js) => js.replace("'', ...lines, '',", "'', /* FAULT: items left out */ '',"),
   'flow-bad-filter': (js) => js.replace("const ok = (!sizes.length ||", "const ok = (true ||"),
   'flow-no-email': (js) => js.replace('      if (f.email) {', '      if (false) { // FAULT: never sends the confirmation e-mail'),
+  'motion-no-hold': (js) => js.replace('hold = setTimeout(() => on(e), 220);', 'hold = 0; /* FAULT: touch screens cannot zoom */'),
+  'motion-instant-zoom': (js) => js.replace('hold = setTimeout(() => on(e), 220);', 'on(e); /* FAULT: every tap and swipe zooms */'),
+  'motion-stuck-reveal': (js) => js.replace("if (e.isIntersecting) { e.target.classList.add('in');", "if (e.isIntersecting) { /* FAULT: never revealed */"),
+  'motion-silent-add': (js) => js.replace('      flyToBag(img); popBadges(\'[data-cart-count]\');', '      /* FAULT: no feedback */'),
 };
 const allProducts = products;
 for (const [name, fault] of Object.entries(FAULTS)) {
@@ -459,7 +464,7 @@ for (const [name, fault] of Object.entries(FAULTS)) {
   products = allProducts.filter((p) => p.category === 'vestidos');
   const fixturePages = generate();
   for (const [rel, html] of Object.entries(fixturePages)) {
-    if (!/^(c\/vestidos|p\/|cart|checkout|order|login|account)/.test(rel)) continue;
+    if (rel !== '' && !/^(c\/vestidos|p\/|cart|checkout|order|login|account)/.test(rel)) continue;
     files[path.join('tests', 'fixtures', 'shop', name, rel, 'index.html')] = html.replace('<meta name="viewport"', '<meta name="robots" content="noindex">\n<meta name="viewport"');
   }
   files[path.join('tests', 'fixtures', 'shop', name, 'assets', 'shop.js')] = js;
