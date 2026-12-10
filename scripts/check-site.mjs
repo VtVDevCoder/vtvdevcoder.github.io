@@ -39,6 +39,7 @@ const LIMITS = {
   projectBeforeScreen: 2.0, // M2
   contactVisibleMs: 1500, // M3
   musicStopMs: 600, // M16: fade (250 ms) plus a frame or two
+  cueSyncMs: 250, // M16: a sound effect lands within this of what it illustrates
   pinnedMinAreaRatio: 0.5, // M5: sticky elements covering less of the viewport are headers or sidebars
   pinnedMaxScreens: 0.25, // M5
   horizontalDriftPx: 24, // M6
@@ -84,7 +85,7 @@ const SITE_PAGES = [
     mustLinkTo: ['onigloo/', 'outcortex/'],
     analyticsClick: { selector: 'a[href^="mailto:"]', target: 'email' },
     player: { button: '#pp', seek: '#seek', startHoldMs: 7000, movingAt: '#journey', freeFrom: '#work', demoButtons: '#backend .req', clickTarget: '#backend .req', sideStrip: '#nav', sideStripAt: '#today' },
-    music: { play: '#pp', sound: '#snd', file: /story-music\./, clickTarget: '#backend .req', freeFrom: '#work' },
+    music: { play: '#pp', sound: '#snd', file: /story-(calm|tension|drive|sfx)\./, clickTarget: '#backend .req', freeFrom: '#work', cue: { name: 'thunder', stage: '#glitch', shows: '.gwrap' } },
   },
   {
     path: '/onigloo/',
@@ -189,8 +190,8 @@ const SELF_TESTS = [
   { page: fixturePage('leaky-analytics'), only: ['M9'], expect: 'fail' },
   { page: fixturePage('flat-depth'), only: ['M9'], expect: 'fail' },
   // Copies of the real /story/ page, one fault each (scripts/build-story-fixtures.mjs).
-  ...[['good', 'pass'], ['preload', 'fail'], ['no-pause', 'fail'], ['ignores-off', 'fail']].map(([name, expect]) => ({
-    page: fixturePage(`music/${name}`, { music: { play: '#pp', sound: '#snd', file: /story-music\./, clickTarget: '#backend .req', freeFrom: '#work' } }),
+  ...[['good', 'pass'], ['preload', 'fail'], ['no-pause', 'fail'], ['ignores-off', 'fail'], ['late-thunder', 'fail']].map(([name, expect]) => ({
+    page: fixturePage(`music/${name}`, { music: { play: '#pp', sound: '#snd', file: /story-(calm|tension|drive|sfx)\./, clickTarget: '#backend .req', freeFrom: '#work', cue: { name: 'thunder', stage: '#glitch', shows: '.gwrap' } } }),
     only: ['M16'],
     expect,
   })),
@@ -683,56 +684,85 @@ async function checkAnalytics(ctx) { // M9
   return rows;
 }
 
-// M16: the story's music downloads nothing before Play, plays while the video
-// plays, stops when it pauses or reaches the free zone, and obeys the sound button
-// (remembered after a reload).
-const MEDIA_INIT = `(() => {
-  window.__media = [];
-  const play = HTMLMediaElement.prototype.play;
-  HTMLMediaElement.prototype.play = function () { if (!window.__media.includes(this)) window.__media.push(this); return play.call(this); };
+// M16: the story's soundtrack downloads nothing before Play, is audible while the
+// video plays, goes silent when it pauses or reaches the free zone, obeys the sound
+// button (remembered after a reload), and a sound effect lands with what it
+// illustrates (the thunder with "YOU KNOW NOTHING"). "Audible" is measured on the
+// Web Audio graph: a running AudioContext with a gain into the speakers above 1 %.
+const AUDIO_INIT = `(() => {
+  const A = window.__audio = { ctxs: [], outs: [], fx: [], shown: null };
+  const AC = window.AudioContext;
+  if (AC) window.AudioContext = window.webkitAudioContext = class extends AC { constructor(...a) { super(...a); A.ctxs.push(this); } };
+  const connect = AudioNode.prototype.connect;
+  AudioNode.prototype.connect = function (dest, ...rest) { if (dest instanceof AudioDestinationNode && this instanceof GainNode) A.outs.push(this); return connect.call(this, dest, ...rest); };
+  addEventListener('storysfx', (e) => A.fx.push({ name: e.detail, t: performance.now() }));
 })();`;
 async function checkMusic(ctx) { // M16
   const cfg = ctx.config.music;
   if (!cfg) return [{ viewport: '-', pass: false, value: 'page has no music config', limit: 'config' }];
   const rows = [];
-  const media = (page) => page.evaluate(() => window.__media.map((m) => ({ paused: m.paused, t: m.currentTime })));
-  const playing = async (page) => (await media(page)).some((m) => !m.paused);
+  const sound = (page) => page.evaluate(() => {
+    const A = window.__audio;
+    return { audible: A.ctxs.some((c) => c.state === 'running') && A.outs.some((g) => g.gain.value > 0.01), t: Math.max(0, ...A.ctxs.map((c) => c.currentTime)) };
+  });
+  const audible = async (page) => (await sound(page)).audible;
   const until = async (fn, ms) => { const t0 = Date.now(); while (Date.now() - t0 < ms) { if (await fn()) return Date.now() - t0; await new Promise((r) => setTimeout(r, 50)); } return null; };
   const videoState = (page) => page.evaluate((sel) => document.querySelector(sel)?.dataset.state, cfg.play);
+  const scrollToTop = (page, sel, offset) => page.evaluate(([s, o]) => scrollTo({ top: document.querySelector(s).getBoundingClientRect().top + scrollY - innerHeight * o, behavior: 'instant' }), [sel, offset]);
   for (const vp of Object.keys(VIEWPORTS)) {
     const row = (name, pass, value, limit) => rows.push({ viewport: `${vp} ${name}`, pass, value, limit });
     const context = await ctx.browser.newContext({ ...VIEWPORTS[vp] });
-    await context.addInitScript(MEDIA_INIT);
+    await context.addInitScript(AUDIO_INIT);
     const page = await context.newPage();
     const requests = [];
     page.on('request', (r) => { if (cfg.file.test(r.url())) requests.push(r.url()); });
     await page.goto(ctx.url, { waitUntil: 'load' });
     await page.waitForTimeout(LIMITS.idleMs);
-    row('nothing downloaded before Play', requests.length === 0, `${requests.length} music requests`, '0');
+    row('nothing downloaded before Play', requests.length === 0, `${requests.length} audio requests`, '0');
 
     await page.click(cfg.play);
-    const t1 = (await media(page))[0]?.t ?? 0;
+    await until(() => audible(page), 4000);
+    const t1 = (await sound(page)).t;
     await page.waitForTimeout(1500);
-    const after = await media(page);
-    const advanced = after.length ? Math.max(...after.map((m) => m.t)) - t1 : 0;
-    row('plays with the video', after.some((m) => !m.paused) && advanced >= 0.5, `${after.length} media, +${advanced.toFixed(2)} s in 1.5 s`, 'playing, ≥ 0.5 s');
+    const after = await sound(page);
+    row('plays with the video', after.audible && after.t - t1 >= 0.5, `${after.audible ? 'audible' : 'silent'}, +${(after.t - t1).toFixed(2)} s in 1.5 s, ${requests.length} files`, 'audible, ≥ 0.5 s');
 
     await page.click(cfg.clickTarget, { force: true });
-    const stopMs = await until(async () => !(await playing(page)), 2000);
+    const stopMs = await until(async () => !(await audible(page)), 2000);
     row('stops when the video pauses', (await videoState(page)) === 'paused' && stopMs !== null && stopMs <= LIMITS.musicStopMs,
-      stopMs === null ? 'still playing after 2 s' : `stopped in ${stopMs} ms`, `≤ ${LIMITS.musicStopMs} ms`);
+      stopMs === null ? 'still audible after 2 s' : `silent in ${stopMs} ms`, `≤ ${LIMITS.musicStopMs} ms`);
 
-    // Near the end of the video: play to the free zone, music must stop there.
-    await page.evaluate((sel) => scrollTo({ top: document.querySelector(sel).getBoundingClientRect().top + scrollY - innerHeight * 0.6, behavior: 'instant' }), cfg.freeFrom);
+    // A sound effect lands with what it illustrates: play through its stage and time
+    // the effect against the first frame its element becomes visible.
+    if (cfg.cue) {
+      await scrollToTop(page, cfg.cue.stage, 0);
+      await page.evaluate((sel) => {
+        const A = window.__audio, el = document.querySelector(sel); A.fx = []; A.shown = null;
+        const look = () => { if (A.shown === null && +getComputedStyle(el).opacity > 0.05) A.shown = performance.now(); else requestAnimationFrame(look); };
+        requestAnimationFrame(look);
+      }, cfg.cue.shows);
+      await page.waitForTimeout(300);
+      await page.click(cfg.play);
+      await until(() => page.evaluate((n) => window.__audio.shown !== null && window.__audio.fx.some((f) => f.name === n), cfg.cue.name), 40000);
+      const { fx, shown } = await page.evaluate((n) => ({ fx: window.__audio.fx.find((f) => f.name === n), shown: window.__audio.shown }), cfg.cue.name);
+      const gap = fx && shown !== null ? Math.round(fx.t - shown) : null;
+      row(`${cfg.cue.name} with ${cfg.cue.shows}`, gap !== null && Math.abs(gap) <= LIMITS.cueSyncMs,
+        !fx ? `no ${cfg.cue.name}` : shown === null ? `${cfg.cue.shows} never shown` : `${gap > 0 ? '+' : ''}${gap} ms`, `±${LIMITS.cueSyncMs} ms`);
+      await page.click(cfg.play);
+      await until(async () => !(await audible(page)), 2000);
+    }
+
+    // Near the end of the video: play to the free zone, sound must stop there.
+    await scrollToTop(page, cfg.freeFrom, 0.6);
     await page.waitForTimeout(300);
     await page.click(cfg.play);
     // The state changes on the next frame: wait for "playing" before waiting for the stop.
     const started = await until(async () => (await videoState(page)) === 'playing', 2000);
     const reached = started === null ? null : await until(async () => (await videoState(page)) === 'paused', 15000);
     const atEnd = await page.evaluate((sel) => Math.abs(document.querySelector(sel).getBoundingClientRect().top) <= 2, cfg.freeFrom);
-    const endStop = reached === null || !atEnd ? null : await until(async () => !(await playing(page)), 2000);
+    const endStop = reached === null || !atEnd ? null : await until(async () => !(await audible(page)), 2000);
     row('stops at the free zone', endStop !== null && endStop <= LIMITS.musicStopMs,
-      started === null ? 'video did not start' : reached === null || !atEnd ? 'video did not stop at the free zone' : endStop === null ? 'still playing' : `stopped ${endStop} ms after the video`, `≤ ${LIMITS.musicStopMs} ms`);
+      started === null ? 'video did not start' : reached === null || !atEnd ? 'video did not stop at the free zone' : endStop === null ? 'still audible' : `silent ${endStop} ms after the video`, `≤ ${LIMITS.musicStopMs} ms`);
 
     // Sound button.
     const box = await page.locator(cfg.sound).boundingBox();
@@ -744,12 +774,12 @@ async function checkMusic(ctx) { // M16
     await page.click(cfg.play);
     const mutedStarted = await until(async () => (await videoState(page)) === 'playing', 2000);
     await page.waitForTimeout(1200);
-    const mutedPlays = mutedStarted === null ? 'video did not start' : await playing(page);
+    const mutedPlays = mutedStarted === null ? 'video did not start' : await audible(page);
     await page.reload({ waitUntil: 'load' });
     await page.waitForTimeout(500);
     const remembered = await page.getAttribute(cfg.sound, 'aria-pressed');
     row('sound button', size >= LIMITS.playerMinPx && off === 'false' && mutedPlays === false && remembered === 'false',
-      `${Math.round(size)} px, aria-pressed ${off}, music ${mutedPlays === false ? 'silent' : mutedPlays === true ? 'played' : mutedPlays} with sound off, after reload ${remembered}`, `≥ ${LIMITS.playerMinPx} px, off = silent, remembered`);
+      `${Math.round(size)} px, aria-pressed ${off}, ${mutedPlays === false ? 'silent' : mutedPlays === true ? 'audible' : mutedPlays} with sound off, after reload ${remembered}`, `≥ ${LIMITS.playerMinPx} px, off = silent, remembered`);
     await context.close();
   }
   return rows;

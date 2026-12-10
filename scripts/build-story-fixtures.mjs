@@ -17,12 +17,14 @@ const fault = (from, to) => (html) => {
 };
 const FIXTURES = {
   good: (html) => html,
-  // Downloads the music as soon as the page opens.
-  preload: fault('let music=null,', "let music=new Audio('/assets/story-music.mp3'),"),
-  // Keeps the music going when the video pauses or ends.
-  'no-pause': fault('} else if(music&&!music.paused) fadeMusic(0,250', '} else if(false) fadeMusic(0,250'),
-  // Plays music even with the sound button off.
-  'ignores-off': fault('const want=tour.on&&soundOn&&!blocked;', 'const want=tour.on&&!blocked;'),
+  // Downloads the soundtrack as soon as the page opens.
+  preload: fault("const audio={ctx:null,", "['calm','tension','drive','sfx'].forEach(n=>fetch(`/assets/story-${n}.mp3`));\nconst audio={ctx:null,"),
+  // Keeps the sound going when the video pauses or ends.
+  'no-pause': fault('const want=tour.on&&soundOn;', 'const want=(audio.want||tour.on)&&soundOn;'),
+  // Plays sound even with the sound button off.
+  'ignores-off': (html) => fault('const want=tour.on&&soundOn;', 'const want=tour.on;')(fault('  if(!soundOn) return;\n', '')(html)),
+  // The thunder comes in after "YOU KNOW NOTHING" is already on screen.
+  'late-thunder': fault("['glitch',.3,'thunder']", "['glitch',.34,'thunder']"),
 };
 
 const check = process.argv.includes('--check');
