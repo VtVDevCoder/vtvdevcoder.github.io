@@ -27,7 +27,7 @@ const { chromium, devices } = require('playwright');
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const LIGHTHOUSE_VERSION = '13.8.0';
 const ALL_CHECKS = ['M1', 'M2', 'M3', 'M4', 'M5', 'M6', 'M7', 'M8', 'M9', 'M10', 'M11', 'M12', 'M13', 'M14', 'M15'];
-const ANALYTICS_KEYS = ['v', 'type', 'path', 'src', 'seconds', 'target'];
+const ANALYTICS_KEYS = ['v', 'type', 'path', 'src', 'depth', 'seconds', 'target'];
 
 const VIEWPORTS = {
   desktop: { viewport: { width: 1366, height: 768 } },
@@ -184,6 +184,7 @@ const SELF_TESTS = [
   { page: fixturePage('no-seo', { lighthouse: { performance: 0, accessibility: 0, seo: 95 } }), only: ['M4'], expect: 'fail' },
   { page: fixturePage('no-analytics'), only: ['M9'], expect: 'fail' },
   { page: fixturePage('leaky-analytics'), only: ['M9'], expect: 'fail' },
+  { page: fixturePage('flat-depth'), only: ['M9'], expect: 'fail' },
 ];
 
 // ---------------------------------------------------------------- utilities
@@ -344,6 +345,9 @@ function runLighthouseOnce(url) {
   const [cmd, pre] = fs.existsSync(local) ? [local, []] : ['npx', ['-y', `lighthouse@${LIGHTHOUSE_VERSION}`]];
   const args = [...pre, url, '--quiet', '--only-categories=performance,accessibility,seo', '--form-factor=mobile',
     '--chrome-flags=--headless=new --no-sandbox', '--output=json', `--output-path=${out}`];
+  // robots.txt keeps /tests/ out of search engines, so fixtures would always lose
+  // the "page is crawlable" audit; every other SEO audit still applies to them.
+  if (new URL(url).pathname.startsWith('/tests/')) args.push('--skip-audits=is-crawlable');
   return new Promise((resolve, reject) => {
     const child = spawn(cmd, args, { env: { ...process.env, CHROME_PATH: chromium.executablePath() }, stdio: ['ignore', 'ignore', 'pipe'] });
     let stderr = '';
@@ -637,6 +641,19 @@ async function checkAnalytics(ctx) { // M9
     }, click.selector);
   }
   const beacons = await page.evaluate(() => window.__beacons);
+
+  // Depth: 1 on arrival, +1 after a link inside the site, kept on reload, 1 again
+  // in a new tab that arrives from outside.
+  const viewDepth = async (p) => (await p.evaluate(() => window.__beacons)).find((b) => /"type":"view"/.test(b.body));
+  const depthOf = (b) => { try { return JSON.parse(b.body).depth; } catch { return undefined; } };
+  const plain = new URL(ctx.url).href;
+  await page.goto(plain, { waitUntil: 'load', referer: plain });
+  const second = depthOf(await viewDepth(page));
+  await page.reload({ waitUntil: 'load' });
+  const reloaded = depthOf(await viewDepth(page));
+  const tab = await context.newPage();
+  await tab.goto(plain, { waitUntil: 'load', referer: 'https://www.instagram.com/' });
+  const fresh = depthOf(await viewDepth(tab));
   await context.close();
 
   const events = beacons.map((b) => { try { return { url: b.url, data: JSON.parse(b.body) }; } catch { return { url: b.url, data: null }; } });
@@ -649,6 +666,10 @@ async function checkAnalytics(ctx) { // M9
   row('tag removed from URL', !/[?&]src=/.test(urlAfter), urlAfter.replace(/^https?:\/\/[^/]+/, ''), 'no src= left');
   const extra = [...new Set(events.flatMap((e) => (e.data ? Object.keys(e.data) : ['<invalid JSON>'])).filter((k) => !ANALYTICS_KEYS.includes(k)))];
   row('no extra data', extra.length === 0, extra.length ? `extra fields: ${extra.join(', ')}` : 'only allowed fields', ANALYTICS_KEYS.join(','));
+  const first = events.find((e) => e.data?.type === 'view')?.data?.depth;
+  const depths = [first, second, reloaded, fresh];
+  row('page depth', String(depths) === '1,2,2,1' && events.every((e) => e.data?.depth === first),
+    `arrival ${first}, next page ${second}, reload ${reloaded}, new tab ${fresh}`, '1, 2, 2, 1');
   if (click) row(`click on ${click.selector}`, events.some((e) => e.data?.type === 'click' && e.data.target === click.target), `target ${click.target}`, 'present');
   return rows;
 }

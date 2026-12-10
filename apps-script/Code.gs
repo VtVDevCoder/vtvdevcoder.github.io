@@ -3,14 +3,16 @@
  * a Google Sheet (Extensions > Apps Script), run setup() once, then deploy as a
  * web app (Execute as: Me, Who has access: Anyone). See apps-script/README.md.
  *
- * Stores only: time received, event type, path, source, seconds, click target.
+ * Stores only: time received, event type, path, source, seconds, click target and
+ * page depth (position of the page in the visit; no visitor id).
  * Apps Script does not expose the sender's IP to this code, so none is stored.
  */
 
 const EVENTS_SHEET = 'events';
-const HEADERS = ['received_at', 'type', 'path', 'src', 'seconds', 'target'];
+const HEADERS = ['received_at', 'type', 'path', 'src', 'seconds', 'target', 'depth'];
 const TYPES = ['view', 'time', 'click'];
 const MAX_SECONDS = 4 * 60 * 60;
+const MAX_DEPTH = 99;
 
 function clean_(value, max) {
   return String(value == null ? '' : value).toLowerCase().replace(/[^a-z0-9\-\/._]/g, '').slice(0, max);
@@ -24,12 +26,13 @@ function doPost(e) {
     const src = clean_(data.src, 32) || 'direct';
     const seconds = data.type === 'time' ? Math.max(0, Math.min(MAX_SECONDS, Math.round(Number(data.seconds) || 0))) : '';
     const target = data.type === 'click' ? clean_(data.target, 32) : '';
+    const depth = Math.max(0, Math.min(MAX_DEPTH, Math.round(Number(data.depth) || 0))) || '';
     if (data.type === 'time' && !seconds) return text_('ignored');
     const book = SpreadsheetApp.getActive();
     if (!book) return text_('error: script is not attached to a sheet (create it from the sheet: Extensions > Apps Script)');
     const sheet = book.getSheetByName(EVENTS_SHEET);
     if (!sheet) return text_('error: no "events" tab, run setup() once in the editor');
-    sheet.appendRow([new Date(), data.type, path, src, seconds, target]);
+    sheet.appendRow([new Date(), data.type, path, src, seconds, target, depth]);
     return text_('ok');
   } catch (err) {
     // The message names the failing step (e.g. a missing permission); it holds no visitor data.
@@ -54,12 +57,16 @@ function setup() {
   events.setFrozenRows(1);
 
   const summaries = {
-    'by page': '=QUERY(events!A:F, "select C, count(B) where B = \'view\' group by C order by count(B) desc label C \'path\', count(B) \'visits\'", 1)',
-    'time by page': '=QUERY(events!A:F, "select C, sum(E), count(E) where B = \'time\' group by C order by sum(E) desc label C \'path\', sum(E) \'visible seconds\', count(E) \'time events\'", 1)',
-    'by source': '=QUERY(events!A:F, "select D, count(B) where B = \'view\' group by D order by count(B) desc label D \'source\', count(B) \'visits\'", 1)',
-    'page x source': '=QUERY(events!A:F, "select C, count(B) where B = \'view\' group by C pivot D label C \'path\'", 1)',
-    'clicks': '=QUERY(events!A:F, "select C, F, count(B) where B = \'click\' group by C, F order by count(B) desc label C \'path\', F \'target\', count(B) \'clicks\'", 1)',
-    'clicks by source': '=QUERY(events!A:F, "select D, count(B) where B = \'click\' group by D pivot F label D \'source\'", 1)',
+    'by page': '=QUERY(events!A:G, "select C, count(B) where B = \'view\' group by C order by count(B) desc label C \'path\', count(B) \'visits\'", 1)',
+    'time by page': '=QUERY(events!A:G, "select C, sum(E), count(E) where B = \'time\' group by C order by sum(E) desc label C \'path\', sum(E) \'visible seconds\', count(E) \'time events\'", 1)',
+    'by source': '=QUERY(events!A:G, "select D, count(B) where B = \'view\' group by D order by count(B) desc label D \'source\', count(B) \'visits\'", 1)',
+    'page x source': '=QUERY(events!A:G, "select C, count(B) where B = \'view\' group by C pivot D label C \'path\'", 1)',
+    'clicks': '=QUERY(events!A:G, "select C, F, count(B) where B = \'click\' group by C, F order by count(B) desc label C \'path\', F \'target\', count(B) \'clicks\'", 1)',
+    'clicks by source': '=QUERY(events!A:G, "select D, count(B) where B = \'click\' group by D pivot F label D \'source\'", 1)',
+    // Views by position in the visit: row 1 = visits, row 2 = visits that opened a
+    // second page. 1 - (row 2 / row 1) is the share of visitors who left at once.
+    'pages per visit': '=QUERY(events!A:G, "select G, count(B) where B = \'view\' and G is not null group by G order by G label G \'page in visit\', count(B) \'views\'", 1)',
+    'landing pages': '=QUERY(events!A:G, "select C, count(B) where B = \'view\' and G = 1 group by C order by count(B) desc label C \'landing path\', count(B) \'visits\'", 1)',
   };
   Object.keys(summaries).forEach(function (name) {
     let sheet = book.getSheetByName(name);

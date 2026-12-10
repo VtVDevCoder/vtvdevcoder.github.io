@@ -86,7 +86,7 @@ Native horizontal strips already present: `/onigloo/area.html` `.orow`
 | M5 | Pinned stages | 0 sticky elements covering ≥ 50% of the viewport that stay pinned for > 0.25 screen (sticky sidebars and headers are allowed) | all |
 | M6 | Scroll-linked horizontal motion | 0 elements moving > 24 px sideways while only vertical scroll happens (animations paused) | all |
 | M7 | Horizontal strips | each has scroll-snap, visible prev/next buttons that move it, keyboard (focus + arrows) and Shift+wheel scroll | all |
-| M9 | Analytics | a visit with `?src=` sends view (path, src), visible time and contact click; tag removed from URL; no fields beyond v,type,path,src,seconds,target | all |
+| M9 | Analytics | a visit with `?src=` sends view (path, src), visible time and contact click; tag removed from URL; no fields beyond v,type,path,src,depth,seconds,target; page depth is 1 on arrival, 2 after a link inside the site, 2 after reload, 1 in a new tab arriving from outside (fixture `flat-depth` must fail) | all |
 | M10 | Theme and language (`/`, 404) | page language follows the browser (pt → pt-BR, es → es, anything else → en); no missing translation; language and theme choices survive a reload; theme follows the system; 0 texts below WCAG AA contrast in light, dark and toggled-dark | `/`, 404 |
 | M11 | Tonal relief palette (`/`, 404) | no accent colour: decoration (`--relief`) is the page background moved 0.12–0.22 OKLCH lightness (lighter on dark, darker on light), extra chroma ≤ 0.04, hue within 10° of a hued background | `/`, 404 |
 | M12 | Hero alignment (`/`) | at 1100, 1366 and 1920 px the beam and the portrait (offset shadow included) end within ±1 px of the header's right edge | `/` |
@@ -170,7 +170,7 @@ Not used in production; no payments; no server.
 | Storage | `localStorage` on the visitor's device: cart, favourites, profile, orders. One constant switches to `sessionStorage`. | Owner asked for "saved for the visitor, no server"; a real shop keeps the cart after the tab closes. "Cookies" were not used: they are sent to the server on every request, and there is no server. |
 | Login | Name and e-mail only, no password field; nothing leaves the device. Demo banner on every page. | A demo must not collect passwords (phishing look, same reason as the Onigloo banner). |
 | Palette | Sand/ink neutrals with one terracotta accent, all in CSS custom properties at the top of `shop/assets/shop.css`. | Owner decides the palette later; changing it is one block. |
-| Analytics | Same `assets/analytics.js`, plus a random per-tab visit id (`visit`) so the sheet can count pages per visit and single-page visits. | Owner asked for "browsed or left at once"; the id is random, per tab, and holds no personal data. Needs the new `Code.gs` deployed (already pending). |
+| Analytics | Same `assets/analytics.js`, plus a page depth per event (1 = landing page, 2 = second page in the same tab...). The sheet's `pages per visit` tab gives visits (depth 1) and visits that went on browsing (depth 2). | Owner asked for "browsed or left at once". A depth counter answers it without any visitor id, so the "no IDs" promise stays true (a random visit id was the alternative; it would also give time per visit, at the cost of linking events). Needs the new `Code.gs` deployed (already pending). |
 
 ### Screens
 
