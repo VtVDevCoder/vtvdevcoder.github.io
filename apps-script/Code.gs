@@ -25,10 +25,15 @@ function doPost(e) {
     const seconds = data.type === 'time' ? Math.max(0, Math.min(MAX_SECONDS, Math.round(Number(data.seconds) || 0))) : '';
     const target = data.type === 'click' ? clean_(data.target, 32) : '';
     if (data.type === 'time' && !seconds) return text_('ignored');
-    SpreadsheetApp.getActive().getSheetByName(EVENTS_SHEET).appendRow([new Date(), data.type, path, src, seconds, target]);
+    const book = SpreadsheetApp.getActive();
+    if (!book) return text_('error: script is not attached to a sheet (create it from the sheet: Extensions > Apps Script)');
+    const sheet = book.getSheetByName(EVENTS_SHEET);
+    if (!sheet) return text_('error: no "events" tab, run setup() once in the editor');
+    sheet.appendRow([new Date(), data.type, path, src, seconds, target]);
     return text_('ok');
   } catch (err) {
-    return text_('error');
+    // The message names the failing step (e.g. a missing permission); it holds no visitor data.
+    return text_('error: ' + String(err && err.message ? err.message : err).slice(0, 160));
   }
 }
 
