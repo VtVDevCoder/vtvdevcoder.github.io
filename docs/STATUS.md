@@ -27,6 +27,9 @@ Phase: **build** — story player v2 and demo shop `/shop/` merged into `develop
 
 - 2026-12-10: shop photos (owner: free online images, big hero photo, category photos): 16 product photos, full-bleed hero and 4 category photos from Pexels, WebP 300/600 px with `srcset`, credited on each product page and in "Nossa história"; product SVGs removed.
 
+- 2026-12-10: release 2.4.0 live (PR #9): story video, demo shop with photos, M14–M15, analytics depth. One CI push run failed M3 on `/` desktop at 1534 ms (other runs 66–130 ms; same run mobile 66 ms): cold-start outlier, watch like the M6 flake.
+- 2026-12-10: new 404 (big 404, man-and-cat loop, shop link); M8 checks the shop link on `/` and the 404 (negative control: link removed → FAIL).
+
 ## Next
 1. Owner: test `/story/` locally or after the release (list in the session summary): Play, scroll to start, pause by clicking, demo buttons, stop at Work, seek bar.
 2. Owner's manual tests (below), then release develop → main by PR.

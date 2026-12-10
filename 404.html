@@ -23,7 +23,29 @@
   </div>
 </header>
 <main class="nf">
-  <h1 data-i18n="nf.h">This page does not exist</h1>
+  <div class="nf-top">
+    <h1><span class="nf-code" translate="no">404</span> <span class="nf-h" data-i18n="nf.h">This page went missing. Like the cat.</span></h1>
+    <svg class="nf-scene" viewBox="0 0 320 160" aria-hidden="true" translate="no">
+      <line class="ground" x1="8" y1="140" x2="312" y2="140"/>
+      <g class="man">
+        <circle cx="80" cy="66" r="11"/>
+        <path d="M80 77v34M80 111l-11 29M80 111l11 29M80 86l-13 14M80 86l16 8"/>
+        <circle class="lens" cx="103" cy="89" r="7"/><path d="M96 94l-4 4"/>
+        <circle class="eye" cx="85" cy="64" r="1.6"/>
+      </g>
+      <text class="huh" x="66" y="44">?</text>
+      <clipPath id="nf-clip"><rect x="0" y="0" width="320" height="139"/></clipPath>
+      <g clip-path="url(#nf-clip)"><g class="cat">
+        <path d="M222 98l5-14 8 10h14l8-10 5 14v10h-40z"/>
+        <circle class="eye" cx="234" cy="101" r="2"/><circle class="eye" cx="250" cy="101" r="2"/>
+      </g></g>
+      <path class="tail" d="M282 128c14 0 18-10 14-20"/>
+      <g class="box">
+        <rect x="200" y="96" width="82" height="44"/>
+        <path d="M200 96l-12-14M282 96l12-14M226 112h30"/>
+      </g>
+    </svg>
+  </div>
   <span class="beam" aria-hidden="true"></span>
   <p class="lead" data-i18n="nf.lead">The link may be cut short or the page may have moved. These are the pages that exist:</p>
   <ul>
@@ -31,6 +53,7 @@
     <li><a href="/story/" data-i18n="nf.story">My story</a></li>
     <li><a href="/onigloo/" data-i18n="nf.onigloo">Onigloo, portfolio copy</a></li>
     <li><a href="/outcortex/" data-i18n="nf.outcortex">OutCortex, portfolio copy</a></li>
+    <li><a href="/shop/" data-i18n="nf.shop">Sal &amp; Linho, demo online store</a></li>
   </ul>
   <p class="lead" style="margin-top:28px"><span data-i18n="nf.pre">Looking for me? Write to</span> <a href="mailto:VtV.Dev@tuta.io" translate="no">VtV.Dev@tuta.io</a> <span data-i18n="nf.mid">or find me on</span> <a href="https://www.instagram.com/aegon.dev/" rel="noopener" translate="no">Instagram @aegon.dev</a>.</p>
 </main>
