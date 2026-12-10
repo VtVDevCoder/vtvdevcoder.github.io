@@ -60,8 +60,11 @@
     const img = $('#pdp-img');
     form.addEventListener('change', (e) => {
       if (e.target.name === 'color') {
-        img.src = e.target.dataset.img;
-        img.alt = img.alt.replace(/cor .*/, `cor ${e.target.dataset.name}`);
+        // Photos show one colour only, so they stay as they are; drawings change colour.
+        if (e.target.dataset.img) {
+          img.src = e.target.dataset.img;
+          img.alt = img.alt.replace(/cor .*/, `cor ${e.target.dataset.name}`);
+        }
         $('[data-color-name]').textContent = e.target.dataset.name;
       }
       if (e.target.name === 'size') $('[data-size-error]').hidden = true;
@@ -121,7 +124,7 @@
   }
 
   // ---- card markup for pages rendered from storage
-  const cardHtml = (p) => `<article class="card" data-slug="${p.s}"><a href="${BASE}p/${p.s}/"><img src="${p.i}" alt="${esc(p.n)}" width="600" height="750" loading="lazy"><h3>${esc(p.n)}</h3></a><span class="price">${p.k ? `<s>${brl(p.k)}</s> ` : ''}<b>${brl(p.p)}</b></span></article>`;
+  const cardHtml = (p) => `<article class="card" data-slug="${p.s}"><a href="${BASE}p/${p.s}/"><img src="${p.i}" srcset="${p.t} 300w, ${p.i} 600w" sizes="(max-width: 600px) 50vw, (max-width: 900px) 33vw, 300px" alt="${esc(p.n)}" width="600" height="750" loading="lazy"><h3>${esc(p.n)}</h3></a><span class="price">${p.k ? `<s>${brl(p.k)}</s> ` : ''}<b>${brl(p.p)}</b></span></article>`;
 
   // ---- search
   const results = $('[data-search-results]');

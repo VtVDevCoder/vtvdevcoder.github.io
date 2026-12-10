@@ -25,6 +25,8 @@ Phase: **build** — story player v2 and demo shop `/shop/` merged into `develop
 - 2026-12-10: analytics page depth (1 = landing page, +1 per page in the same tab): answers "browsed or left at once" without a visitor id; M9 checks 1, 2, 2 (reload), 1 (new tab), fixture `flat-depth` must fail. Sheet tabs `pages per visit` and `landing pages` (needs the new `Code.gs`).
 - 2026-12-10: shop card added to `/` Selected work (EN/PT/ES); `/` M1 4.9/5.9 screens, M2 0.8, Lighthouse 100/100/100. Full site M1–M3, M5–M15: 205 PASS, 0 FAIL. Merged into `develop`.
 
+- 2026-12-10: shop photos (owner: free online images, big hero photo, category photos): 16 product photos, full-bleed hero and 4 category photos from Pexels, WebP 300/600 px with `srcset`, credited on each product page and in "Nossa história"; product SVGs removed.
+
 ## Next
 1. Owner: test `/story/` locally or after the release (list in the session summary): Play, scroll to start, pause by clicking, demo buttons, stop at Work, seek bar.
 2. Owner's manual tests (below), then release develop → main by PR.
