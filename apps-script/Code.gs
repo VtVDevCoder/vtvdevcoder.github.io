@@ -1,0 +1,64 @@
+/**
+ * Visit collector for assets/analytics.js. Paste into the Apps Script editor of
+ * a Google Sheet (Extensions > Apps Script), run setup() once, then deploy as a
+ * web app (Execute as: Me, Who has access: Anyone). See apps-script/README.md.
+ *
+ * Stores only: time received, event type, path, source, seconds, click target.
+ * Apps Script does not expose the sender's IP to this code, so none is stored.
+ */
+
+const EVENTS_SHEET = 'events';
+const HEADERS = ['received_at', 'type', 'path', 'src', 'seconds', 'target'];
+const TYPES = ['view', 'time', 'click'];
+const MAX_SECONDS = 4 * 60 * 60;
+
+function clean_(value, max) {
+  return String(value == null ? '' : value).toLowerCase().replace(/[^a-z0-9\-\/._]/g, '').slice(0, max);
+}
+
+function doPost(e) {
+  try {
+    const data = JSON.parse(e.postData.contents);
+    if (data.v !== 1 || TYPES.indexOf(data.type) === -1) return text_('ignored');
+    const path = clean_(data.path, 80) || '/';
+    const src = clean_(data.src, 32) || 'direct';
+    const seconds = data.type === 'time' ? Math.max(0, Math.min(MAX_SECONDS, Math.round(Number(data.seconds) || 0))) : '';
+    const target = data.type === 'click' ? clean_(data.target, 32) : '';
+    if (data.type === 'time' && !seconds) return text_('ignored');
+    SpreadsheetApp.getActive().getSheetByName(EVENTS_SHEET).appendRow([new Date(), data.type, path, src, seconds, target]);
+    return text_('ok');
+  } catch (err) {
+    return text_('error');
+  }
+}
+
+function doGet() {
+  return text_('collector is running');
+}
+
+function text_(s) {
+  return ContentService.createTextOutput(s).setMimeType(ContentService.MimeType.TEXT);
+}
+
+/** Run once: creates the events sheet and summary tabs. Safe to re-run. */
+function setup() {
+  const book = SpreadsheetApp.getActive();
+  let events = book.getSheetByName(EVENTS_SHEET);
+  if (!events) events = book.insertSheet(EVENTS_SHEET);
+  events.getRange(1, 1, 1, HEADERS.length).setValues([HEADERS]).setFontWeight('bold');
+  events.setFrozenRows(1);
+
+  const summaries = {
+    'by page': '=QUERY(events!A:F, "select C, count(B) where B = \'view\' group by C order by count(B) desc label C \'path\', count(B) \'visits\'", 1)',
+    'time by page': '=QUERY(events!A:F, "select C, sum(E), count(E) where B = \'time\' group by C order by sum(E) desc label C \'path\', sum(E) \'visible seconds\', count(E) \'time events\'", 1)',
+    'by source': '=QUERY(events!A:F, "select D, count(B) where B = \'view\' group by D order by count(B) desc label D \'source\', count(B) \'visits\'", 1)',
+    'page x source': '=QUERY(events!A:F, "select C, count(B) where B = \'view\' group by C pivot D label C \'path\'", 1)',
+    'clicks': '=QUERY(events!A:F, "select C, F, count(B) where B = \'click\' group by C, F order by count(B) desc label C \'path\', F \'target\', count(B) \'clicks\'", 1)',
+    'clicks by source': '=QUERY(events!A:F, "select D, count(B) where B = \'click\' group by D pivot F label D \'source\'", 1)',
+  };
+  Object.keys(summaries).forEach(function (name) {
+    let sheet = book.getSheetByName(name);
+    if (!sheet) sheet = book.insertSheet(name);
+    sheet.getRange('A1').setFormula(summaries[name]);
+  });
+}

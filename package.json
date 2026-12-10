@@ -1,0 +1,14 @@
+{
+  "name": "vtvdevcoder-portfolio",
+  "private": true,
+  "version": "2.0.0",
+  "type": "module",
+  "scripts": {
+    "check": "node scripts/check-site.mjs",
+    "check:self-test": "node scripts/check-site.mjs --self-test"
+  },
+  "devDependencies": {
+    "lighthouse": "13.8.0",
+    "playwright": "1.63.0"
+  }
+}

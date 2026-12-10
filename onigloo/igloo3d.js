@@ -4,12 +4,23 @@ import * as THREE from 'three';
    The inside is open: you can see through the entrance, where the green Onigloo logo floats.
    mode 'hero'   — assembles on load; drag to rotate, hover pops blocks, click sends a ripple.
    mode 'finale' — assembles with scroll progress. */
+/* Software-only WebGL renders each frame in hundreds of ms and freezes the page:
+   use the static image instead (same as when WebGL is missing). */
+const SOFTWARE_GL = /SwiftShader|llvmpipe|softpipe|Software|Basic Render/i;
+function isSoftwareGL(gl) {
+  const info = gl.getExtension('WEBGL_debug_renderer_info');
+  const name = info ? gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER);
+  return SOFTWARE_GL.test(String(name));
+}
+
 export function igloo(canvas, opts = {}) {
   const mode = opts.mode || 'hero';
   const progress = opts.progress || (() => 0);
   let renderer;
-  try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true }); }
+  try { // Without GPU acceleration the browser refuses the context and the static image is used.
+    renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, failIfMajorPerformanceCaveat: true }); }
   catch (e) { return false; }
+  if (isSoftwareGL(renderer.getContext())) { renderer.dispose(); return false; }
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
