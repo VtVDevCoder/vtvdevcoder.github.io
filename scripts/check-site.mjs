@@ -26,7 +26,7 @@ const { chromium, devices } = require('playwright');
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const LIGHTHOUSE_VERSION = '13.8.0';
-const ALL_CHECKS = ['M1', 'M2', 'M3', 'M4', 'M5', 'M6', 'M7', 'M8', 'M9', 'M10', 'M11', 'M12', 'M13', 'M14', 'M15'];
+const ALL_CHECKS = ['M1', 'M2', 'M3', 'M4', 'M5', 'M6', 'M7', 'M8', 'M9', 'M10', 'M11', 'M12', 'M13', 'M14', 'M15', 'M16'];
 const ANALYTICS_KEYS = ['v', 'type', 'path', 'src', 'depth', 'seconds', 'target'];
 
 const VIEWPORTS = {
@@ -38,6 +38,7 @@ const LIMITS = {
   maxScreens: { desktop: 8, mobile: 12 }, // M1
   projectBeforeScreen: 2.0, // M2
   contactVisibleMs: 1500, // M3
+  musicStopMs: 600, // M16: fade (250 ms) plus a frame or two
   pinnedMinAreaRatio: 0.5, // M5: sticky elements covering less of the viewport are headers or sidebars
   pinnedMaxScreens: 0.25, // M5
   horizontalDriftPx: 24, // M6
@@ -61,7 +62,7 @@ const LIMITS = {
 const SITE_PAGES = [
   {
     path: '/',
-    checks: ALL_CHECKS.filter((c) => !['M13', 'M14', 'M15'].includes(c)),
+    checks: ALL_CHECKS.filter((c) => !['M13', 'M14', 'M15', 'M16'].includes(c)),
     lighthouse: { performance: 90, accessibility: 95 },
     projectSelector: '#work',
     resume: { file: '/Aegon-Strahlend-Resume.pdf', download: '.dlCv' },
@@ -76,12 +77,13 @@ const SITE_PAGES = [
   },
   {
     path: '/story/',
-    checks: ['M4', 'M5', 'M6', 'M7', 'M8', 'M9', 'M13'],
+    checks: ['M4', 'M5', 'M6', 'M7', 'M8', 'M9', 'M13', 'M16'],
     lighthouse: { performance: 70, accessibility: 95 },
     resume: { file: '/Aegon-Strahlend-Resume.pdf', download: '.dlCv' },
     mustLinkTo: ['onigloo/', 'outcortex/'],
     analyticsClick: { selector: 'a[href^="mailto:"]', target: 'email' },
     player: { button: '#pp', seek: '#seek', startHoldMs: 7000, movingAt: '#journey', freeFrom: '#work', demoButtons: '#backend .req', clickTarget: '#backend .req', sideStrip: '#nav', sideStripAt: '#today' },
+    music: { play: '#pp', sound: '#snd', file: /story-music\./, clickTarget: '#backend .req', freeFrom: '#work' },
   },
   {
     path: '/onigloo/',
@@ -140,7 +142,7 @@ function fixturePage(name, overrides = {}) {
 // Each negative fixture breaks exactly the check named; `good` must pass all
 // but M10 and M11, which `prefs` covers (it loads the real site.css and i18n.js).
 const SELF_TESTS = [
-  { page: fixturePage('good'), only: ALL_CHECKS.filter((c) => !['M10', 'M11', 'M12', 'M13', 'M14', 'M15'].includes(c)), expect: 'pass' },
+  { page: fixturePage('good'), only: ALL_CHECKS.filter((c) => !['M10', 'M11', 'M12', 'M13', 'M14', 'M15', 'M16'].includes(c)), expect: 'pass' },
   { page: fixturePage('prefs'), only: ['M10', 'M11'], expect: 'pass' },
   { page: fixturePage('prefs-untagged-text'), only: ['M10'], expect: 'fail' },
   { page: fixturePage('prefs-accent'), only: ['M11'], expect: 'fail' },
@@ -185,6 +187,12 @@ const SELF_TESTS = [
   { page: fixturePage('no-analytics'), only: ['M9'], expect: 'fail' },
   { page: fixturePage('leaky-analytics'), only: ['M9'], expect: 'fail' },
   { page: fixturePage('flat-depth'), only: ['M9'], expect: 'fail' },
+  // Copies of the real /story/ page, one fault each (scripts/build-story-fixtures.mjs).
+  ...[['good', 'pass'], ['preload', 'fail'], ['no-pause', 'fail'], ['ignores-off', 'fail']].map(([name, expect]) => ({
+    page: fixturePage(`music/${name}`, { music: { play: '#pp', sound: '#snd', file: /story-music\./, clickTarget: '#backend .req', freeFrom: '#work' } }),
+    only: ['M16'],
+    expect,
+  })),
 ];
 
 // ---------------------------------------------------------------- utilities
@@ -671,6 +679,78 @@ async function checkAnalytics(ctx) { // M9
   row('page depth', String(depths) === '1,2,2,1' && events.every((e) => e.data?.depth === first),
     `arrival ${first}, next page ${second}, reload ${reloaded}, new tab ${fresh}`, '1, 2, 2, 1');
   if (click) row(`click on ${click.selector}`, events.some((e) => e.data?.type === 'click' && e.data.target === click.target), `target ${click.target}`, 'present');
+  return rows;
+}
+
+// M16: the story's music downloads nothing before Play, plays while the video
+// plays, stops when it pauses or reaches the free zone, and obeys the sound button
+// (remembered after a reload).
+const MEDIA_INIT = `(() => {
+  window.__media = [];
+  const play = HTMLMediaElement.prototype.play;
+  HTMLMediaElement.prototype.play = function () { if (!window.__media.includes(this)) window.__media.push(this); return play.call(this); };
+})();`;
+async function checkMusic(ctx) { // M16
+  const cfg = ctx.config.music;
+  if (!cfg) return [{ viewport: '-', pass: false, value: 'page has no music config', limit: 'config' }];
+  const rows = [];
+  const media = (page) => page.evaluate(() => window.__media.map((m) => ({ paused: m.paused, t: m.currentTime })));
+  const playing = async (page) => (await media(page)).some((m) => !m.paused);
+  const until = async (fn, ms) => { const t0 = Date.now(); while (Date.now() - t0 < ms) { if (await fn()) return Date.now() - t0; await new Promise((r) => setTimeout(r, 50)); } return null; };
+  const videoState = (page) => page.evaluate((sel) => document.querySelector(sel)?.dataset.state, cfg.play);
+  for (const vp of Object.keys(VIEWPORTS)) {
+    const row = (name, pass, value, limit) => rows.push({ viewport: `${vp} ${name}`, pass, value, limit });
+    const context = await ctx.browser.newContext({ ...VIEWPORTS[vp] });
+    await context.addInitScript(MEDIA_INIT);
+    const page = await context.newPage();
+    const requests = [];
+    page.on('request', (r) => { if (cfg.file.test(r.url())) requests.push(r.url()); });
+    await page.goto(ctx.url, { waitUntil: 'load' });
+    await page.waitForTimeout(LIMITS.idleMs);
+    row('nothing downloaded before Play', requests.length === 0, `${requests.length} music requests`, '0');
+
+    await page.click(cfg.play);
+    const t1 = (await media(page))[0]?.t ?? 0;
+    await page.waitForTimeout(1500);
+    const after = await media(page);
+    const advanced = after.length ? Math.max(...after.map((m) => m.t)) - t1 : 0;
+    row('plays with the video', after.some((m) => !m.paused) && advanced >= 0.5, `${after.length} media, +${advanced.toFixed(2)} s in 1.5 s`, 'playing, ≥ 0.5 s');
+
+    await page.click(cfg.clickTarget, { force: true });
+    const stopMs = await until(async () => !(await playing(page)), 2000);
+    row('stops when the video pauses', (await videoState(page)) === 'paused' && stopMs !== null && stopMs <= LIMITS.musicStopMs,
+      stopMs === null ? 'still playing after 2 s' : `stopped in ${stopMs} ms`, `≤ ${LIMITS.musicStopMs} ms`);
+
+    // Near the end of the video: play to the free zone, music must stop there.
+    await page.evaluate((sel) => scrollTo({ top: document.querySelector(sel).getBoundingClientRect().top + scrollY - innerHeight * 0.6, behavior: 'instant' }), cfg.freeFrom);
+    await page.waitForTimeout(300);
+    await page.click(cfg.play);
+    // The state changes on the next frame: wait for "playing" before waiting for the stop.
+    const started = await until(async () => (await videoState(page)) === 'playing', 2000);
+    const reached = started === null ? null : await until(async () => (await videoState(page)) === 'paused', 15000);
+    const atEnd = await page.evaluate((sel) => Math.abs(document.querySelector(sel).getBoundingClientRect().top) <= 2, cfg.freeFrom);
+    const endStop = reached === null || !atEnd ? null : await until(async () => !(await playing(page)), 2000);
+    row('stops at the free zone', endStop !== null && endStop <= LIMITS.musicStopMs,
+      started === null ? 'video did not start' : reached === null || !atEnd ? 'video did not stop at the free zone' : endStop === null ? 'still playing' : `stopped ${endStop} ms after the video`, `≤ ${LIMITS.musicStopMs} ms`);
+
+    // Sound button.
+    const box = await page.locator(cfg.sound).boundingBox();
+    const size = box ? Math.min(box.width, box.height) : 0;
+    await page.click(cfg.sound);
+    const off = await page.getAttribute(cfg.sound, 'aria-pressed');
+    await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
+    await page.waitForTimeout(300);
+    await page.click(cfg.play);
+    const mutedStarted = await until(async () => (await videoState(page)) === 'playing', 2000);
+    await page.waitForTimeout(1200);
+    const mutedPlays = mutedStarted === null ? 'video did not start' : await playing(page);
+    await page.reload({ waitUntil: 'load' });
+    await page.waitForTimeout(500);
+    const remembered = await page.getAttribute(cfg.sound, 'aria-pressed');
+    row('sound button', size >= LIMITS.playerMinPx && off === 'false' && mutedPlays === false && remembered === 'false',
+      `${Math.round(size)} px, aria-pressed ${off}, music ${mutedPlays === false ? 'silent' : mutedPlays === true ? 'played' : mutedPlays} with sound off, after reload ${remembered}`, `≥ ${LIMITS.playerMinPx} px, off = silent, remembered`);
+    await context.close();
+  }
   return rows;
 }
 
@@ -1308,6 +1388,7 @@ const CHECKS = {
   M11: ['Tonal relief palette', checkRelief],
   M12: ['Hero alignment', checkAlignment],
   M13: ['Story player', checkPlayer],
+  M16: ['Story music', checkMusic],
   M14: ['Shop SEO structure', checkShopSeo],
   M15: ['Shop flow', checkShopFlow],
 };
