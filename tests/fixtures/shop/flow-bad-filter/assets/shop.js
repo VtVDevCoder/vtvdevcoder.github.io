@@ -1,6 +1,7 @@
 /* Sal & Linho — demo shop logic. No server: cart, favourites, profile and
    orders live on the visitor's device (STORE below). Nothing is sent anywhere
-   except the order text the visitor chooses to send on WhatsApp. */
+   except the order text the visitor chooses to send on WhatsApp and, when they
+   give an e-mail at checkout, a confirmation e-mail (/assets/portfolio-email.js). */
 (() => {
   // ---- settings the owner can change
   const WHATSAPP_NUMBER = ''; // e.g. '5548999999999'; empty: WhatsApp asks which contact to send to
@@ -194,7 +195,7 @@
     refresh();
     checkout.addEventListener('change', refresh);
     checkout.addEventListener('input', (e) => { if (e.target.matches('[aria-invalid]')) e.target.removeAttribute('aria-invalid'); });
-    checkout.addEventListener('submit', (e) => {
+    checkout.addEventListener('submit', async (e) => {
       e.preventDefault();
       const bad = $$('input,textarea', checkout).filter((i) => !i.disabled && !i.checkValidity());
       $$('[aria-invalid]', checkout).forEach((i) => i.removeAttribute('aria-invalid'));
@@ -216,8 +217,32 @@
       if (d !== 'pickup') write('address', { cep: f.cep, street: f.street, number: f.number, extra: f.extra, district: f.district, city: f.city });
       write('cart', []);
       window.open(link, '_blank', 'noopener');
+      if (f.email) {
+        const btn = $('[type=submit]', checkout); btn.disabled = true; btn.textContent = 'Enviando a confirmação…';
+        const sent = await Promise.race([sendOrderEmail({ id, f, items, sub, ship, d, address }), new Promise((r) => setTimeout(() => r(false), 8000))]);
+        write('orders', read('orders', []).map((o) => (o.id === id ? { ...o, email: f.email, emailSent: sent } : o)));
+      }
       location.href = `${BASE}order/?id=${id}`;
     });
+  }
+
+  // ---- order confirmation e-mail: resolves true when sent, false when not
+  function sendOrderEmail({ id, f, items, sub, ship, d, address }) {
+    const mail = window.portfolioEmail;
+    if (!mail) return Promise.resolve(false);
+    const e = mail.esc, ACCENT = '#9a4a2b', td = 'padding:8px 0;border-bottom:1px solid #eee';
+    const rows = items.map((i) => { const p = product(i.slug); return p ? `<tr><td style="${td}">${i.qty}× ${e(p.n)}<br><small style="color:#666">tam. ${e(i.size)} · cor ${e(CATALOG.colors[i.color] ?? i.color)}</small></td><td style="${td};text-align:right;white-space:nowrap">${brl(p.p * i.qty)}</td></tr>` : ''; }).join('');
+    const sum = (label, value, bold) => `<tr><td style="padding:4px 0${bold ? ';font-weight:700' : ''}">${label}</td><td style="padding:4px 0;text-align:right${bold ? ';font-weight:700' : ''}">${value}</td></tr>`;
+    return mail.send({
+      to: f.email, fromName: 'Sal & Linho', lang: 'pt', project: 'A Sal & Linho', color: ACCENT,
+      subject: `Recebemos seu pedido ${id} · Sal & Linho (demonstração)`,
+      header: `<div style="background:#f6f2ea;padding:24px 32px;border-radius:16px 16px 0 0;border:1px solid #eee;border-bottom:0"><span style="font:700 24px Georgia,serif;color:#1f1d1a">Sal &amp; Linho</span><span style="display:block;color:${ACCENT};font-size:13px;margin-top:2px">Roupas de linho para o verão</span></div>`,
+      body: `<p>Olá, ${e(f.name.split(' ')[0])}!</p>
+<p>Recebemos seu pedido <b>${id}</b>. Ele também foi montado no WhatsApp para você confirmar com a loja.</p>
+<table style="width:100%;border-collapse:collapse;font-size:15px;margin:16px 0">${rows}
+${sum('Subtotal', brl(sub))}${sum(`Frete (${DELIVERY_NAMES[d]})`, ship ? brl(ship) : 'grátis')}${sum('Total', brl(sub + ship), true)}</table>
+<p style="font-size:14px;color:#555;margin:0">Entrega: ${e(address)}<br>Pagamento: ${e(f.payment)}</p>`,
+    }).then(() => true, () => false);
   }
 
   // ---- order confirmation
@@ -226,7 +251,14 @@
     const id = new URLSearchParams(location.search).get('id');
     const order = read('orders', []).find((o) => o.id === id);
     orderEl.hidden = !order; $('[data-order-missing]').hidden = !!order;
-    if (order) { $('[data-order-id]').textContent = order.id; $('[data-wa-link]').href = order.link; $('[data-wa-text]').textContent = order.text; }
+    if (order) {
+      $('[data-order-id]').textContent = order.id; $('[data-wa-link]').href = order.link; $('[data-wa-text]').textContent = order.text;
+      const status = $('[data-email-status]');
+      if (order.email) {
+        status.hidden = false;
+        status.textContent = order.emailSent ? `Enviamos a confirmação para ${order.email}. Confira também o spam.` : `Não conseguimos enviar o e-mail para ${order.email} agora; o pedido continua salvo aqui e no WhatsApp.`;
+      }
+    }
   }
 
   // ---- login and account (no password is asked or stored)
