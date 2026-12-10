@@ -22,7 +22,7 @@ jobs:
       - name: Self-test (every check can pass and fail)
         run: npm run check:self-test
       - name: Site checks (M1–M8, M10, M11)
-        run: npm run check -- --only=M1,M2,M3,M4,M5,M6,M7,M8,M10,M11 --json=reports/check.json
+        run: npm run check -- --only=M1,M2,M3,M4,M5,M6,M7,M8,M10,M11,M12 --json=reports/check.json
       - name: Visit analytics (M9)
         run: npm run check -- --only=M9 --json=reports/check-m9.json
       - if: always()
