@@ -163,3 +163,64 @@ input[aria-invalid="true"]{border-color:var(--err)!important;outline:1px solid v
   .hero picture img{object-position:50% 30%}
   .hero .hero-in{align-items:flex-end;min-height:min(125vw,640px);padding:32px 0 28px}
 }
+.email-status{background:var(--soft,#efe7da);border-radius:12px;padding:12px 16px}
+
+/* ---- motion: hover, press, photo zoom, add-to-cart, reveal. Reduced motion keeps
+   the zoom (it is a tool, not decoration) and drops every other movement. */
+:root{--ease:cubic-bezier(.2,.7,.2,1)}
+.btn{transition:transform .18s var(--ease),box-shadow .25s var(--ease),filter .2s,background-color .2s,color .2s}
+.btn:hover{transform:translateY(-1px);box-shadow:0 8px 20px -10px rgba(60,30,15,.55)}
+.btn:active{transform:scale(.96);box-shadow:none;transition-duration:.06s}
+.card{transition:transform .35s var(--ease)}
+.card:hover{transform:translateY(-4px)}
+.card .ph{display:block;overflow:hidden;border-radius:var(--radius);margin-bottom:10px;background:var(--sand)}
+.card .ph img{display:block;margin:0;border-radius:0;transition:transform .7s var(--ease)}
+.card:hover .ph img,.card a:focus-visible .ph img{transform:scale(1.07)}
+.card a:active .ph img{transform:scale(1.03);transition-duration:.12s}
+.tile img{display:block;transition:transform .8s var(--ease)}
+.tile:hover img,.tile:focus-visible img{transform:scale(1.08)}
+.tile span{transition:transform .3s var(--ease),background-color .3s,color .3s}
+.tile:hover span,.tile:focus-visible span{transform:translateY(-4px);background:var(--accent);color:var(--on-accent)}
+.tile:active img{transform:scale(1.03);transition-duration:.12s}
+.chip span,.swatch>span{transition:transform .15s var(--ease),background-color .15s,border-color .15s,color .15s}
+.chip:active span,.swatch:active>span{transform:scale(.9)}
+.chip input:checked+span,.swatch input:checked+span{animation:pick .3s var(--ease)}
+@keyframes pick{40%{transform:scale(1.12)}}
+.hero picture img{animation:drift 16s var(--ease) both}
+@keyframes drift{from{transform:scale(1.08)}}
+.hero .copy>*{animation:rise .8s var(--ease) both}
+.hero .copy>:nth-child(2){animation-delay:.08s}.hero .copy>:nth-child(3){animation-delay:.16s}.hero .copy>:nth-child(4){animation-delay:.24s}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}}
+
+/* photo zoom: hover with a mouse, press and hold on a touch screen */
+.zoom{position:relative;overflow:hidden;border-radius:var(--radius);background:var(--sand);cursor:zoom-in;touch-action:pan-y;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.zoom img{display:block;width:100%;border-radius:0;transform-origin:var(--zx,50%) var(--zy,50%);transition:transform .45s var(--ease)}
+.zoom .lg{position:absolute;inset:0;height:100%;object-fit:cover;opacity:0;transition:transform .45s var(--ease),opacity .3s}
+.zoom.on .lg.ready{opacity:1}
+.zoom.on{cursor:zoom-out}
+.zoom.on img{transform:scale(2.2);transition:transform .3s var(--ease)}
+.zoom-hint{margin:8px 0 0;font-size:13px;color:var(--muted)}
+.zoom-hint .touch{display:none}
+@media (hover:none){.zoom-hint .mouse{display:none}.zoom-hint .touch{display:inline}}
+
+/* add to cart feedback */
+.btn.added{background:var(--ink);border-color:var(--ink)}
+.badge-pop{animation:pop .5s var(--ease)}
+@keyframes pop{30%{transform:scale(1.5)}60%{transform:scale(.9)}}
+.fly{position:fixed;z-index:60;pointer-events:none;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.25);object-fit:cover}
+[data-fav].pop svg{animation:pop .45s var(--ease)}
+
+/* reveal on scroll: only for what starts below the fold */
+.rv{opacity:0;transform:translateY(22px)}
+.rv.in{opacity:1;transform:none;transition:opacity .6s var(--ease) var(--d,0s),transform .7s var(--ease) var(--d,0s)}
+
+.shake{animation:shake .4s var(--ease)}
+@keyframes shake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+
+@media (prefers-reduced-motion:reduce){
+  .shake{animation:none!important}
+  .card,.card .ph img,.tile img,.tile span,.btn,.chip span,.swatch>span{transform:none!important}
+  .hero picture img,.hero .copy>*,.chip input:checked+span,.swatch input:checked+span,.badge-pop,[data-fav].pop svg{animation:none!important}
+  .zoom img{transition:none!important}
+  .rv{opacity:1;transform:none}
+}

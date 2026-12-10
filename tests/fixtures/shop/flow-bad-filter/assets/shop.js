@@ -1,6 +1,7 @@
 /* Sal & Linho — demo shop logic. No server: cart, favourites, profile and
    orders live on the visitor's device (STORE below). Nothing is sent anywhere
-   except the order text the visitor chooses to send on WhatsApp. */
+   except the order text the visitor chooses to send on WhatsApp and, when they
+   give an e-mail at checkout, a confirmation e-mail (/assets/portfolio-email.js). */
 (() => {
   // ---- settings the owner can change
   const WHATSAPP_NUMBER = ''; // e.g. '5548999999999'; empty: WhatsApp asks which contact to send to
@@ -45,6 +46,51 @@
     $$('[data-account-link]').forEach((a) => a.setAttribute('aria-label', profile ? `Minha conta (${profile.name})` : 'Minha conta'));
   }
 
+  const still = matchMedia('(prefers-reduced-motion: reduce)');
+
+  // ---- motion: feedback on add to cart, favourites, reveal on scroll
+  function popBadges(sel) { $$(sel).forEach((b) => { b.classList.remove('badge-pop'); void b.offsetWidth; b.classList.add('badge-pop'); }); }
+  function flyToBag(img) { // a thumbnail of the photo flies into the bag icon
+    const bag = $$('[data-cart-count]').map((b) => b.closest('a') ?? b).find((a) => a.getBoundingClientRect().width > 0);
+    if (!img || !bag || still.matches || !img.animate) return;
+    const from = img.getBoundingClientRect(), to = bag.getBoundingClientRect();
+    const fly = img.cloneNode(); fly.removeAttribute('id'); fly.removeAttribute('srcset'); fly.className = 'fly'; fly.alt = '';
+    Object.assign(fly.style, { left: `${from.left}px`, top: `${from.top}px`, width: `${from.width}px`, height: `${from.height}px` });
+    document.body.append(fly);
+    const dx = to.left + to.width / 2 - (from.left + from.width / 2), dy = to.top + to.height / 2 - (from.top + from.height / 2);
+    fly.animate([{ transform: 'none', opacity: 0.95 }, { transform: `translate(${dx}px,${dy}px) scale(.06)`, opacity: 0.6 }], { duration: 600, easing: 'cubic-bezier(.3,.8,.4,1)' }).finished.then(() => fly.remove(), () => fly.remove());
+  }
+  if (!still.matches && 'IntersectionObserver' in window) {
+    const seen = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); seen.unobserve(e.target); } }), { rootMargin: '0px 0px -6% 0px' });
+    const groups = new Map();
+    requestAnimationFrame(() => $$('.card,.tile,.perks>*,.story-in,.photo').forEach((el) => { // after this script's own layout changes (filters fold on phones)
+      if (el.getBoundingClientRect().top < innerHeight) return; // already on screen: never hide it
+      const n = groups.get(el.parentElement) ?? 0; groups.set(el.parentElement, n + 1);
+      el.style.setProperty('--d', `${(n % 4) * 0.07}s`); el.classList.add('rv'); seen.observe(el);
+    }));
+  }
+
+  // ---- photo zoom: hover with a mouse; on a touch screen press and hold, slide to look around
+  const zoom = $('.zoom');
+  if (zoom) {
+    const place = (e) => { const r = zoom.getBoundingClientRect(); zoom.style.setProperty('--zx', `${Math.max(0, Math.min(100, ((e.clientX - r.left) / r.width) * 100))}%`); zoom.style.setProperty('--zy', `${Math.max(0, Math.min(100, ((e.clientY - r.top) / r.height) * 100))}%`); };
+    const sharp = () => { // the 1200 px photo, fetched the first time someone zooms
+      if (!zoom.dataset.zoom || $('.lg', zoom)) return;
+      const lg = new Image(); lg.className = 'lg'; lg.alt = ''; lg.draggable = false; lg.decoding = 'async';
+      lg.onload = () => lg.classList.add('ready'); lg.src = zoom.dataset.zoom; zoom.append(lg);
+    };
+    let hold = 0;
+    const on = (e) => { sharp(); place(e); zoom.classList.add('on'); };
+    const off = () => { clearTimeout(hold); zoom.classList.remove('on'); };
+    zoom.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') on(e); });
+    zoom.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') off(); });
+    zoom.addEventListener('pointermove', (e) => { if (zoom.classList.contains('on')) place(e); });
+    zoom.addEventListener('pointerdown', (e) => { if (e.pointerType !== 'mouse') { clearTimeout(hold); hold = setTimeout(() => on(e), 220); } });
+    for (const t of ['pointerup', 'pointercancel']) zoom.addEventListener(t, (e) => { if (e.pointerType !== 'mouse') off(); });
+    zoom.addEventListener('touchmove', (e) => { if (zoom.classList.contains('on')) e.preventDefault(); }, { passive: false }); // while zoomed, the finger pans the photo, not the page
+    zoom.addEventListener('contextmenu', (e) => { if (e.pointerType !== 'mouse') e.preventDefault(); });
+  }
+
   let toastTimer;
   function toast(text) {
     const t = $('.toast'); if (!t) return;
@@ -76,9 +122,17 @@
     form.addEventListener('submit', (e) => {
       e.preventDefault();
       const data = new FormData(form);
-      if (!data.get('size')) { $('[data-size-error]').hidden = false; $('input[name=size]', form).focus(); return; }
+      if (!data.get('size')) {
+        const box = $('[data-size-error]'); box.hidden = false; $('input[name=size]', form).focus();
+        box.closest('fieldset').classList.remove('shake'); void box.offsetWidth; box.closest('fieldset').classList.add('shake');
+        return;
+      }
       addToCart({ slug, color: data.get('color'), size: data.get('size'), qty: Math.max(1, Math.min(10, Number(data.get('qty')) || 1)), price });
       toast('Adicionado à sacola');
+      const add = $('[data-add]', form); // the button answers at once: tick, then back to normal
+      clearTimeout(add._t); add.classList.add('added'); add.textContent = '✓ Adicionado';
+      add._t = setTimeout(() => { add.classList.remove('added'); add.textContent = 'Adicionar à sacola'; }, 1600);
+      flyToBag(img); popBadges('[data-cart-count]');
     });
   }
   $$('[data-fav]').forEach((b) => {
@@ -89,6 +143,7 @@
       const list = favs();
       write('favs', list.includes(slug) ? list.filter((s) => s !== slug) : [...list, slug]);
       sync(); updateBadges(); toast(favs().includes(slug) ? 'Salvo nos favoritos' : 'Removido dos favoritos');
+      b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop'); popBadges('[data-fav-count]');
     });
   });
 
@@ -194,7 +249,7 @@
     refresh();
     checkout.addEventListener('change', refresh);
     checkout.addEventListener('input', (e) => { if (e.target.matches('[aria-invalid]')) e.target.removeAttribute('aria-invalid'); });
-    checkout.addEventListener('submit', (e) => {
+    checkout.addEventListener('submit', async (e) => {
       e.preventDefault();
       const bad = $$('input,textarea', checkout).filter((i) => !i.disabled && !i.checkValidity());
       $$('[aria-invalid]', checkout).forEach((i) => i.removeAttribute('aria-invalid'));
@@ -216,8 +271,32 @@
       if (d !== 'pickup') write('address', { cep: f.cep, street: f.street, number: f.number, extra: f.extra, district: f.district, city: f.city });
       write('cart', []);
       window.open(link, '_blank', 'noopener');
+      if (f.email) {
+        const btn = $('[type=submit]', checkout); btn.disabled = true; btn.textContent = 'Enviando a confirmação…';
+        const sent = await Promise.race([sendOrderEmail({ id, f, items, sub, ship, d, address }), new Promise((r) => setTimeout(() => r(false), 8000))]);
+        write('orders', read('orders', []).map((o) => (o.id === id ? { ...o, email: f.email, emailSent: sent } : o)));
+      }
       location.href = `${BASE}order/?id=${id}`;
     });
+  }
+
+  // ---- order confirmation e-mail: resolves true when sent, false when not
+  function sendOrderEmail({ id, f, items, sub, ship, d, address }) {
+    const mail = window.portfolioEmail;
+    if (!mail) return Promise.resolve(false);
+    const e = mail.esc, ACCENT = '#9a4a2b', td = 'padding:8px 0;border-bottom:1px solid #eee';
+    const rows = items.map((i) => { const p = product(i.slug); return p ? `<tr><td style="${td}">${i.qty}× ${e(p.n)}<br><small style="color:#666">tam. ${e(i.size)} · cor ${e(CATALOG.colors[i.color] ?? i.color)}</small></td><td style="${td};text-align:right;white-space:nowrap">${brl(p.p * i.qty)}</td></tr>` : ''; }).join('');
+    const sum = (label, value, bold) => `<tr><td style="padding:4px 0${bold ? ';font-weight:700' : ''}">${label}</td><td style="padding:4px 0;text-align:right${bold ? ';font-weight:700' : ''}">${value}</td></tr>`;
+    return mail.send({
+      to: f.email, fromName: 'Sal & Linho', lang: 'pt', project: 'A Sal & Linho', color: ACCENT,
+      subject: `Recebemos seu pedido ${id} · Sal & Linho (demonstração)`,
+      header: `<div style="background:#f6f2ea;padding:24px 32px;border-radius:16px 16px 0 0;border:1px solid #eee;border-bottom:0"><span style="font:700 24px Georgia,serif;color:#1f1d1a">Sal &amp; Linho</span><span style="display:block;color:${ACCENT};font-size:13px;margin-top:2px">Roupas de linho para o verão</span></div>`,
+      body: `<p>Olá, ${e(f.name.split(' ')[0])}!</p>
+<p>Recebemos seu pedido <b>${id}</b>. Ele também foi montado no WhatsApp para você confirmar com a loja.</p>
+<table style="width:100%;border-collapse:collapse;font-size:15px;margin:16px 0">${rows}
+${sum('Subtotal', brl(sub))}${sum(`Frete (${DELIVERY_NAMES[d]})`, ship ? brl(ship) : 'grátis')}${sum('Total', brl(sub + ship), true)}</table>
+<p style="font-size:14px;color:#555;margin:0">Entrega: ${e(address)}<br>Pagamento: ${e(f.payment)}</p>`,
+    }).then(() => true, () => false);
   }
 
   // ---- order confirmation
@@ -226,7 +305,14 @@
     const id = new URLSearchParams(location.search).get('id');
     const order = read('orders', []).find((o) => o.id === id);
     orderEl.hidden = !order; $('[data-order-missing]').hidden = !!order;
-    if (order) { $('[data-order-id]').textContent = order.id; $('[data-wa-link]').href = order.link; $('[data-wa-text]').textContent = order.text; }
+    if (order) {
+      $('[data-order-id]').textContent = order.id; $('[data-wa-link]').href = order.link; $('[data-wa-text]').textContent = order.text;
+      const status = $('[data-email-status]');
+      if (order.email) {
+        status.hidden = false;
+        status.textContent = order.emailSent ? `Enviamos a confirmação para ${order.email}. Confira também o spam.` : `Não conseguimos enviar o e-mail para ${order.email} agora; o pedido continua salvo aqui e no WhatsApp.`;
+      }
+    }
   }
 
   // ---- login and account (no password is asked or stored)

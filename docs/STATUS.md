@@ -35,7 +35,14 @@ Phase: **build** — story player v2 and demo shop `/shop/` merged into `develop
 2. Owner's manual tests (below), then release develop → main by PR.
 
 
+- 2026-12-10: story soundtrack v2 (`feature/story-music`): 3 layers mixed by chapter + 12 sound effects on story events, Web Audio. M16 12/12 on `/story/` (thunder −17 ms from the text on desktop, −16 ms on Pixel 7; sound stops 209–317 ms after the video); self-test M16: 4 fault fixtures fail as they must (`late-thunder` +334 ms).
+
+- 2026-12-10: confirmation e-mails (`feature/portfolio-email`): shop orders and the OutCortex form share `assets/portfolio-email.js` and the owner's generic EmailJS template. M17 2/2 on `/outcortex/`, M15 e-mail row passes (desktop and Pixel 7); self-test: `email/no-footer`, `email/silent-error`, `shop/flow-no-email` fail as they must. Bugs caught by the checks: a variable clash that stopped the OutCortex form from sending, and "Sal &amp;amp; Linho" escaped twice in the shop e-mail.
+
+- 2026-12-10: shop motion (`feature/shop-motion`): hover/press/zoom/add-to-bag/reveal. M18 9/9 on `/shop/` (add to bag answers in 21–26 ms; hold-to-zoom moves the page 0 px); self-test: 4 motion fixtures fail as they must, card hover rule removed by hand fails. Lighthouse mobile `/shop/` 100/96/100, product 100/96/100, category performance 92 with and without the motion (same check, same machine; was 100 before the category photos). Bugs caught by M18: on phones the filters folded after the reveal measured the page, leaving 2 cards hidden on screen; the first version of the check could not fail an instant zoom nor a stuck reveal (fixed: tap measured during the touch, reveal measured on the home page).
+
 ## Waiting on the owner
+- EmailJS template: Content must be `{{{message}}}` (three braces) or the e-mail arrives as raw HTML; then place one real test order and one OutCortex message.
 - Compare dark relief +0.18 (default) with +0.20 live (`?relevo=20`), then remove the TEMP switch in `index.html` and `404.html`.
 - Apps Script: paste the new `Code.gs`, run `setup()`, deploy a new version; the collector answered `error` on 2026-12-10.
 - Instagram: permalink of the OutCortex Reel; Insights export 48 h after it (reach, saves, shares, profile visits, follows, link taps, DMs); "ok" on the carousel preview.

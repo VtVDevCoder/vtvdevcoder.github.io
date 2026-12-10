@@ -48,7 +48,7 @@ const ICONS = {
   menu: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>',
 };
 
-function layout({ url, title, description, h1Hidden = false, noindex = false, ld = [], body, catalog = false, bodyClass = '' }) {
+function layout({ url, title, description, h1Hidden = false, noindex = false, ld = [], body, catalog = false, bodyClass = '', email = false }) {
   const canonical = ORIGIN + url;
   const fullTitle = url === BASE ? `${brand} · Roupas de linho para o verão` : `${title} | ${brand}`;
   return `<!DOCTYPE html>
@@ -69,7 +69,7 @@ ${noindex ? '<meta name="robots" content="noindex,follow">\n' : ''}<meta name="t
 <link rel="icon" href="${ASSETS}assets/logo.svg" type="image/svg+xml">
 <link rel="stylesheet" href="${ASSETS}assets/shop.css">
 ${ld.map((o) => `<script type="application/ld+json">${json(o)}</script>`).join('\n')}
-<script src="${BASE}assets/shop.js" defer></script>
+${email ? '<script src="/assets/portfolio-email.js" defer></script>\n' : ''}<script src="${BASE}assets/shop.js" defer></script>
 <script src="/assets/analytics.js" defer></script>
 </head>
 <body class="${bodyClass}">
@@ -111,7 +111,7 @@ ${catalog ? `<script type="application/json" id="catalog">${json({ colors: COLOR
 
 const price = (p) => `<span class="price">${p.compareAt ? `<s>${brl(p.compareAt)}</s> ` : ''}<b>${brl(p.price)}</b></span>`;
 const card = (p, { lazy = true } = {}) => `<article class="card" data-slug="${p.slug}" data-price="${p.price}" data-sizes="${p.sizes.join(' ')}" data-colors="${p.colors.join(' ')}" data-best="${p.bestseller ? 1 : 0}" data-new="${p.new ? 1 : 0}">
-  <a href="${productUrl(p)}"><img src="${imageOf(p)}"${srcset(p)}${CARD_SIZES} alt="${esc(p.name)}, cor ${esc(colors[p.colors[0]].name)}" width="600" height="750"${lazy ? ' loading="lazy" decoding="async"' : ''}>
+  <a href="${productUrl(p)}"><span class="ph"><img src="${imageOf(p)}"${srcset(p)}${CARD_SIZES} alt="${esc(p.name)}, cor ${esc(colors[p.colors[0]].name)}" width="600" height="750"${lazy ? ' loading="lazy" decoding="async"' : ''}></span>
   <h3>${esc(p.name)}</h3></a>
   ${price(p)}
   <p class="sw" aria-label="Cores: ${p.colors.map((c) => colors[c].name).join(', ')}">${p.colors.map((c) => `<i style="--c:${colors[c].hex}"></i>`).join('')}</p>
@@ -133,7 +133,7 @@ const orgLd = {
 function generate() {
 const pages = {};
 
-if (BASE === '/shop/') pages[''] = layout({
+pages[''] = layout({
   url: BASE,
   description: 'Sal & Linho: vestidos, camisas, calças e acessórios de linho para o verão, feitos em pequenos lotes. Peça pelo WhatsApp.',
   ld: [orgLd, { '@context': 'https://schema.org', '@type': 'WebSite', name: brand, url: ORIGIN + BASE,
@@ -223,7 +223,8 @@ for (const p of products) {
     body: `${crumbs(trail)}
 <section class="wrap pdp" data-product="${p.slug}" data-price="${p.price}">
   <div class="gallery">
-    <img id="pdp-img" src="${imageOf(p)}"${srcset(p)} sizes="(max-width: 900px) 100vw, 560px" alt="${esc(p.name)}, cor ${esc(colors[p.colors[0]].name)}" width="600" height="750" fetchpriority="high">
+    <div class="zoom"${p.photo ? ` data-zoom="${photoUrl(`${p.photo.file}-lg`)}"` : ''}><img id="pdp-img" src="${imageOf(p)}"${srcset(p)} sizes="(max-width: 900px) 100vw, 560px" alt="${esc(p.name)}, cor ${esc(colors[p.colors[0]].name)}" width="600" height="750" fetchpriority="high" draggable="false"></div>
+    ${p.photo ? '<p class="zoom-hint" aria-hidden="true"><span class="mouse">Passe o mouse para ver de perto</span><span class="touch">Segure a foto para ver de perto</span></p>' : ''}
     ${p.photo ? `<p class="credit">Na foto: cor ${esc(colors[p.colors[0]].name)} · <a href="${p.photo.credit}" rel="noopener">foto: Pexels</a></p>` : ''}
   </div>
   <div class="buy">
@@ -280,7 +281,7 @@ simple('checkout', 'Finalizar pedido', 'Finalize seu pedido na Sal & Linho e env
     <fieldset><legend>1. Seus dados</legend>
       <label>Nome completo<input name="name" required autocomplete="name"></label>
       <label>WhatsApp<input name="phone" type="tel" required autocomplete="tel" placeholder="(48) 99999-9999" pattern="[0-9 ()+-]{10,}"></label>
-      <label>E-mail <small>(opcional)</small><input name="email" type="email" autocomplete="email"></label>
+      <label>E-mail <small>(opcional: recebe a confirmação do pedido)</small><input name="email" type="email" autocomplete="email"></label>
     </fieldset>
     <fieldset><legend>2. Entrega</legend>
       <label class="radio"><input type="radio" name="delivery" value="local" checked> Entrega local (1–2 dias) — R$ 19,90, grátis acima de R$ 299</label>
@@ -313,11 +314,12 @@ simple('checkout', 'Finalizar pedido', 'Finalize seu pedido na Sal & Linho e env
     <p class="muted small">O pedido abre no WhatsApp com todos os itens. Nada é cobrado aqui: esta é uma loja de demonstração.</p>
   </aside>
 </form>
-<div class="empty-state" data-cart-empty hidden><p>Sua sacola está vazia.</p><a class="btn" href="${BASE}">Ver a coleção</a></div>`, { noindex: true, catalog: true });
+<div class="empty-state" data-cart-empty hidden><p>Sua sacola está vazia.</p><a class="btn" href="${BASE}">Ver a coleção</a></div>`, { noindex: true, catalog: true, email: true });
 
 simple('order', 'Pedido enviado', 'Confirmação do seu pedido na Sal & Linho.', `<div class="done" data-order>
   <h1>Pedido pronto para enviar</h1>
   <p>Seu pedido <b data-order-id></b> foi montado. Se o WhatsApp não abriu sozinho, toque no botão abaixo.</p>
+  <p class="email-status" data-email-status role="status" hidden></p>
   <p><a class="btn wa" data-wa-link href="https://wa.me/" target="_blank" rel="noopener">Abrir no WhatsApp</a></p>
   <pre class="msg-preview" data-wa-text></pre>
   <p><a class="link" href="${BASE}account/">Ver meus pedidos</a> · <a class="link" href="${BASE}">Voltar à loja</a></p>
@@ -448,6 +450,11 @@ const FAULTS = {
   'flow-bad-total': (js) => js.replace('?? 0) * i.qty, 0)', '?? 0), 0) /* FAULT: ignores quantity */'),
   'flow-no-items': (js) => js.replace("'', ...lines, '',", "'', /* FAULT: items left out */ '',"),
   'flow-bad-filter': (js) => js.replace("const ok = (!sizes.length ||", "const ok = (true ||"),
+  'flow-no-email': (js) => js.replace('      if (f.email) {', '      if (false) { // FAULT: never sends the confirmation e-mail'),
+  'motion-no-hold': (js) => js.replace('hold = setTimeout(() => on(e), 220);', 'hold = 0; /* FAULT: touch screens cannot zoom */'),
+  'motion-instant-zoom': (js) => js.replace('hold = setTimeout(() => on(e), 220);', 'on(e); /* FAULT: every tap and swipe zooms */'),
+  'motion-stuck-reveal': (js) => js.replace("if (e.isIntersecting) { e.target.classList.add('in');", "if (e.isIntersecting) { /* FAULT: never revealed */"),
+  'motion-silent-add': (js) => js.replace('      flyToBag(img); popBadges(\'[data-cart-count]\');', '      /* FAULT: no feedback */'),
 };
 const allProducts = products;
 for (const [name, fault] of Object.entries(FAULTS)) {
@@ -457,7 +464,7 @@ for (const [name, fault] of Object.entries(FAULTS)) {
   products = allProducts.filter((p) => p.category === 'vestidos');
   const fixturePages = generate();
   for (const [rel, html] of Object.entries(fixturePages)) {
-    if (!/^(c\/vestidos|p\/|cart|checkout|order|login|account)/.test(rel)) continue;
+    if (rel !== '' && !/^(c\/vestidos|p\/|cart|checkout|order|login|account)/.test(rel)) continue;
     files[path.join('tests', 'fixtures', 'shop', name, rel, 'index.html')] = html.replace('<meta name="viewport"', '<meta name="robots" content="noindex">\n<meta name="viewport"');
   }
   files[path.join('tests', 'fixtures', 'shop', name, 'assets', 'shop.js')] = js;

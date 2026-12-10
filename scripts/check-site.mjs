@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Measures the site against the acceptance metrics M1–M15 in docs/design.md.
+// Measures the site against the acceptance metrics M1–M18 in docs/design.md.
 // Exits 1 when any check fails. `--self-test` runs every check against the
 // fixtures in tests/fixtures/ and proves each one can both pass and fail.
 //
@@ -26,7 +26,7 @@ const { chromium, devices } = require('playwright');
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const LIGHTHOUSE_VERSION = '13.8.0';
-const ALL_CHECKS = ['M1', 'M2', 'M3', 'M4', 'M5', 'M6', 'M7', 'M8', 'M9', 'M10', 'M11', 'M12', 'M13', 'M14', 'M15'];
+const ALL_CHECKS = ['M1', 'M2', 'M3', 'M4', 'M5', 'M6', 'M7', 'M8', 'M9', 'M10', 'M11', 'M12', 'M13', 'M14', 'M15', 'M16', 'M17', 'M18'];
 const ANALYTICS_KEYS = ['v', 'type', 'path', 'src', 'depth', 'seconds', 'target'];
 
 const VIEWPORTS = {
@@ -38,6 +38,9 @@ const LIMITS = {
   maxScreens: { desktop: 8, mobile: 12 }, // M1
   projectBeforeScreen: 2.0, // M2
   contactVisibleMs: 1500, // M3
+  musicStopMs: 600, // M16: fade (250 ms) plus a frame or two
+  cueSyncMs: 250, // M16: a sound effect lands within this of what it illustrates
+  feedbackMs: 100, // M18: a click answers within this
   pinnedMinAreaRatio: 0.5, // M5: sticky elements covering less of the viewport are headers or sidebars
   pinnedMaxScreens: 0.25, // M5
   horizontalDriftPx: 24, // M6
@@ -61,7 +64,7 @@ const LIMITS = {
 const SITE_PAGES = [
   {
     path: '/',
-    checks: ALL_CHECKS.filter((c) => !['M13', 'M14', 'M15'].includes(c)),
+    checks: ALL_CHECKS.filter((c) => !['M13', 'M14', 'M15', 'M16', 'M17', 'M18'].includes(c)),
     lighthouse: { performance: 90, accessibility: 95 },
     projectSelector: '#work',
     resume: { file: '/Aegon-Strahlend-Resume.pdf', download: '.dlCv' },
@@ -77,12 +80,13 @@ const SITE_PAGES = [
   },
   {
     path: '/story/',
-    checks: ['M4', 'M5', 'M6', 'M7', 'M8', 'M9', 'M13'],
+    checks: ['M4', 'M5', 'M6', 'M7', 'M8', 'M9', 'M13', 'M16'],
     lighthouse: { performance: 70, accessibility: 95 },
     resume: { file: '/Aegon-Strahlend-Resume.pdf', download: '.dlCv' },
     mustLinkTo: ['onigloo/', 'outcortex/'],
     analyticsClick: { selector: 'a[href^="mailto:"]', target: 'email' },
     player: { button: '#pp', seek: '#seek', startHoldMs: 7000, movingAt: '#journey', freeFrom: '#work', demoButtons: '#backend .req', clickTarget: '#backend .req', sideStrip: '#nav', sideStripAt: '#today' },
+    music: { play: '#pp', sound: '#snd', file: /story-(calm|tension|drive|sfx)\./, clickTarget: '#backend .req', freeFrom: '#work', cue: { name: 'thunder', stage: '#glitch', shows: '.gwrap' } },
   },
   {
     path: '/onigloo/',
@@ -101,11 +105,12 @@ const SITE_PAGES = [
   },
   {
     path: '/shop/',
-    checks: ['M4', 'M5', 'M6', 'M7', 'M8', 'M9', 'M14', 'M15'],
+    checks: ['M4', 'M5', 'M6', 'M7', 'M8', 'M9', 'M14', 'M15', 'M18'],
     lighthouse: { performance: 90, accessibility: 95, seo: 95 },
     demoBanner: { selector: '.demo', pattern: 'demonstração' },
     seo: { origin: 'https://vtvdevcoder.github.io', sitemap: '/shop/sitemap.xml', productPath: '^/shop/p/', noindex: ['/shop/cart/', '/shop/checkout/', '/shop/order/', '/shop/login/', '/shop/account/', '/shop/favorites/', '/shop/search/'] },
     flow: { data: '/shop/data/products.json', login: 'login/', product: 'p/vestido-midi-mare/', cart: 'cart/', checkout: 'checkout/', account: 'account/', category: 'c/vestidos/', size: 'M', filterSizes: ['PP', 'M'] },
+    motion: { home: './', category: 'c/vestidos/', product: 'p/vestido-midi-mare/', size: 'M' },
   },
   {
     path: '/shop/c/vestidos/',
@@ -119,8 +124,9 @@ const SITE_PAGES = [
   },
   {
     path: '/outcortex/',
-    checks: ['M4', 'M5', 'M6', 'M7', 'M8', 'M9'],
+    checks: ['M4', 'M5', 'M6', 'M7', 'M8', 'M9', 'M17'],
     lighthouse: { performance: 70, accessibility: 95 },
+    contactEmail: { fill: { '#f-name': 'Ana Teste', '#f-email': 'ana@example.com', '#f-phone': '2025550123', '#f-project': 'A website for my bakery' }, submit: '#form button', done: '#doneMsg', error: '#formErr', to: 'ana@example.com', mustInclude: ['A website for my bakery', 'nothing will be charged'] },
   },
 ];
 
@@ -141,7 +147,7 @@ function fixturePage(name, overrides = {}) {
 // Each negative fixture breaks exactly the check named; `good` must pass all
 // but M10 and M11, which `prefs` covers (it loads the real site.css and i18n.js).
 const SELF_TESTS = [
-  { page: fixturePage('good'), only: ALL_CHECKS.filter((c) => !['M10', 'M11', 'M12', 'M13', 'M14', 'M15'].includes(c)), expect: 'pass' },
+  { page: fixturePage('good'), only: ALL_CHECKS.filter((c) => !['M10', 'M11', 'M12', 'M13', 'M14', 'M15', 'M16', 'M17', 'M18'].includes(c)), expect: 'pass' },
   { page: fixturePage('prefs'), only: ['M10', 'M11'], expect: 'pass' },
   { page: fixturePage('prefs-untagged-text'), only: ['M10'], expect: 'fail' },
   { page: fixturePage('prefs-accent'), only: ['M11'], expect: 'fail' },
@@ -172,9 +178,21 @@ const SELF_TESTS = [
     only: ['M13'],
     expect,
   })),
-  ...[['flow-good', 'pass'], ['flow-no-persist', 'fail'], ['flow-bad-total', 'fail'], ['flow-no-items', 'fail'], ['flow-bad-filter', 'fail']].map(([name, expect]) => ({
+  ...[['flow-good', 'pass'], ['flow-no-persist', 'fail'], ['flow-bad-total', 'fail'], ['flow-no-items', 'fail'], ['flow-bad-filter', 'fail'], ['flow-no-email', 'fail']].map(([name, expect]) => ({
     page: fixturePage(`shop/${name}`, { flow: { data: '/shop/data/products.json', login: 'login/', product: 'p/vestido-midi-mare/', cart: 'cart/', checkout: 'checkout/', account: 'account/', category: 'c/vestidos/', size: 'M', filterSizes: ['PP', 'M'] } }),
     only: ['M15'],
+    expect,
+  })),
+  // Copies of the shop with one motion fault each (scripts/build-shop.mjs).
+  ...[['flow-good', 'pass'], ['motion-no-hold', 'fail'], ['motion-instant-zoom', 'fail'], ['motion-stuck-reveal', 'fail'], ['motion-silent-add', 'fail']].map(([name, expect]) => ({
+    page: fixturePage(`shop/${name}`, { motion: { home: './', category: 'c/vestidos/', product: 'p/vestido-midi-mare/', size: 'M' } }),
+    only: ['M18'],
+    expect,
+  })),
+  // Minimal contact forms: one sends through assets/portfolio-email.js, the others drop the footer or the error.
+  ...[['good', 'pass'], ['no-footer', 'fail'], ['silent-error', 'fail']].map(([name, expect]) => ({
+    page: fixturePage(`email/${name}`, { contactEmail: { fill: { '#f-name': 'Ana Teste', '#f-email': 'ana@example.com', '#f-project': 'A website for my bakery' }, submit: '#form button', done: '#doneMsg', error: '#formErr', to: 'ana@example.com', mustInclude: ['A website for my bakery', 'nothing will be charged'] } }),
+    only: ['M17'],
     expect,
   })),
   ...[['seo-good', 'pass'], ['seo-bad', 'fail']].map(([name, expect]) => ({
@@ -186,6 +204,12 @@ const SELF_TESTS = [
   { page: fixturePage('no-analytics'), only: ['M9'], expect: 'fail' },
   { page: fixturePage('leaky-analytics'), only: ['M9'], expect: 'fail' },
   { page: fixturePage('flat-depth'), only: ['M9'], expect: 'fail' },
+  // Copies of the real /story/ page, one fault each (scripts/build-story-fixtures.mjs).
+  ...[['good', 'pass'], ['preload', 'fail'], ['no-pause', 'fail'], ['ignores-off', 'fail'], ['late-thunder', 'fail']].map(([name, expect]) => ({
+    page: fixturePage(`music/${name}`, { music: { play: '#pp', sound: '#snd', file: /story-(calm|tension|drive|sfx)\./, clickTarget: '#backend .req', freeFrom: '#work', cue: { name: 'thunder', stage: '#glitch', shows: '.gwrap' } } }),
+    only: ['M16'],
+    expect,
+  })),
 ];
 
 // ---------------------------------------------------------------- utilities
@@ -672,6 +696,281 @@ async function checkAnalytics(ctx) { // M9
   row('page depth', String(depths) === '1,2,2,1' && events.every((e) => e.data?.depth === first),
     `arrival ${first}, next page ${second}, reload ${reloaded}, new tab ${fresh}`, '1, 2, 2, 1');
   if (click) row(`click on ${click.selector}`, events.some((e) => e.data?.type === 'click' && e.data.target === click.target), `target ${click.target}`, 'present');
+  return rows;
+}
+
+// M16: the story's soundtrack downloads nothing before Play, is audible while the
+// video plays, goes silent when it pauses or reaches the free zone, obeys the sound
+// button (remembered after a reload), and a sound effect lands with what it
+// illustrates (the thunder with "YOU KNOW NOTHING"). "Audible" is measured on the
+// Web Audio graph: a running AudioContext with a gain into the speakers above 1 %.
+const AUDIO_INIT = `(() => {
+  const A = window.__audio = { ctxs: [], outs: [], fx: [], shown: null };
+  const AC = window.AudioContext;
+  if (AC) window.AudioContext = window.webkitAudioContext = class extends AC { constructor(...a) { super(...a); A.ctxs.push(this); } };
+  const connect = AudioNode.prototype.connect;
+  AudioNode.prototype.connect = function (dest, ...rest) { if (dest instanceof AudioDestinationNode && this instanceof GainNode) A.outs.push(this); return connect.call(this, dest, ...rest); };
+  addEventListener('storysfx', (e) => A.fx.push({ name: e.detail, t: performance.now() }));
+})();`;
+async function checkMusic(ctx) { // M16
+  const cfg = ctx.config.music;
+  if (!cfg) return [{ viewport: '-', pass: false, value: 'page has no music config', limit: 'config' }];
+  const rows = [];
+  const sound = (page) => page.evaluate(() => {
+    const A = window.__audio;
+    return { audible: A.ctxs.some((c) => c.state === 'running') && A.outs.some((g) => g.gain.value > 0.01), t: Math.max(0, ...A.ctxs.map((c) => c.currentTime)) };
+  });
+  const audible = async (page) => (await sound(page)).audible;
+  const until = async (fn, ms) => { const t0 = Date.now(); while (Date.now() - t0 < ms) { if (await fn()) return Date.now() - t0; await new Promise((r) => setTimeout(r, 50)); } return null; };
+  const videoState = (page) => page.evaluate((sel) => document.querySelector(sel)?.dataset.state, cfg.play);
+  const scrollToTop = (page, sel, offset) => page.evaluate(([s, o]) => scrollTo({ top: document.querySelector(s).getBoundingClientRect().top + scrollY - innerHeight * o, behavior: 'instant' }), [sel, offset]);
+  for (const vp of Object.keys(VIEWPORTS)) {
+    const row = (name, pass, value, limit) => rows.push({ viewport: `${vp} ${name}`, pass, value, limit });
+    const context = await ctx.browser.newContext({ ...VIEWPORTS[vp] });
+    await context.addInitScript(AUDIO_INIT);
+    const page = await context.newPage();
+    const requests = [];
+    page.on('request', (r) => { if (cfg.file.test(r.url())) requests.push(r.url()); });
+    await page.goto(ctx.url, { waitUntil: 'load' });
+    await page.waitForTimeout(LIMITS.idleMs);
+    row('nothing downloaded before Play', requests.length === 0, `${requests.length} audio requests`, '0');
+
+    await page.click(cfg.play);
+    await until(() => audible(page), 4000);
+    const t1 = (await sound(page)).t;
+    await page.waitForTimeout(1500);
+    const after = await sound(page);
+    row('plays with the video', after.audible && after.t - t1 >= 0.5, `${after.audible ? 'audible' : 'silent'}, +${(after.t - t1).toFixed(2)} s in 1.5 s, ${requests.length} files`, 'audible, ≥ 0.5 s');
+
+    await page.click(cfg.clickTarget, { force: true });
+    const stopMs = await until(async () => !(await audible(page)), 2000);
+    row('stops when the video pauses', (await videoState(page)) === 'paused' && stopMs !== null && stopMs <= LIMITS.musicStopMs,
+      stopMs === null ? 'still audible after 2 s' : `silent in ${stopMs} ms`, `≤ ${LIMITS.musicStopMs} ms`);
+
+    // A sound effect lands with what it illustrates: play through its stage and time
+    // the effect against the first frame its element becomes visible.
+    if (cfg.cue) {
+      await scrollToTop(page, cfg.cue.stage, 0);
+      await page.evaluate((sel) => {
+        const A = window.__audio, el = document.querySelector(sel); A.fx = []; A.shown = null;
+        const look = () => { if (A.shown === null && +getComputedStyle(el).opacity > 0.05) A.shown = performance.now(); else requestAnimationFrame(look); };
+        requestAnimationFrame(look);
+      }, cfg.cue.shows);
+      await page.waitForTimeout(300);
+      await page.click(cfg.play);
+      await until(() => page.evaluate((n) => window.__audio.shown !== null && window.__audio.fx.some((f) => f.name === n), cfg.cue.name), 40000);
+      const { fx, shown } = await page.evaluate((n) => ({ fx: window.__audio.fx.find((f) => f.name === n), shown: window.__audio.shown }), cfg.cue.name);
+      const gap = fx && shown !== null ? Math.round(fx.t - shown) : null;
+      row(`${cfg.cue.name} with ${cfg.cue.shows}`, gap !== null && Math.abs(gap) <= LIMITS.cueSyncMs,
+        !fx ? `no ${cfg.cue.name}` : shown === null ? `${cfg.cue.shows} never shown` : `${gap > 0 ? '+' : ''}${gap} ms`, `±${LIMITS.cueSyncMs} ms`);
+      await page.click(cfg.play);
+      await until(async () => !(await audible(page)), 2000);
+    }
+
+    // Near the end of the video: play to the free zone, sound must stop there.
+    await scrollToTop(page, cfg.freeFrom, 0.6);
+    await page.waitForTimeout(300);
+    await page.click(cfg.play);
+    // The state changes on the next frame: wait for "playing" before waiting for the stop.
+    const started = await until(async () => (await videoState(page)) === 'playing', 2000);
+    const reached = started === null ? null : await until(async () => (await videoState(page)) === 'paused', 15000);
+    const atEnd = await page.evaluate((sel) => Math.abs(document.querySelector(sel).getBoundingClientRect().top) <= 2, cfg.freeFrom);
+    const endStop = reached === null || !atEnd ? null : await until(async () => !(await audible(page)), 2000);
+    row('stops at the free zone', endStop !== null && endStop <= LIMITS.musicStopMs,
+      started === null ? 'video did not start' : reached === null || !atEnd ? 'video did not stop at the free zone' : endStop === null ? 'still audible' : `silent ${endStop} ms after the video`, `≤ ${LIMITS.musicStopMs} ms`);
+
+    // Sound button.
+    const box = await page.locator(cfg.sound).boundingBox();
+    const size = box ? Math.min(box.width, box.height) : 0;
+    await page.click(cfg.sound);
+    const off = await page.getAttribute(cfg.sound, 'aria-pressed');
+    await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
+    await page.waitForTimeout(300);
+    await page.click(cfg.play);
+    const mutedStarted = await until(async () => (await videoState(page)) === 'playing', 2000);
+    await page.waitForTimeout(1200);
+    const mutedPlays = mutedStarted === null ? 'video did not start' : await audible(page);
+    await page.reload({ waitUntil: 'load' });
+    await page.waitForTimeout(500);
+    const remembered = await page.getAttribute(cfg.sound, 'aria-pressed');
+    row('sound button', size >= LIMITS.playerMinPx && off === 'false' && mutedPlays === false && remembered === 'false',
+      `${Math.round(size)} px, aria-pressed ${off}, ${mutedPlays === false ? 'silent' : mutedPlays === true ? 'audible' : mutedPlays} with sound off, after reload ${remembered}`, `≥ ${LIMITS.playerMinPx} px, off = silent, remembered`);
+    await context.close();
+  }
+  return rows;
+}
+
+// Confirmation e-mails (assets/portfolio-email.js): the request a form sends to
+// EmailJS is answered here, so no real e-mail leaves; its fields are checked instead.
+const EMAIL_API = 'https://api.emailjs.com/api/v1.0/email/send';
+const OWNER_EMAIL = 'VtV.Dev@tuta.io';
+async function catchEmails(context, status = 200) {
+  const sent = [];
+  await context.route(EMAIL_API, (route) => {
+    try { sent.push(JSON.parse(route.request().postData()).template_params); } catch { sent.push(null); }
+    route.fulfill({ status, contentType: 'text/plain', body: status === 200 ? 'OK' : 'Bad request' });
+  });
+  return sent;
+}
+function emailVerdict(sent, to, mustInclude) {
+  const p = sent[0];
+  if (sent.length !== 1 || !p) return { pass: false, value: `${sent.length} e-mails sent` };
+  const text = `${p.subject ?? ''}\n${p.message ?? ''}`;
+  const missing = [...mustInclude, 'https://vtvdevcoder.github.io/Aegon-Strahlend-Resume.pdf', 'href="https://vtvdevcoder.github.io/"'].filter((w) => !text.includes(w));
+  const doubled = /&amp;(amp|lt|gt|quot|#39);/.test(p.message ?? ''); // text escaped twice shows as "&amp;" in the inbox
+  const pass = p.to_email === to && p.bcc === OWNER_EMAIL && p.reply_to === OWNER_EMAIL && !!p.name && !!p.subject && missing.length === 0 && !doubled;
+  return { pass, value: `to ${p.to_email}, bcc ${p.bcc}, from "${p.name}"${missing.length ? `, missing: ${missing.join(' | ')}` : ', all parts present'}${doubled ? ', text escaped twice' : ''}` };
+}
+
+// M17: a contact form sends one confirmation e-mail with the visitor's message, the
+// demo notice and the owner's portfolio and résumé, shows that it was sent, and
+// tells the visitor when sending fails.
+async function checkContactEmail(ctx) { // M17
+  const cfg = ctx.config.contactEmail;
+  if (!cfg) return [{ viewport: '-', pass: false, value: 'page has no contactEmail config', limit: 'config' }];
+  const rows = [];
+  for (const [label, status] of [['sent', 200], ['failure', 400]]) {
+    const context = await ctx.browser.newContext(VIEWPORTS.desktop);
+    const emails = await catchEmails(context, status);
+    const page = await context.newPage();
+    await page.goto(ctx.url, { waitUntil: 'load' });
+    for (const [sel, v] of Object.entries(cfg.fill)) await page.fill(sel, v);
+    await page.locator(cfg.submit).scrollIntoViewIfNeeded();
+    await page.waitForTimeout(400); // let scroll-driven layers settle, as a visitor would
+    await page.click(cfg.submit, { timeout: 5000 }).catch((e) => rows.push({ viewport: `desktop ${label} click`, pass: false, value: e.message.split('\n')[0], limit: 'submit clickable' }));
+    await page.waitForTimeout(1500);
+    const done = (await page.locator(cfg.done).innerText().catch(() => '')).trim();
+    const error = (await page.locator(cfg.error).innerText().catch(() => '')).trim();
+    if (status === 200) {
+      const mail = emailVerdict(emails, cfg.to, cfg.mustInclude);
+      rows.push({ viewport: `desktop ${label}`, pass: mail.pass && done.includes(cfg.to), value: `${mail.value}; page ${done.includes(cfg.to) ? 'confirms' : 'does not confirm'}`, limit: `1 e-mail to ${cfg.to} with the message, demo notice, portfolio, résumé; bcc owner` });
+    } else {
+      rows.push({ viewport: `desktop ${label}`, pass: emails.length === 1 && error.length > 0 && !done.includes(cfg.to), value: error ? `error shown: "${error.slice(0, 60)}"` : 'no error shown', limit: 'error shown, no "sent"' });
+    }
+    await context.close();
+  }
+  return rows;
+}
+
+// M18: the shop reacts like a real store. Photos zoom on hover (cards) and the
+// product photo zooms where the pointer is (mouse) or after a press and hold (touch,
+// a quick tap or swipe does not zoom), loading the sharp photo only then; while
+// zoomed the finger pans the photo, not the page. "Add to bag" answers within 100 ms
+// (button, badge, flying photo). Reveal-on-scroll never hides what is on screen and
+// leaves nothing hidden. With reduced motion only the zoom remains.
+async function checkShopMotion(ctx) { // M18
+  const cfg = ctx.config.motion;
+  if (!cfg) return [{ viewport: '-', pass: false, value: 'page has no motion config', limit: 'config' }];
+  const at = (p) => new URL(p, ctx.url).href;
+  const rows = [];
+  const scaleOf = (page, sel) => page.evaluate((s) => { const el = document.querySelector(s); if (!el) return null; const m = new DOMMatrix(getComputedStyle(el).transform); return Math.round(m.a * 100) / 100; }, sel);
+  const origin = (page) => page.evaluate(() => { const z = document.querySelector('.zoom'); return [parseFloat(z.style.getPropertyValue('--zx')), parseFloat(z.style.getPropertyValue('--zy'))]; });
+  for (const vp of Object.keys(VIEWPORTS)) {
+    const row = (name, pass, value, limit) => rows.push({ viewport: `${vp} ${name}`, pass, value, limit });
+    const touch = !!VIEWPORTS[vp].hasTouch;
+    const context = await ctx.browser.newContext(VIEWPORTS[vp]);
+    const page = await context.newPage();
+    const sharp = [];
+    page.on('request', (r) => { if (/-lg\.webp/.test(r.url())) sharp.push(r.url()); });
+    try {
+      // Reveal: nothing on screen starts hidden; after scrolling through, nothing stays hidden.
+      await page.goto(at(cfg.home), { waitUntil: 'load' });
+      await page.waitForTimeout(300);
+      const hiddenOnScreen = await page.evaluate(() => [...document.querySelectorAll('.card,.tile')].filter((el) => { const r = el.getBoundingClientRect(); return r.top < innerHeight && r.bottom > 0 && +getComputedStyle(el).opacity < 0.99; }).length);
+      for (let y = 0; y < 30; y++) { const done = await page.evaluate(() => { scrollBy(0, innerHeight * 0.7); return scrollY + innerHeight >= document.documentElement.scrollHeight - 2; }); await page.waitForTimeout(120); if (done) break; }
+      await page.waitForTimeout(1200);
+      const stuck = await page.evaluate(() => [...document.querySelectorAll('.card,.tile,.rv')].filter((el) => el.offsetParent && +getComputedStyle(el).opacity < 0.99).length);
+      const revealed = await page.evaluate(() => document.querySelectorAll('.rv').length);
+      row('reveal hides nothing on screen, leaves nothing hidden', hiddenOnScreen === 0 && stuck === 0 && revealed >= 1, `${hiddenOnScreen} hidden at load, ${stuck} still hidden after scrolling, ${revealed} set to reveal`, '0, 0, ≥ 1');
+      await page.goto(at(cfg.category), { waitUntil: 'load' });
+
+      // Card photo zooms on hover (mouse only).
+      if (!touch) {
+        await page.evaluate(() => scrollTo(0, 0));
+        await page.hover('.card .ph img');
+        await page.waitForTimeout(900);
+        const sc = await scaleOf(page, '.card .ph img');
+        row('card photo zooms on hover', sc >= 1.05, `scale ${sc}`, '≥ 1.05');
+      }
+
+      // Product photo zoom.
+      await page.goto(at(cfg.product), { waitUntil: 'load' });
+      await page.waitForTimeout(300);
+      const before = sharp.length;
+      const box = await page.locator('.zoom').boundingBox();
+      const img = '.zoom img';
+      if (!touch) {
+        await page.mouse.move(box.x + box.width * 0.25, box.y + box.height * 0.25);
+        await page.mouse.move(box.x + box.width * 0.26, box.y + box.height * 0.26);
+        await page.waitForTimeout(600);
+        const sc = await scaleOf(page, img); const [zx, zy] = await origin(page);
+        await page.mouse.move(box.x + box.width + 200, box.y);
+        await page.waitForTimeout(700);
+        const back = await scaleOf(page, img);
+        row('photo zooms where the mouse is', sc >= 2 && Math.abs(zx - 26) <= 5 && Math.abs(zy - 26) <= 5 && back <= 1.01 && before === 0 && sharp.length === 1,
+          `scale ${sc} at ${zx?.toFixed(0)}%/${zy?.toFixed(0)}%, ${back} after leaving, sharp photo: ${before} before, ${sharp.length} after`, '≥ 2 at 26%/26% ± 5, back to 1, loaded on zoom only');
+      } else {
+        await page.locator('.zoom').scrollIntoViewIfNeeded();
+        const b = await page.locator('.zoom').boundingBox();
+        const cdp = await context.newCDPSession(page);
+        const pt = (x, y) => ({ x: Math.round(x), y: Math.round(y), id: 1, radiusX: 4, radiusY: 4, force: 1 });
+        const cx = b.x + b.width / 2, cy = b.y + b.height / 2;
+        // A quick tap does not zoom.
+        await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [pt(cx, cy)] });
+        await page.waitForTimeout(120);
+        const tap = await scaleOf(page, img); // during the tap
+        await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+        await page.waitForTimeout(500);
+        // Press and hold zooms; sliding pans the photo and leaves the page where it is.
+        await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [pt(cx, cy)] });
+        await page.waitForTimeout(650);
+        const held = await scaleOf(page, img); const o1 = await origin(page); const y0 = await page.evaluate(() => scrollY);
+        for (let i = 1; i <= 6; i++) { await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [pt(cx - i * 12, cy - i * 15)] }); await page.waitForTimeout(30); }
+        await page.waitForTimeout(200);
+        const o2 = await origin(page); const y1 = await page.evaluate(() => scrollY);
+        await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+        await page.waitForTimeout(700);
+        const back = await scaleOf(page, img);
+        const panned = o1[1] - o2[1];
+        row('tap does not zoom, hold zooms, slide pans', tap <= 1.01 && held >= 2 && panned >= 8 && y1 === y0 && back <= 1.01 && before === 0 && sharp.length === 1,
+          `tap ${tap} (at 120 ms), hold ${held}, slide moved the view ${panned.toFixed(0)}% and the page ${y1 - y0} px, release ${back}, sharp photo: ${before} before, ${sharp.length} after`, 'tap 1, hold ≥ 2, view ≥ 8%, page 0 px, release 1, loaded on zoom only');
+      }
+
+      // Add to bag answers within 100 ms.
+      await page.click(`label.chip:has(input[name=size][value="${cfg.size}"])`);
+      const t = await page.evaluate(async () => {
+        const btn = document.querySelector('[data-add]'), label = btn.textContent, t0 = performance.now();
+        btn.click();
+        await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+        const badge = [...document.querySelectorAll('[data-cart-count]')].find((b) => b.getBoundingClientRect().width > 0);
+        return { ms: Math.round(performance.now() - t0), changed: btn.textContent !== label, badge: !!badge && badge.getAnimations().length > 0, fly: !!document.querySelector('.fly') };
+      });
+      row('add to bag answers at once', t.ms <= LIMITS.feedbackMs && t.changed && t.badge && t.fly,
+        `${t.ms} ms: button ${t.changed ? 'changed' : 'unchanged'}, badge ${t.badge ? 'animates' : 'still'}, photo ${t.fly ? 'flies' : 'does not fly'}`, `≤ ${LIMITS.feedbackMs} ms, button, badge, photo`);
+    } catch (e) {
+      row('motion', false, `stopped: ${e.message.split('\n')[0]}`, 'completes');
+    }
+    await context.close();
+
+    // Reduced motion: no movement at all, the zoom still works.
+    const still = await ctx.browser.newContext({ ...VIEWPORTS[vp], reducedMotion: 'reduce' });
+    const sp = await still.newPage();
+    await sp.goto(at(cfg.category), { waitUntil: 'load' });
+    await sp.waitForTimeout(300);
+    if (!touch) await sp.hover('.card .ph img');
+    await sp.waitForTimeout(600);
+    const moving = await sp.evaluate(() => document.getAnimations().filter((a) => a.playState === 'running').length);
+    const cardScale = touch ? 1 : await scaleOf(sp, '.card .ph img');
+    const rv = await sp.evaluate(() => document.querySelectorAll('.rv').length);
+    await sp.goto(at(cfg.product), { waitUntil: 'load' });
+    const zb = await sp.locator('.zoom').boundingBox();
+    if (touch) await sp.evaluate(() => { const z = document.querySelector('.zoom'); const o = { bubbles: true, pointerType: 'touch', clientX: 100, clientY: 100 }; z.dispatchEvent(new PointerEvent('pointerdown', o)); });
+    else await sp.mouse.move(zb.x + zb.width / 2, zb.y + zb.height / 2);
+    await sp.waitForTimeout(500);
+    const zoomed = await scaleOf(sp, '.zoom img');
+    rows.push({ viewport: `${vp} reduced motion`, pass: moving === 0 && cardScale <= 1.01 && rv === 0 && zoomed >= 2, value: `${moving} running animations, card scale ${cardScale}, ${rv} reveal items, zoom ${zoomed}`, limit: '0, 1, 0, zoom ≥ 2' });
+    await still.close();
+  }
   return rows;
 }
 
@@ -1202,6 +1501,7 @@ async function checkShopFlow(ctx) { // M15
     const row = (name, pass, value, limit) => rows.push({ viewport: `${vp} ${name}`, pass, value, limit });
     const context = await ctx.browser.newContext(VIEWPORTS[vp]);
     await context.addInitScript(() => { window.open = (url) => { sessionStorage.setItem('__m15_opened', url); return null; }; }); // survives the move to the order page
+    const emails = await catchEmails(context);
     const page = await context.newPage();
     const errors = [];
     page.on('pageerror', (e) => errors.push(e.message));
@@ -1248,7 +1548,7 @@ async function checkShopFlow(ctx) { // M15
       const stayed = page.url().includes('/checkout/');
       const invalid = await page.locator('[data-checkout] [aria-invalid=true]').count();
       row('checkout refuses empty fields', stayed && invalid >= 5, `stayed: ${stayed}, ${invalid} fields marked`, 'stays, ≥ 5 marked');
-      const fill = { name: 'Ana Teste', phone: '(48) 99999-0000', cep: '88000-000', street: 'Rua das Flores', number: '10', district: 'Centro', city: 'Florianópolis / SC' };
+      const fill = { name: 'Ana Teste', phone: '(48) 99999-0000', email: 'ana@example.com', cep: '88000-000', street: 'Rua das Flores', number: '10', district: 'Centro', city: 'Florianópolis / SC' };
       for (const [k, v] of Object.entries(fill)) await page.fill(`[data-checkout] [name=${k}]`, v);
       const color = await page.evaluate(() => JSON.parse(localStorage.getItem('sl_cart'))?.[0]?.color);
       await Promise.all([page.waitForURL(/order/), page.click('[data-checkout] [type=submit]')]);
@@ -1262,6 +1562,10 @@ async function checkShopFlow(ctx) { // M15
       row('WhatsApp message has every item and the total', !!href && /^https:\/\/wa\.me\//.test(href) && missing.length === 0,
         href ? (missing.length ? `missing: ${missing.join(' | ')}` : `wa.me link with ${want.length} expected parts`) : 'no WhatsApp link', want.join(' | '));
       row('WhatsApp opens on submit', opened === href, opened ? 'opened the same link' : 'nothing opened', 'window.open(link)');
+      const orderNo = new URL(page.url()).searchParams.get('id');
+      const mail = emailVerdict(emails, fill.email, [orderNo, name, brl(sub + ship), 'nada será cobrado']);
+      const told = await page.locator('[data-email-status]').isVisible() && (await page.locator('[data-email-status]').innerText()).includes(fill.email);
+      row('confirmation e-mail', mail.pass && told, `${mail.value}; order page ${told ? 'says it was sent' : 'says nothing'}`, `1 e-mail to ${fill.email} with the order, total, demo notice, portfolio, résumé; bcc owner`);
 
       // The order is in the account; device storage holds no password; log out clears the profile.
       const orderId = new URL(page.url()).searchParams.get('id');
@@ -1309,8 +1613,11 @@ const CHECKS = {
   M11: ['Tonal relief palette', checkRelief],
   M12: ['Hero alignment', checkAlignment],
   M13: ['Story player', checkPlayer],
+  M16: ['Story music', checkMusic],
   M14: ['Shop SEO structure', checkShopSeo],
   M15: ['Shop flow', checkShopFlow],
+  M17: ['Contact e-mail', checkContactEmail],
+  M18: ['Shop motion', checkShopMotion],
 };
 
 // ---------------------------------------------------------------- runner

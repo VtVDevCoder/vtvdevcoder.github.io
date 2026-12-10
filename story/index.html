@@ -50,11 +50,14 @@ body.nav-on #nav{transform:translate(-50%,0)}
 .r.in{opacity:1;transform:none}
 .sticky-wrap{position:relative}
 /* Story player: always on screen. Play scrolls the page like a video; any scroll, tap or key from the visitor pauses it. */
-#player{position:fixed;left:50%;bottom:18px;z-index:70;transform:translateX(-50%);display:flex;align-items:center;gap:12px;padding:6px 16px 6px 6px;width:min(380px,100% - 32px);
+#player{position:fixed;left:50%;bottom:18px;z-index:70;transform:translateX(-50%);display:flex;align-items:center;gap:10px;padding:6px;width:min(420px,100% - 32px);
   border-radius:999px;background:rgba(12,16,28,.82);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.14)}
 #pp{flex:none;width:44px;height:44px;border-radius:50%;border:0;background:#fff;color:#0b1020;display:grid;place-items:center;cursor:pointer}
 #pp svg{width:18px;height:18px;fill:currentColor}
-#pp:focus-visible,#seek:focus-visible{outline:2px solid #60a5fa;outline-offset:3px}
+#pp:focus-visible,#seek:focus-visible,#snd:focus-visible{outline:2px solid #60a5fa;outline-offset:3px}
+#snd{flex:none;width:44px;height:44px;border-radius:50%;border:0;background:transparent;color:#fff;display:grid;place-items:center;cursor:pointer}
+#snd svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#snd[aria-pressed="false"]{color:rgba(255,255,255,.6)}
 #seek{flex:1;min-width:0;height:44px;margin:0;background:transparent;accent-color:#60a5fa;cursor:pointer}
 .stage{position:relative;height:100vh;overflow:hidden;display:flex;align-items:center;justify-content:center}
 .win{position:absolute;left:0;right:0;text-align:center;padding:0 24px;opacity:0;will-change:opacity,transform}
@@ -402,6 +405,7 @@ footer code{color:#e2e8f0}
 <div id="player" role="group" aria-label="Story playback">
   <button id="pp" type="button" aria-label="Play story" data-state="paused"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l13 8-13 8z"/></svg></button>
   <input id="seek" type="range" min="0" max="1000" value="0" step="1" aria-label="Position in story">
+  <button id="snd" type="button" aria-label="Music" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5L6 9H3v6h3l5 4z"/><path class="on" d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/><path class="off" d="M16 9l6 6M22 9l-6 6"/></svg></button>
 </div>
 <nav id="nav" aria-label="Sections" data-follows-section>
   <a href="#journey">Journey</a><a href="#today">Stack</a><a href="#game">Games</a><a href="#backend">Back-end</a><a href="#mobile">Mobile</a><a href="#work">Work</a><a href="#cv">Résumé</a>
@@ -1004,10 +1008,12 @@ const R={
 let busy=false;
 async function runReq(k){
   if(busy)return; busy=true; $$('.req').forEach(b=>b.disabled=true);
+  if(typeof sfx==='function') sfx('click');
   jsonEl.innerHTML='<span class="t" style="color:#4b5568">waiting for response…</span>';
   pk.setAttribute('opacity',1);
   for(const [a,b,msg] of R[k].steps){ await hop(a,b); if(msg) log(msg); }
   pk.setAttribute('opacity',0); showJSON(R[k].res);
+  if(typeof sfx==='function') sfx('chime',.8);
   busy=false; $$('.req').forEach(b=>b.disabled=false);
 }
 $$('.req').forEach(b=>b.addEventListener('click',()=>runReq(b.dataset.r)));
@@ -1225,6 +1231,79 @@ addEventListener('keydown',e=>{
   if(e.target.closest?.('input,textarea,select,[contenteditable]')||(e.key===' '&&e.target.closest?.('button,a')))return; // keys the focused control uses itself
   if(capturesScroll(dir*innerHeight)){e.preventDefault();toVideoEnd();}
 });
+/* Soundtrack (scripts/make-story-audio.py): three music layers in the same key and
+   tempo play together and the mix follows the chapter (calm, tension, drive), with
+   sound effects on story events (thunder on "YOU KNOW NOTHING", game sounds, the
+   back-end demo, phone pings). It plays only while the video plays, downloads
+   nothing before the first Play, and obeys the sound button (remembered). Browsers
+   only allow sound after a click, tap or key, so a video started by scrolling gets
+   its sound at the visitor's next tap or key. Each effect fires a "storysfx" event. */
+const snd=$('#snd'), SOUND_KEY='story_sound', STEMS=['calm','tension','drive'];
+const SFX_AT={pop:0,thunder:3,glitch:9,whoosh:12,coin:15,powerup:18,sad:21,fanfare:24,click:27,chime:30,ping:33,resolve:36};
+const SFX_LEN={pop:.3,thunder:5.8,glitch:1.3,whoosh:1.3,coin:.5,powerup:.6,sad:1.3,fanfare:2.2,click:.12,chime:1.4,ping:1.1,resolve:3};
+// [stage, progress, effect]: fired when the stage's clock passes that point while the video plays.
+const CUES=[['glitch',.02,'pop'],['glitch',.27,'glitch'],['glitch',.3,'thunder'],['game',.001,'coin'],['game',.35,'sad'],['game',.49,'powerup'],['game',.95,'fanfare'],['mobile',.001,'ping'],['mobile',.36,'ping'],['mobile',.66,'ping']];
+let soundOn=(()=>{try{return localStorage.getItem(SOUND_KEY)!=='off';}catch{return true;}})();
+const audio={ctx:null,master:null,gains:{},sfx:null,loading:null,want:false,mood:'',stopTimer:0};
+function showSound(){snd.setAttribute('aria-pressed',String(soundOn));snd.querySelector('.on').style.display=soundOn?'':'none';snd.querySelector('.off').style.display=soundOn?'none':'';}
+function unlockAudio(){ // runs inside a click, tap or key handler
+  if(!soundOn) return;
+  if(!audio.ctx){
+    const AC=window.AudioContext||window.webkitAudioContext; if(!AC) return;
+    audio.ctx=new AC(); audio.master=audio.ctx.createGain(); audio.master.gain.value=0; audio.master.connect(audio.ctx.destination);
+    if(!tour.on) audio.ctx.suspend();
+  }
+  if(audio.want&&audio.ctx.state!=='running') audio.ctx.resume();
+}
+function loadAudio(){
+  if(audio.loading) return audio.loading;
+  const ext=new Audio().canPlayType('audio/webm; codecs="opus"')?'opus.webm':'mp3', a=audio.ctx;
+  audio.loading=Promise.all([...STEMS,'sfx'].map(n=>fetch(`/assets/story-${n}.${ext}`).then(r=>r.arrayBuffer()).then(b=>a.decodeAudioData(b))))
+    .then(bufs=>{
+      const t0=a.currentTime+.05;
+      STEMS.forEach((n,i)=>{const src=a.createBufferSource(),g=a.createGain();src.buffer=bufs[i];src.loop=true;g.gain.value=0;src.connect(g).connect(audio.master);src.start(t0);audio.gains[n]=g;});
+      audio.sfx=bufs[3]; audio.mood='';
+    }).catch(()=>{audio.loading=null;});
+  return audio.loading;
+}
+function sfx(name,gain=1){
+  if(!audio.want||!audio.sfx||audio.ctx.state!=='running') return;
+  const a=audio.ctx,src=a.createBufferSource(),g=a.createGain(); g.gain.value=gain;
+  src.buffer=audio.sfx; src.connect(g).connect(audio.master); src.start(a.currentTime,SFX_AT[name],SFX_LEN[name]);
+  dispatchEvent(new CustomEvent('storysfx',{detail:name}));
+}
+// Mix per chapter, as "calm,tension,drive" gains.
+function moodNow(){
+  const g=glitch._p||0, at=id=>{const r=document.getElementById(id)?.getBoundingClientRect();return !!r&&r.top<=innerHeight/2&&r.bottom>innerHeight/2;};
+  if(at('glitch')) return g<.28?'0,.8,0':g<.7?'0,.12,0':g<.9?'0,.7,0':'.8,0,0';
+  if(at('backend')) return '0,0,.75';
+  if(at('today')||at('game')||at('mobile')) return '0,0,1';
+  return '1,0,0';
+}
+function syncAudio(){
+  const want=tour.on&&soundOn;
+  if(want!==audio.want){
+    audio.want=want; clearTimeout(audio.stopTimer);
+    if(want){ if(!audio.ctx) unlockAudio(); if(!audio.ctx) return; loadAudio(); audio.ctx.resume(); audio.master.gain.setTargetAtTime(1,audio.ctx.currentTime,.25); }
+    else if(audio.ctx){ audio.master.gain.setTargetAtTime(0,audio.ctx.currentTime,.06); audio.stopTimer=setTimeout(()=>{if(!audio.want)audio.ctx.suspend();},260); }
+  }
+  if(!audio.want||!audio.gains.calm) return;
+  const m=moodNow(); if(m===audio.mood) return;
+  const v=m.split(',').map(Number), now=audio.ctx.currentTime, cut=m==='0,.12,0';
+  STEMS.forEach((n,i)=>audio.gains[n].gain.setTargetAtTime(v[i],now,cut?.08:.9));
+  audio.mood=m;
+}
+const cueAt={};
+function stageCues(){ // fire the effects whose stage clock just passed their point
+  for(const s of stickies){
+    const p=s._p||0, last=cueAt[s.id]??p;
+    if(tour.on&&p>last) for(const [id,at,name] of CUES) if(id===s.id&&last<at&&p>=at) sfx(name);
+    cueAt[s.id]=p;
+  }
+}
+snd.addEventListener('click',()=>{soundOn=!soundOn;try{localStorage.setItem(SOUND_KEY,soundOn?'on':'off');}catch{} showSound();unlockAudio();syncAudio();});
+['pointerup','keydown'].forEach(t=>addEventListener(t,unlockAudio));
+showSound();
 seek.addEventListener('input',()=>{tour.dragging=true;const y=maxScroll()*seek.value/1000;scrollTo({top:y,behavior:'instant'});tour.y=y;});
 seek.addEventListener('change',()=>{tour.dragging=false;});
 // Back-end demo: the video clicks each request button in turn, showing it is clickable.
@@ -1269,6 +1348,7 @@ function frame(time){
      visitor scrolls back above it. Scrolling never drives the animation. */
   const dt=Math.min(100,time-(frame.last??time)); frame.last=time;
   stepTour(dt);
+  syncAudio();
   stickies.forEach(s=>{
     const pl=s._pl, dur=PLAY_MS[s.id], r=s.getBoundingClientRect();
     if(r.top>=innerHeight) pl.t=0;
@@ -1280,6 +1360,7 @@ function frame(time){
       el.style.transform=(el.dataset.base||'')+` translateY(${(1-o)*24}px)`;
     });
   });
+  stageCues();
 
   const mid=innerHeight/2; let cur=null;
   for(const s of themed){const r=s.getBoundingClientRect(); if(r.top<=mid&&r.bottom>mid){cur=s;break;}}
