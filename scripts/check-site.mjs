@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Measures the site against the acceptance metrics M1–M10 in docs/design.md.
+// Measures the site against the acceptance metrics M1–M11 in docs/design.md.
 // Exits 1 when any check fails. `--self-test` runs every check against the
 // fixtures in tests/fixtures/ and proves each one can both pass and fail.
 //
@@ -18,13 +18,14 @@ import fs from 'node:fs';
 import http from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
+import { measureRelief } from './palette.mjs';
 
 const require = createRequire(import.meta.url);
 const { chromium, devices } = require('playwright');
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const LIGHTHOUSE_VERSION = '13.8.0';
-const ALL_CHECKS = ['M1', 'M2', 'M3', 'M4', 'M5', 'M6', 'M7', 'M8', 'M9', 'M10'];
+const ALL_CHECKS = ['M1', 'M2', 'M3', 'M4', 'M5', 'M6', 'M7', 'M8', 'M9', 'M10', 'M11'];
 const ANALYTICS_KEYS = ['v', 'type', 'path', 'src', 'seconds', 'target'];
 
 const VIEWPORTS = {
@@ -58,7 +59,7 @@ const SITE_PAGES = [
   },
   {
     path: '/404.html',
-    checks: ['M10'],
+    checks: ['M10', 'M11'],
   },
   {
     path: '/story/',
@@ -105,10 +106,12 @@ function fixturePage(name, overrides = {}) {
 }
 
 // Each negative fixture breaks exactly the check named; `good` must pass all
-// but M10, which `prefs` covers (it loads the real assets/i18n.js).
+// but M10 and M11, which `prefs` covers (it loads the real site.css and i18n.js).
 const SELF_TESTS = [
-  { page: fixturePage('good'), only: ALL_CHECKS.filter((c) => c !== 'M10'), expect: 'pass' },
-  { page: fixturePage('prefs'), only: ['M10'], expect: 'pass' },
+  { page: fixturePage('good'), only: ALL_CHECKS.filter((c) => !['M10', 'M11'].includes(c)), expect: 'pass' },
+  { page: fixturePage('prefs'), only: ['M10', 'M11'], expect: 'pass' },
+  { page: fixturePage('prefs-untagged-text'), only: ['M10'], expect: 'fail' },
+  { page: fixturePage('prefs-accent'), only: ['M11'], expect: 'fail' },
   { page: fixturePage('prefs-missing-key'), only: ['M10'], expect: 'fail' },
   { page: fixturePage('prefs-low-contrast'), only: ['M10'], expect: 'fail' },
   { page: fixturePage('tall'), only: ['M1'], expect: 'fail' },
@@ -656,6 +659,15 @@ async function checkPrefs(ctx) { // M10
     if (code === 'en') {
       const missing = await page.evaluate(() => window.__i18n?.missing() ?? ['assets/i18n.js not loaded']);
       row('all languages', missing.length === 0, `${missing.length} missing translations`, '0', missing.slice(0, 8));
+      // Text that would stay English in every language: neither a key nor
+      // marked translate="no" (names, addresses, technology lists).
+      const untagged = await page.evaluate(() => [...document.querySelectorAll('body *')].filter((el) => {
+        if (el.closest('script,style,[data-i18n],[translate="no"]')) return false;
+        if (![...el.childNodes].some((n) => n.nodeType === 3 && /\p{L}/u.test(n.textContent))) return false;
+        const r = el.getBoundingClientRect();
+        return r.width > 0 && r.height > 0;
+      }).map((el) => `${el.tagName.toLowerCase()}: "${el.textContent.trim().slice(0, 40)}"`));
+      row('untranslated text', untagged.length === 0, `${untagged.length} texts without a key or translate="no"`, '0', untagged.slice(0, 8));
       const select = page.locator('#lang');
       if (await select.count()) {
         await select.selectOption('es');
@@ -692,6 +704,25 @@ async function checkPrefs(ctx) { // M10
   return rows;
 }
 
+// M11: decoration is a tonal relief of the page background (no accent
+// colour): same hue, a lightness step within the band, little extra chroma.
+async function checkRelief(ctx) { // M11
+  const rows = [];
+  for (const scheme of ['light', 'dark']) {
+    const { context, page } = await prefsContext(ctx, { colorScheme: scheme });
+    const colors = await page.evaluate(() => ({
+      relief: getComputedStyle(document.documentElement).getPropertyValue('--relief').trim(),
+      background: getComputedStyle(document.body).backgroundColor,
+    }));
+    await context.close();
+    if (!colors.relief) { rows.push({ viewport: scheme, pass: false, value: 'no --relief colour', limit: 'present' }); continue; }
+    for (const r of measureRelief({ ...colors, dark: scheme === 'dark' })) {
+      rows.push({ viewport: `${scheme} ${r.name}`, pass: r.pass, value: `${colors.relief}: ${r.value.toFixed(3)}`, limit: r.limit });
+    }
+  }
+  return rows;
+}
+
 const CHECKS = {
   M1: ['Page height', checkPageHeight],
   M2: ['First project position', checkFirstProject],
@@ -703,6 +734,7 @@ const CHECKS = {
   M8: ['Regressions', checkRegressions],
   M9: ['Visit analytics', checkAnalytics],
   M10: ['Theme and language', checkPrefs],
+  M11: ['Tonal relief palette', checkRelief],
 };
 
 // ---------------------------------------------------------------- runner

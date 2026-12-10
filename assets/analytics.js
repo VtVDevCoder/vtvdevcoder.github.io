@@ -13,7 +13,7 @@
    Events are only sent from the production host unless window.__analyticsForce
    is true (used by scripts/check-site.mjs). */
 (() => {
-  const ENDPOINT = '';
+  const ENDPOINT = 'https://script.google.com/macros/s/AKfycbw3hXEVz1LWt4rWhKI6kanhEgj2MNcGfJJxxWse6N84wcFWfy-4oDBaBbDz9rMzfYxH/exec';
   const PRODUCTION_HOST = 'vtvdevcoder.github.io';
   const SESSION_KEY = 'visit_src';
   const ALIASES = { ig: 'instagram', insta: 'instagram', li: 'linkedin', yt: 'youtube', fb: 'facebook', wa: 'whatsapp', gh: 'github', tw: 'x' };
