@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Vitor Olipia — Full-Stack Developer</title>
+<title>Aegon Strahlend — Full-Stack Developer</title>
 <meta name="description" content="From Hello World to senior: back end, front end, mobile and games.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -701,7 +701,7 @@ footer code{color:var(--fg)}
   <div class="wrap grid">
     <div class="photo r">
       <!-- PHOTO: uncomment and set the path -->
-      <!-- <img src="photo.jpg" alt="Vitor Olipia"> -->
+      <!-- <img src="photo.jpg" alt="Aegon Strahlend"> -->
       <div class="ph"><i></i>photo</div>
     </div>
     <div>
@@ -713,11 +713,11 @@ footer code{color:var(--fg)}
       <div class="cvb r"><h4>Education</h4><ul id="cvEdu"></ul></div>
       <div class="cvb r"><h4>Certifications</h4><ul id="cvCert"></ul></div>
       <div class="cvb r"><h4>Languages</h4><ul id="cvLang"></ul></div>
-      <div class="cvb r"><h4>Contact</h4><p><a href="mailto:VtV.Dev@tuta.io?subject=Contact%20from%20your%20portfolio&body=Hi%20Vitor%2C%0A%0AI%20saw%20your%20portfolio%20and%20I%27d%20like%20to%20talk%20with%20you.%0A%0APortfolio%3A%20https%3A//vtvdevcoder.github.io/%0AR%C3%A9sum%C3%A9%20%28PDF%29%3A%20https%3A//vtvdevcoder.github.io/Vitor-Olipia-Resume.pdf%0A%0A">VtV.Dev@tuta.io</a> · <a href="https://www.linkedin.com/in/vtvdev" target="_blank" rel="noopener">linkedin.com/in/vtvdev</a></p></div>
+      <div class="cvb r"><h4>Contact</h4><p><a href="mailto:VtV.Dev@tuta.io?subject=Contact%20from%20your%20portfolio&body=Hi%20Aegon%2C%0A%0AI%20saw%20your%20portfolio%20and%20I%27d%20like%20to%20talk%20with%20you.%0A%0APortfolio%3A%20https%3A//vtvdevcoder.github.io/%0AR%C3%A9sum%C3%A9%20%28PDF%29%3A%20https%3A//vtvdevcoder.github.io/Aegon-Strahlend-Resume.pdf%0A%0A">VtV.Dev@tuta.io</a> · <a href="https://www.linkedin.com/in/vtvdev" target="_blank" rel="noopener">linkedin.com/in/vtvdev</a></p></div>
       <div class="cta r">
         <button class="btn main mag" id="openCv">Preview résumé</button>
         <button class="btn mag dlCv">Download PDF ↓</button>
-        <a class="btn mag" href="mailto:VtV.Dev@tuta.io?subject=Contact%20from%20your%20portfolio&body=Hi%20Vitor%2C%0A%0AI%20saw%20your%20portfolio%20and%20I%27d%20like%20to%20talk%20with%20you.%0A%0APortfolio%3A%20https%3A//vtvdevcoder.github.io/%0AR%C3%A9sum%C3%A9%20%28PDF%29%3A%20https%3A//vtvdevcoder.github.io/Vitor-Olipia-Resume.pdf%0A%0A">Email</a>
+        <a class="btn mag" href="mailto:VtV.Dev@tuta.io?subject=Contact%20from%20your%20portfolio&body=Hi%20Aegon%2C%0A%0AI%20saw%20your%20portfolio%20and%20I%27d%20like%20to%20talk%20with%20you.%0A%0APortfolio%3A%20https%3A//vtvdevcoder.github.io/%0AR%C3%A9sum%C3%A9%20%28PDF%29%3A%20https%3A//vtvdevcoder.github.io/Aegon-Strahlend-Resume.pdf%0A%0A">Email</a>
         <a class="btn mag" href="https://www.linkedin.com/in/vtvdev" target="_blank" rel="noopener">LinkedIn</a>
         <button class="btn mag" id="shareBtn" aria-haspopup="dialog">Share</button>
       </div>
@@ -750,7 +750,7 @@ footer code{color:var(--fg)}
 <script>
 /* ================= RÉSUMÉ DATA (English) ================= */
 const CV={
-  name:"Vitor Henrique dos Santos Olipia",
+  name:"Aegon Strahlend",
   title:"Full-Stack Developer | Python · Django · React · TypeScript · REST APIs",
   location:"Santa Catarina, Brazil",
   email:"VtV.Dev@tuta.io",
@@ -880,15 +880,15 @@ $('#shWa').href='https://wa.me/?text='+enc(full);
 $('#shLi').href='https://www.linkedin.com/sharing/share-offsite/?url='+enc(SHARE_URL);
 $('#shX').href='https://twitter.com/intent/tweet?text='+enc(SHARE_TEXT)+'&url='+enc(SHARE_URL);
 $('#shTg').href='https://t.me/share/url?url='+enc(SHARE_URL)+'&text='+enc(SHARE_TEXT);
-$('#shMail').href='mailto:?subject='+enc("Vitor Olipia's portfolio")+'&body='+enc(full);
+$('#shMail').href='mailto:?subject='+enc("Aegon Strahlend's portfolio")+'&body='+enc(full);
 $('#shCopy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(full);$('#shCopy').textContent='Copied!';}catch(e){$('#shCopy').textContent='Copy failed — select the text above';}setTimeout(()=>$('#shCopy').textContent='Copy link',2200);});
 $('#shareBtn').addEventListener('click',async()=>{
-  if(navigator.share&&matchMedia('(pointer:coarse)').matches){try{await navigator.share({title:"Vitor Olipia — Portfolio",text:SHARE_TEXT,url:SHARE_URL});return;}catch(e){if(e.name==='AbortError')return;}}
+  if(navigator.share&&matchMedia('(pointer:coarse)').matches){try{await navigator.share({title:"Aegon Strahlend — Portfolio",text:SHARE_TEXT,url:SHARE_URL});return;}catch(e){if(e.name==='AbortError')return;}}
   const p=$('#sharePanel');p.hidden=!p.hidden;
 });
 document.querySelectorAll('.dlCv').forEach(b=>b.addEventListener('click',()=>{
   if(!window.jspdf){open();setTimeout(()=>print(),300);return;}
-  buildPDF().save('Vitor-Olipia-Resume.pdf');
+  buildPDF().save('Aegon-Strahlend-Resume.pdf');
 }));
 })();
 </script>
