@@ -87,6 +87,7 @@ Native horizontal strips already present: `/onigloo/area.html` `.orow`
 | M6 | Scroll-linked horizontal motion | 0 elements moving > 24 px sideways while only vertical scroll happens (animations paused) | all |
 | M7 | Horizontal strips | each has scroll-snap, visible prev/next buttons that move it, keyboard (focus + arrows) and Shift+wheel scroll | all |
 | M9 | Analytics | a visit with `?src=` sends view (path, src), visible time and contact click; tag removed from URL; no fields beyond v,type,path,src,seconds,target | all |
+| M10 | Theme and language (`/`, 404) | page language follows the browser (pt → pt-BR, es → es, anything else → en); no missing translation; language and theme choices survive a reload; theme follows the system; 0 texts below WCAG AA contrast in light, dark and toggled-dark | `/`, 404 |
 | M8 | Regressions | résumé PDF downloads (> 10 KB), `/onigloo/` and `/outcortex/` return 200 with no console errors | all |
 
 Each check gets a negative-control fixture that must make it fail.
@@ -107,6 +108,9 @@ M5 bans **every** pinned stage on every page, vertical-only animations included.
 | 2026-12-10 | Offer: websites, landing pages and mobile apps; price "on request" with a contact button. | Owner (2B, 3A). |
 | 2026-12-10 | Analytics: `assets/analytics.js` → Google Apps Script → Google Sheet (`apps-script/`). Counts visits, source, visible seconds per path and contact/résumé/share clicks. Any `?src=` value is accepted. | Owner (4A, 5A); zero cost, no cookies, no personal data. |
 | 2026-12-10 | Onigloo/OutCortex labeled "Client project · portfolio copy", no link (originals are offline; owner built them). | Owner (6B). |
+| 2026-12-10 | Story section nav on mobile stays inline (no hamburger) and scrolls itself to centre the current section; M6 ignores `nav[data-follows-section]`. | Owner; a position indicator, not content moved by the scroll. |
+| 2026-12-10 | Light/dark theme and EN/PT-BR/ES on `/` and 404 only. Theme starts from the system; language from the browser's languages (no IP lookup); a toggle and a selector save the choice in localStorage. Hand-written copy, no machine translation. Supersedes the pt-BR-only services section. | Owner (1B, 2A, 3A); zero cost, no personal data. Story and client copies stay English. |
+| 2026-12-10 | Site served without Jekyll (`.nojekyll`). | A GitHub API 503 inside Jekyll failed a Pages build; the site is plain HTML. |
 | 2026-12-10 | Banner on Onigloo copy login/signup: "Portfolio demo — not the real Onigloo. Do not enter real passwords." | Owner (7A); avoids phishing flags. |
 
 ## Check script
