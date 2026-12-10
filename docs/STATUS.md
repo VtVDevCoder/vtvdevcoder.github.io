@@ -18,8 +18,9 @@ Phase: **release** — 2.0.0 is live; next: owner tests theme/language and the s
 1. Owner's manual tests (below).
 
 ## Waiting on the owner
+- Compare dark relief +0.18 (default) with +0.20 live (`?relevo=20`), then remove the TEMP switch in `index.html` and `404.html`.
+- Apps Script: paste the new `Code.gs`, run `setup()`, deploy a new version; the collector answered `error` on 2026-12-10.
 - Manual tests: one-notch Shift+wheel on strips in Firefox; live `/story/` after merge.
-- Google Sheet + web app URL for analytics (`apps-script/README.md`).
 
 ## Settings
 - Quiet hours: off for this project (owner, 2026-12-10).
