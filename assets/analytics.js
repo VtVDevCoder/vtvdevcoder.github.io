@@ -1,13 +1,17 @@
 /* Privacy-friendly visit counter. No cookies, no IDs, no personal data.
-   Sends only: event type, path, traffic source, visible seconds and the kind of
-   link clicked. Source comes from ?src= (any value is accepted) or utm_source,
+   Sends only: event type, path, traffic source, page depth, visible seconds and
+   the kind of link clicked. Depth is the position of this page in the visit
+   (1 = landing page, 2 = second page in the same tab...): counting views with
+   depth 1 against views with depth 2 tells how many visitors went on browsing,
+   without linking any two events to the same person. A reload keeps the depth;
+   an arrival from outside the site starts again at 1. Source comes from ?src= (any value is accepted) or utm_source,
    else from the referrer host, else "direct". The source is kept in
    sessionStorage (this tab only) so internal navigation keeps the original one.
 
    Events (POST, text/plain JSON):
-     {v:1, type:"view",  path, src}              on page load
-     {v:1, type:"time",  path, src, seconds}     each time the page is hidden
-     {v:1, type:"click", path, src, target}      contact, résumé and share clicks
+     {v:1, type:"view",  path, src, depth}           on page load
+     {v:1, type:"time",  path, src, depth, seconds}  each time the page is hidden
+     {v:1, type:"click", path, src, depth, target}   contact, résumé and share clicks
 
    Endpoint: the ENDPOINT constant below, or data-endpoint on the script tag.
    Events are only sent from the production host unless window.__analyticsForce
@@ -16,6 +20,7 @@
   const ENDPOINT = 'https://script.google.com/macros/s/AKfycbw3hXEVz1LWt4rWhKI6kanhEgj2MNcGfJJxxWse6N84wcFWfy-4oDBaBbDz9rMzfYxH/exec';
   const PRODUCTION_HOST = 'vtvdevcoder.github.io';
   const SESSION_KEY = 'visit_src';
+  const DEPTH_KEY = 'visit_depth';
   const ALIASES = { ig: 'instagram', insta: 'instagram', li: 'linkedin', yt: 'youtube', fb: 'facebook', wa: 'whatsapp', gh: 'github', tw: 'x' };
   const REFERRERS = [
     [/(^|\.)instagram\.com$/, 'instagram'], [/(^|\.)linkedin\.com$|^lnkd\.in$/, 'linkedin'],
@@ -65,9 +70,23 @@
   const src = resolveSource();
   const path = location.pathname;
 
+  function resolveDepth() {
+    const nav = performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
+    const kind = nav ? nav.type : 'navigate';
+    let last = 0;
+    try { last = Number(sessionStorage.getItem(DEPTH_KEY)) || 0; } catch { /* storage blocked */ }
+    let depth;
+    if (kind === 'reload' || kind === 'back_forward') depth = Math.max(1, last);
+    else depth = sourceFromReferrer() === 'internal' ? last + 1 : 1;
+    depth = Math.min(depth, 99);
+    try { sessionStorage.setItem(DEPTH_KEY, String(depth)); } catch { /* storage blocked */ }
+    return depth;
+  }
+  const depth = resolveDepth();
+
   function send(event) {
     if (!enabled) return;
-    const body = JSON.stringify({ v: 1, path, src, ...event });
+    const body = JSON.stringify({ v: 1, path, src, depth, ...event });
     try {
       if (navigator.sendBeacon && navigator.sendBeacon(endpoint, body)) return;
     } catch { /* fall through */ }

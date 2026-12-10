@@ -1,0 +1,533 @@
+{
+  "brand": "Sal & Linho",
+  "currency": "BRL",
+  "colors": {
+    "areia": {
+      "name": "Areia",
+      "hex": "#d9c8a9"
+    },
+    "oliva": {
+      "name": "Oliva",
+      "hex": "#7d8160"
+    },
+    "terracota": {
+      "name": "Terracota",
+      "hex": "#b8643f"
+    },
+    "off-white": {
+      "name": "Off-white",
+      "hex": "#f2ede3"
+    },
+    "azul-mar": {
+      "name": "Azul-mar",
+      "hex": "#3f5f7a"
+    },
+    "preto": {
+      "name": "Preto",
+      "hex": "#2a2a2a"
+    },
+    "palha": {
+      "name": "Palha natural",
+      "hex": "#cfae6e"
+    }
+  },
+  "categories": [
+    {
+      "slug": "vestidos",
+      "name": "Vestidos",
+      "title": "Vestidos de linho",
+      "description": "Vestidos de linho e algodão para dias quentes: midi, longos e chemises com caimento leve e tecidos que respiram.",
+      "photo": {
+        "file": "cat-vestidos",
+        "credit": "https://www.pexels.com/photo/woman-in-dress-walking-along-seashore-8379306/"
+      }
+    },
+    {
+      "slug": "camisas",
+      "name": "Camisas",
+      "title": "Camisas de linho",
+      "description": "Camisas de linho e algodão orgânico, de manga curta ou longa, para usar abertas na praia ou fechadas na cidade.",
+      "photo": {
+        "file": "cat-camisas",
+        "credit": "https://www.pexels.com/photo/elegant-woman-posing-by-the-caribbean-sea-37166938/"
+      }
+    },
+    {
+      "slug": "calcas-e-shorts",
+      "name": "Calças e shorts",
+      "title": "Calças e shorts de linho",
+      "description": "Calças pantalona, de alfaiataria leve e shorts de linho com cós de elástico. Conforto do café da manhã ao fim de tarde.",
+      "photo": {
+        "file": "cat-calcas-e-shorts",
+        "credit": "https://www.pexels.com/photo/woman-in-beige-coat-and-trousers-standing-beside-wall-9823810/"
+      }
+    },
+    {
+      "slug": "acessorios",
+      "name": "Acessórios",
+      "title": "Acessórios de palha e linho",
+      "description": "Bolsas de palha, chapéus e lenços feitos à mão para completar o visual de verão.",
+      "photo": {
+        "file": "cat-acessorios",
+        "credit": "https://www.pexels.com/photo/beach-essentials-against-white-background-20817639/"
+      }
+    }
+  ],
+  "products": [
+    {
+      "slug": "vestido-midi-mare",
+      "sku": "SL-001",
+      "name": "Vestido Midi Maré",
+      "category": "vestidos",
+      "kind": "dress",
+      "price": 389,
+      "compareAt": null,
+      "colors": [
+        "areia",
+        "terracota",
+        "off-white"
+      ],
+      "sizes": [
+        "PP",
+        "P",
+        "M",
+        "G",
+        "GG"
+      ],
+      "bestseller": true,
+      "new": false,
+      "description": "Vestido midi de linho puro com alças finas reguláveis e fenda lateral discreta. Fica bem com rasteira de dia e com sandália de salto à noite.",
+      "composition": "100% linho",
+      "care": "Lavar à mão ou em ciclo delicado com água fria. Secar à sombra. Passar em temperatura média.",
+      "photo": {
+        "file": "vestido-midi-mare",
+        "credit": "https://www.pexels.com/photo/fashion-woman-girl-cute-8190290/"
+      }
+    },
+    {
+      "slug": "vestido-chemise-praia",
+      "sku": "SL-002",
+      "name": "Vestido Chemise Praia",
+      "category": "vestidos",
+      "kind": "dress",
+      "price": 349,
+      "compareAt": 419,
+      "colors": [
+        "off-white",
+        "azul-mar"
+      ],
+      "sizes": [
+        "PP",
+        "P",
+        "M",
+        "G",
+        "GG"
+      ],
+      "bestseller": true,
+      "new": false,
+      "description": "Chemise de linho com botões de coco, faixa na cintura e bolsos laterais. Pode ser usado fechado ou aberto como saída de praia.",
+      "composition": "100% linho",
+      "care": "Lavar à mão ou em ciclo delicado com água fria. Secar à sombra. Passar em temperatura média.",
+      "photo": {
+        "file": "vestido-chemise-praia",
+        "credit": "https://www.pexels.com/photo/pretty-woman-sitting-on-beach-in-white-summer-dress-11643623/"
+      }
+    },
+    {
+      "slug": "vestido-longo-brisa",
+      "sku": "SL-003",
+      "name": "Vestido Longo Brisa",
+      "category": "vestidos",
+      "kind": "dress",
+      "price": 459,
+      "compareAt": null,
+      "colors": [
+        "oliva",
+        "areia"
+      ],
+      "sizes": [
+        "P",
+        "M",
+        "G",
+        "GG"
+      ],
+      "bestseller": false,
+      "new": true,
+      "description": "Vestido longo de linho com decote V, mangas bufantes curtas e saia em camadas que acompanha o movimento.",
+      "composition": "100% linho",
+      "care": "Lavar à mão ou em ciclo delicado com água fria. Secar à sombra. Passar em temperatura média.",
+      "photo": {
+        "file": "vestido-longo-brisa",
+        "credit": "https://www.pexels.com/photo/woman-in-summer-dress-near-sea-7292962/"
+      }
+    },
+    {
+      "slug": "vestido-curto-duna",
+      "sku": "SL-004",
+      "name": "Vestido Curto Duna",
+      "category": "vestidos",
+      "kind": "dress",
+      "price": 299,
+      "compareAt": null,
+      "colors": [
+        "terracota",
+        "preto"
+      ],
+      "sizes": [
+        "PP",
+        "P",
+        "M",
+        "G"
+      ],
+      "bestseller": false,
+      "new": false,
+      "description": "Vestido curto de algodão com textura de linho, alças cruzadas nas costas e forro leve.",
+      "composition": "100% linho",
+      "care": "Lavar à mão ou em ciclo delicado com água fria. Secar à sombra. Passar em temperatura média.",
+      "photo": {
+        "file": "vestido-curto-duna",
+        "credit": "https://www.pexels.com/photo/woman-in-red-dress-coming-into-water-of-lake-7972473/"
+      }
+    },
+    {
+      "slug": "camisa-linho-classica",
+      "sku": "SL-005",
+      "name": "Camisa de Linho Clássica",
+      "category": "camisas",
+      "kind": "shirt",
+      "price": 279,
+      "compareAt": null,
+      "colors": [
+        "off-white",
+        "azul-mar",
+        "areia",
+        "preto"
+      ],
+      "sizes": [
+        "PP",
+        "P",
+        "M",
+        "G",
+        "GG"
+      ],
+      "bestseller": true,
+      "new": false,
+      "description": "Camisa de linho puro de manga longa, gola italiana e corte reto. A peça que mais sai da loja, para usar com tudo.",
+      "composition": "100% linho",
+      "care": "Lavar à mão ou em ciclo delicado com água fria. Secar à sombra. Passar em temperatura média.",
+      "photo": {
+        "file": "camisa-linho-classica",
+        "credit": "https://www.pexels.com/photo/elegant-woman-in-white-shirt-at-tropical-resort-38412867/"
+      }
+    },
+    {
+      "slug": "camisa-manga-curta-cais",
+      "sku": "SL-006",
+      "name": "Camisa Manga Curta Cais",
+      "category": "camisas",
+      "kind": "shirt",
+      "price": 239,
+      "compareAt": null,
+      "colors": [
+        "oliva",
+        "areia"
+      ],
+      "sizes": [
+        "PP",
+        "P",
+        "M",
+        "G",
+        "GG"
+      ],
+      "bestseller": false,
+      "new": true,
+      "description": "Camisa de manga curta com gola resort e caimento solto, em linho com algodão para amassar menos.",
+      "composition": "55% linho, 45% algodão",
+      "care": "Lavar à mão ou em ciclo delicado com água fria. Secar à sombra. Passar em temperatura média.",
+      "photo": {
+        "file": "camisa-manga-curta-cais",
+        "credit": "https://www.pexels.com/photo/long-sleeve-shirts-on-hangers-6461477/"
+      }
+    },
+    {
+      "slug": "camisa-listrada-farol",
+      "sku": "SL-007",
+      "name": "Camisa Listrada Farol",
+      "category": "camisas",
+      "kind": "shirt",
+      "price": 259,
+      "compareAt": 299,
+      "colors": [
+        "azul-mar"
+      ],
+      "sizes": [
+        "P",
+        "M",
+        "G",
+        "GG"
+      ],
+      "bestseller": false,
+      "new": false,
+      "description": "Camisa de algodão orgânico com listras finas azul e branco, bolso no peito e barra arredondada.",
+      "composition": "55% linho, 45% algodão",
+      "care": "Lavar à mão ou em ciclo delicado com água fria. Secar à sombra. Passar em temperatura média.",
+      "photo": {
+        "file": "camisa-listrada-farol",
+        "credit": "https://www.pexels.com/photo/women-s-black-and-white-striped-long-sleeve-shirt-1804228/"
+      }
+    },
+    {
+      "slug": "bata-bordada-areia",
+      "sku": "SL-008",
+      "name": "Bata Bordada Areia",
+      "category": "camisas",
+      "kind": "shirt",
+      "price": 219,
+      "compareAt": null,
+      "colors": [
+        "off-white"
+      ],
+      "sizes": [
+        "PP",
+        "P",
+        "M",
+        "G"
+      ],
+      "bestseller": true,
+      "new": false,
+      "description": "Bata de algodão com bordado inglês no decote e mangas três-quartos. Feita por bordadeiras do litoral.",
+      "composition": "55% linho, 45% algodão",
+      "care": "Lavar à mão ou em ciclo delicado com água fria. Secar à sombra. Passar em temperatura média.",
+      "photo": {
+        "file": "bata-bordada-areia",
+        "credit": "https://www.pexels.com/photo/crop-woman-in-white-linen-dress-with-embroidery-4256573/"
+      }
+    },
+    {
+      "slug": "calca-pantalona-ventania",
+      "sku": "SL-009",
+      "name": "Calça Pantalona Ventania",
+      "category": "calcas-e-shorts",
+      "kind": "pants",
+      "price": 329,
+      "compareAt": null,
+      "colors": [
+        "areia",
+        "preto",
+        "oliva"
+      ],
+      "sizes": [
+        "PP",
+        "P",
+        "M",
+        "G",
+        "GG"
+      ],
+      "bestseller": true,
+      "new": false,
+      "description": "Pantalona de linho com cintura alta, pregas frontais e cós com elástico atrás. Comprimento até o chão.",
+      "composition": "100% linho",
+      "care": "Lavar à mão ou em ciclo delicado com água fria. Secar à sombra. Passar em temperatura média.",
+      "photo": {
+        "file": "calca-pantalona-ventania",
+        "credit": "https://www.pexels.com/photo/fashionable-woman-in-beige-outfit-with-shadow-play-36100701/"
+      }
+    },
+    {
+      "slug": "calca-reta-alfaiataria",
+      "sku": "SL-010",
+      "name": "Calça Reta Alfaiataria Leve",
+      "category": "calcas-e-shorts",
+      "kind": "pants",
+      "price": 349,
+      "compareAt": null,
+      "colors": [
+        "off-white",
+        "azul-mar"
+      ],
+      "sizes": [
+        "PP",
+        "P",
+        "M",
+        "G",
+        "GG"
+      ],
+      "bestseller": false,
+      "new": true,
+      "description": "Calça de alfaiataria em linho leve, corte reto, bolsos faca e passantes para cinto.",
+      "composition": "100% linho",
+      "care": "Lavar à mão ou em ciclo delicado com água fria. Secar à sombra. Passar em temperatura média.",
+      "photo": {
+        "file": "calca-reta-alfaiataria",
+        "credit": "https://www.pexels.com/photo/new-women-s-pants-17135748/"
+      }
+    },
+    {
+      "slug": "short-linho-maresia",
+      "sku": "SL-011",
+      "name": "Short de Linho Maresia",
+      "category": "calcas-e-shorts",
+      "kind": "shorts",
+      "price": 189,
+      "compareAt": null,
+      "colors": [
+        "terracota",
+        "areia",
+        "off-white"
+      ],
+      "sizes": [
+        "PP",
+        "P",
+        "M",
+        "G",
+        "GG"
+      ],
+      "bestseller": true,
+      "new": false,
+      "description": "Short de linho com cós de elástico e cordão, bolsos laterais e barra dobrada.",
+      "composition": "100% linho",
+      "care": "Lavar à mão ou em ciclo delicado com água fria. Secar à sombra. Passar em temperatura média.",
+      "photo": {
+        "file": "short-linho-maresia",
+        "credit": "https://www.pexels.com/photo/colorful-men-s-shorts-in-gradient-display-30710041/"
+      }
+    },
+    {
+      "slug": "bermuda-cordao-restinga",
+      "sku": "SL-012",
+      "name": "Bermuda Cordão Restinga",
+      "category": "calcas-e-shorts",
+      "kind": "shorts",
+      "price": 209,
+      "compareAt": 249,
+      "colors": [
+        "oliva",
+        "azul-mar"
+      ],
+      "sizes": [
+        "P",
+        "M",
+        "G",
+        "GG"
+      ],
+      "bestseller": false,
+      "new": false,
+      "description": "Bermuda de linho e algodão com cordão, comprimento no joelho e bolso traseiro.",
+      "composition": "55% linho, 45% algodão",
+      "care": "Lavar à mão ou em ciclo delicado com água fria. Secar à sombra. Passar em temperatura média.",
+      "photo": {
+        "file": "bermuda-cordao-restinga",
+        "credit": "https://www.pexels.com/photo/man-in-denim-shirt-and-shorts-19045898/"
+      }
+    },
+    {
+      "slug": "bolsa-palha-tramada",
+      "sku": "SL-013",
+      "name": "Bolsa de Palha Trançada",
+      "category": "acessorios",
+      "kind": "bag",
+      "price": 199,
+      "compareAt": null,
+      "colors": [
+        "palha"
+      ],
+      "sizes": [
+        "Único"
+      ],
+      "bestseller": true,
+      "new": false,
+      "description": "Bolsa de palha natural trançada à mão, alças de couro e forro de algodão com bolso interno.",
+      "composition": "Bolsa: palha natural e couro; forro 100% algodão.",
+      "care": "Limpar com pano seco. Guardar longe da umidade.",
+      "photo": {
+        "file": "bolsa-palha-tramada",
+        "credit": "https://www.pexels.com/photo/straw-beach-bag-on-rock-with-scenic-vista-39418320/"
+      }
+    },
+    {
+      "slug": "chapeu-aba-larga",
+      "sku": "SL-014",
+      "name": "Chapéu de Aba Larga",
+      "category": "acessorios",
+      "kind": "hat",
+      "price": 159,
+      "compareAt": null,
+      "colors": [
+        "palha",
+        "preto"
+      ],
+      "sizes": [
+        "Único"
+      ],
+      "bestseller": false,
+      "new": true,
+      "description": "Chapéu de palha com aba larga, fita de algodão e ajuste interno. Dobrável para levar na mala.",
+      "composition": "55% linho, 45% algodão",
+      "care": "Limpar com pano seco. Guardar longe da umidade.",
+      "photo": {
+        "file": "chapeu-aba-larga",
+        "credit": "https://www.pexels.com/photo/photo-of-woman-wearing-straw-hat-4036896/"
+      }
+    },
+    {
+      "slug": "lenco-linho-estampado",
+      "sku": "SL-015",
+      "name": "Lenço de Linho Estampado",
+      "category": "acessorios",
+      "kind": "scarf",
+      "price": 89,
+      "compareAt": null,
+      "colors": [
+        "terracota",
+        "azul-mar"
+      ],
+      "sizes": [
+        "Único"
+      ],
+      "bestseller": false,
+      "new": false,
+      "description": "Lenço quadrado de linho com estampa de conchas pintada à mão. Vira faixa de cabelo, alça de bolsa ou canga pequena.",
+      "composition": "100% linho",
+      "care": "Lavar à mão ou em ciclo delicado com água fria. Secar à sombra. Passar em temperatura média.",
+      "photo": {
+        "file": "lenco-linho-estampado",
+        "credit": "https://www.pexels.com/photo/photo-of-woman-wearing-pink-silk-bandana-3204622/"
+      }
+    },
+    {
+      "slug": "bolsa-ombro-linho",
+      "sku": "SL-016",
+      "name": "Bolsa de Ombro em Linho",
+      "category": "acessorios",
+      "kind": "bag",
+      "price": 149,
+      "compareAt": null,
+      "colors": [
+        "areia",
+        "oliva"
+      ],
+      "sizes": [
+        "Único"
+      ],
+      "bestseller": false,
+      "new": false,
+      "description": "Bolsa tote de linho grosso com alça de ombro e fecho de botão de madeira.",
+      "composition": "100% linho",
+      "care": "Limpar com pano seco. Guardar longe da umidade.",
+      "photo": {
+        "file": "bolsa-ombro-linho",
+        "credit": "https://www.pexels.com/photo/stylish-canvas-tote-bag-in-minimalist-setting-35685415/"
+      }
+    }
+  ],
+  "photos": {
+    "hero": {
+      "file": "hero",
+      "credit": "https://www.pexels.com/photo/woman-in-summer-dress-near-sea-7292962/"
+    },
+    "about": {
+      "file": "sobre-atelie",
+      "credit": "https://www.pexels.com/photo/a-woman-looking-at-the-camera-8484131/"
+    }
+  }
+}

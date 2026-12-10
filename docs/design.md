@@ -86,10 +86,11 @@ Native horizontal strips already present: `/onigloo/area.html` `.orow`
 | M5 | Pinned stages | 0 sticky elements covering ≥ 50% of the viewport that stay pinned for > 0.25 screen (sticky sidebars and headers are allowed) | all |
 | M6 | Scroll-linked horizontal motion | 0 elements moving > 24 px sideways while only vertical scroll happens (animations paused) | all |
 | M7 | Horizontal strips | each has scroll-snap, visible prev/next buttons that move it, keyboard (focus + arrows) and Shift+wheel scroll | all |
-| M9 | Analytics | a visit with `?src=` sends view (path, src), visible time and contact click; tag removed from URL; no fields beyond v,type,path,src,seconds,target | all |
+| M9 | Analytics | a visit with `?src=` sends view (path, src), visible time and contact click; tag removed from URL; no fields beyond v,type,path,src,depth,seconds,target; page depth is 1 on arrival, 2 after a link inside the site, 2 after reload, 1 in a new tab arriving from outside (fixture `flat-depth` must fail) | all |
 | M10 | Theme and language (`/`, 404) | page language follows the browser (pt → pt-BR, es → es, anything else → en); no missing translation; language and theme choices survive a reload; theme follows the system; 0 texts below WCAG AA contrast in light, dark and toggled-dark | `/`, 404 |
 | M11 | Tonal relief palette (`/`, 404) | no accent colour: decoration (`--relief`) is the page background moved 0.12–0.22 OKLCH lightness (lighter on dark, darker on light), extra chroma ≤ 0.04, hue within 10° of a hued background | `/`, 404 |
 | M12 | Hero alignment (`/`) | at 1100, 1366 and 1920 px the beam and the portrait (offset shadow included) end within ±1 px of the header's right edge | `/` |
+| M13 | Story player (`/story/`) | desktop 1366 and Pixel 7: play button visible, on top and ≥ 44×44 px at 11 scroll positions 0–100%; scrollY 0 and paused 3 s after load, also with reduced motion; Play moves the page within the first stage's clock + 2 s; inside the video a wheel (down and up), a touch swipe (Pixel 7) and Arrow Down start or keep playback within 100 ms, the input itself moves the page ≤ 30 px, and the page has advanced ≥ 50 px 1 s later; a click on a control pauses within 100 ms and the page then moves ≤ 1 px for 500 ms; the video stops with the free zone (`#work`) at the top ± 2 px; below it a 200 px wheel scrolls ≥ 150 px natively; on a touch screen a sideways swipe on the section nav scrolls the nav ≥ 50 px and leaves the video paused; the video clicks the 3 demo buttons in order, each visibly pressed; clicking the middle of the seek bar lands at 50% ± 5% | `/story/` |
 | M8 | Regressions | résumé PDF downloads (> 10 KB), `/onigloo/` and `/outcortex/` return 200 with no console errors | all |
 
 Each check gets a negative-control fixture that must make it fail.
@@ -116,12 +117,13 @@ M5 bans **every** pinned stage on every page, vertical-only animations included.
 | 2026-12-10 | Decoration is a tonal relief (owner 1A/2A/3A): light `#b5bbc9` (−0.18), dark `#36425e` (+0.18). Accent colours (amber, blue, ranked accents) rejected: they read as a separate colour or a highlighter. M11 measures the relief; M10 also fails on visible text with no key and no `translate="no"`. | Owner's taste, bounded by measurable criteria. |
 | 2026-12-10 | Desktop beam ends at the content edge under the portrait's relief instead of running to the screen edge (M12). | Owner: on a 1920 px screen the bar poked out past the photo and looked crooked. |
 | 2026-12-10 | OutCortex: on desktop the logo aperture follows the hero's scroll (not pinned); on phones it opens on a clock. Logo blades spin on click or tap. | Owner: the logo started open; phones stack logo above copy, so an unpinned scroll would carry it off screen before it opens. |
+| 2026-12-10 | Story is one video up to the projects (owner 1A, 2A, 3A, 4A, superseding the first player version): Play or any scroll starts it; scrolling always plays and never moves the page itself inside the video; the video moves one screen every 5 s, holds on each animated stage until its clock ends, and at `#backend` clicks the three request buttons one after another; it stops with `#work` at the top, and from `#work` down the visitor scrolls freely. The pause button, a click on a link or control, and the seek bar or section nav (to skip or go back) are the visitor's controls. Starts paused; Play after the end restarts from the top. Measured by M13. | Owner: the story is watched like a single video; projects and résumé are where the visitor interacts. Without skipping, the video takes ~123 s (desktop) / ~130 s (Pixel 7) to reach `#work`, so the seek bar and nav stay. |
 | 2026-12-10 | Site served without Jekyll (`.nojekyll`). | A GitHub API 503 inside Jekyll failed a Pages build; the site is plain HTML. |
 | 2026-12-10 | Banner on Onigloo copy login/signup: "Portfolio demo — not the real Onigloo. Do not enter real passwords." | Owner (7A); avoids phishing flags. |
 
 ## Check script
 
-`scripts/check-site.mjs` (`npm run check`, `npm run check:self-test`) measures M1–M8.
+`scripts/check-site.mjs` (`npm run check`, `npm run check:self-test`) measures M1–M13.
 The self-test runs each check against `tests/fixtures/`: `good` must pass every
 check and each negative fixture must fail its own check. CI:
 `.github/workflows/check-site.yml`.
@@ -146,3 +148,42 @@ collage and ball; `/outcortex/` big marquee, hero grid lines and background.
 ## Open
 
 - Owner: create the Google Sheet and send the web app URL (`apps-script/README.md`). M9 fails until then.
+
+## Demo shop (`/shop/`) — design (2026-12-10, decided by Claude while the owner was away; owner to review)
+
+**What it does:** a professional niche clothing store, built as a portfolio demo, whose checkout sends the order to
+WhatsApp. It shows small-business clients the shop they could order, and recruiters a complete front end.
+Not used in production; no payments; no server.
+
+**Who:** small local business owners (want "a shop like this for my brand"), recruiters (want a complete, fast, well-built front end).
+
+### Decisions (each one is cheap to change; marked for the owner's review)
+
+| Topic | Decision | Reason |
+|---|---|---|
+| Niche and brand | Linen and cotton summer clothing; fictional brand **"Sal & Linho"** with a fictional story (About). | Owner's example (clothing); one focused segment, like a real niche store. A fictional brand avoids implying a real client. |
+| Language and currency | pt-BR copy (`lang="pt-BR"`), prices in BRL. Code and docs in English. | WhatsApp ordering is a Brazilian small-business pattern; that is the client the demo sells to. Same exception as the old pt-BR section. |
+| Where | `/shop/` in this repository, like `/onigloo/` and `/outcortex/`. | Same hosting, same CI checks, zero cost. |
+| Images | Free stock photos from Pexels (Pexels license: free commercial use, no credit required; credited anyway on each product page and in "Nossa história"). 4:5 crops in WebP at 600 and 300 px with `srcset`; one photo per product showing its first colour ("Na foto: cor X"), so colour swatches no longer swap the image. Products without `photo` fall back to the generated SVG. Home: full-bleed hero photo (wide crop mirrored for desktop, 4:5 crop for phones, dark gradient under the text) and one dedicated photo per category tile (owner, 2026-12-10). | Owner asked for free online photos (2026-12-10). Unsplash blocks automated downloads and Openverse/Wikimedia rate-limited this machine, so Pexels. Shorts photos with people were all suggestive poses; a flat lay of folded shorts was used instead. |
+| Pages | Static HTML generated from `shop/data/products.json` by `scripts/build-shop.mjs`: one URL per product and per category. | Crawlers index plain HTML; no client-side rendering for indexable content. |
+| WhatsApp | `WHATSAPP_NUMBER` constant, empty by default: the order opens `wa.me/?text=…` and the visitor picks the contact. | No real number receives demo orders; the owner can set one. |
+| Storage | `localStorage` on the visitor's device: cart, favourites, profile, orders. One constant switches to `sessionStorage`. | Owner asked for "saved for the visitor, no server"; a real shop keeps the cart after the tab closes. "Cookies" were not used: they are sent to the server on every request, and there is no server. |
+| Login | Name and e-mail only, no password field; nothing leaves the device. Demo banner on every page. | A demo must not collect passwords (phishing look, same reason as the Onigloo banner). |
+| Palette | Sand/ink neutrals with one terracotta accent, all in CSS custom properties at the top of `shop/assets/shop.css`. | Owner decides the palette later; changing it is one block. |
+| Analytics | Same `assets/analytics.js`, plus a page depth per event (1 = landing page, 2 = second page in the same tab...). The sheet's `pages per visit` tab gives visits (depth 1) and visits that went on browsing (depth 2). | Owner asked for "browsed or left at once". A depth counter answers it without any visitor id, so the "no IDs" promise stays true (a random visit id was the alternative; it would also give time per visit, at the cost of linking events). Needs the new `Code.gs` deployed (already pending). |
+
+### Screens
+
+Home (hero, categories, best sellers, value props, story teaser), category listing (size, colour and price filters, sort),
+product (gallery, colour, size, quantity, add to cart, favourites, composition and care, size guide link, related),
+search, cart, checkout (contact, delivery, payment intent, notes → WhatsApp), order confirmation, login, account
+(profile, orders, favourites, log out), favourites, About, contact and FAQ, shipping and returns, privacy, size guide.
+
+### Metrics (proposed; same rule: each has a negative fixture that must fail)
+
+| # | Metric | Threshold |
+|---|---|---|
+| M4 | Lighthouse mobile, median of 3, on `/shop/`, a category and a product page | performance ≥ 90, accessibility ≥ 95, **SEO ≥ 95** |
+| M14 | Shop SEO structure | every indexable page: unique `<title>` ≤ 60 chars, meta description 50–160 chars, canonical = its own absolute URL, one `<h1>`, `lang`; product pages: JSON-LD `Product` (name, image, description, sku, brand, offers with price, currency, availability) and `BreadcrumbList`; `sitemap.xml` lists exactly the indexable pages, each 200; cart, checkout, order, login, account, favourites and search are `noindex` and not in the sitemap; every `<img>` has `alt`; every internal link answers 200 |
+| M15 | Shop flow (desktop and Pixel 7) | add to cart updates the header count ≤ 300 ms and survives a reload; cart total = Σ price × qty, also after a quantity change; a size filter shows exactly the products that have that size; checkout refuses empty required fields; the WhatsApp link carries every item (name, size, colour, qty) and the total; the order then appears in the account; device storage holds no password; log out clears the profile |
+| M5–M9 | as on the other pages | — |

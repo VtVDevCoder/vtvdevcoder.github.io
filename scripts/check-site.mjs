@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Measures the site against the acceptance metrics M1–M12 in docs/design.md.
+// Measures the site against the acceptance metrics M1–M15 in docs/design.md.
 // Exits 1 when any check fails. `--self-test` runs every check against the
 // fixtures in tests/fixtures/ and proves each one can both pass and fail.
 //
@@ -10,6 +10,7 @@
 //   node scripts/check-site.mjs --base-url=https://vtvdevcoder.github.io
 //   node scripts/check-site.mjs --lh-runs=1 --json=reports/check.json
 //   node scripts/check-site.mjs --self-test
+//   node scripts/check-site.mjs --self-test --only=M13   # only the fixtures of some checks
 
 import { createRequire } from 'node:module';
 import { spawn } from 'node:child_process';
@@ -25,8 +26,8 @@ const { chromium, devices } = require('playwright');
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const LIGHTHOUSE_VERSION = '13.8.0';
-const ALL_CHECKS = ['M1', 'M2', 'M3', 'M4', 'M5', 'M6', 'M7', 'M8', 'M9', 'M10', 'M11', 'M12'];
-const ANALYTICS_KEYS = ['v', 'type', 'path', 'src', 'seconds', 'target'];
+const ALL_CHECKS = ['M1', 'M2', 'M3', 'M4', 'M5', 'M6', 'M7', 'M8', 'M9', 'M10', 'M11', 'M12', 'M13', 'M14', 'M15'];
+const ANALYTICS_KEYS = ['v', 'type', 'path', 'src', 'depth', 'seconds', 'target'];
 
 const VIEWPORTS = {
   desktop: { viewport: { width: 1366, height: 768 } },
@@ -44,12 +45,23 @@ const LIMITS = {
   resumeMinBytes: 10_000, // M8
   contrastNormal: 4.5, // M10: WCAG AA body text
   contrastLarge: 3, // M10: WCAG AA text ≥ 24 px, or ≥ 18.66 px bold
+  playerMinPx: 44, // M13: play button size
+  playerPositions: 11, // M13: scroll positions 0%, 10% … 100%
+  idleMs: 3000, // M13: the page must still be paused after this long
+  startSlackMs: 2000, // M13: Play moves the page within the first stage's clock + this
+  pauseMs: 100, // M13: a scroll starts, or a click pauses, within this
+  stillMs: 500, // M13: after a pause the page stays put this long
+  scrollInputPx: 100, // M13: wheel or swipe size used inside the video
+  scrollJumpPx: 30, // M13: how far that input may move the page itself
+  playAdvancePx: 50, // M13: the video has moved at least this 1 s after the input
+  demoMs: 45000, // M13: the video clicks every demo button within this
+  seekTolerance: 0.05, // M13: clicking 50% of the bar lands at 50% ± this
 };
 
 const SITE_PAGES = [
   {
     path: '/',
-    checks: ALL_CHECKS,
+    checks: ALL_CHECKS.filter((c) => !['M13', 'M14', 'M15'].includes(c)),
     lighthouse: { performance: 90, accessibility: 95 },
     projectSelector: '#work',
     resume: { file: '/Aegon-Strahlend-Resume.pdf', download: '.dlCv' },
@@ -64,11 +76,12 @@ const SITE_PAGES = [
   },
   {
     path: '/story/',
-    checks: ['M4', 'M5', 'M6', 'M7', 'M8', 'M9'],
+    checks: ['M4', 'M5', 'M6', 'M7', 'M8', 'M9', 'M13'],
     lighthouse: { performance: 70, accessibility: 95 },
     resume: { file: '/Aegon-Strahlend-Resume.pdf', download: '.dlCv' },
     mustLinkTo: ['onigloo/', 'outcortex/'],
     analyticsClick: { selector: 'a[href^="mailto:"]', target: 'email' },
+    player: { button: '#pp', seek: '#seek', startHoldMs: 7000, movingAt: '#journey', freeFrom: '#work', demoButtons: '#backend .req', clickTarget: '#backend .req', sideStrip: '#nav', sideStripAt: '#today' },
   },
   {
     path: '/onigloo/',
@@ -86,6 +99,24 @@ const SITE_PAGES = [
     demoBanner: true,
   },
   {
+    path: '/shop/',
+    checks: ['M4', 'M5', 'M6', 'M7', 'M8', 'M9', 'M14', 'M15'],
+    lighthouse: { performance: 90, accessibility: 95, seo: 95 },
+    demoBanner: { selector: '.demo', pattern: 'demonstração' },
+    seo: { origin: 'https://vtvdevcoder.github.io', sitemap: '/shop/sitemap.xml', productPath: '^/shop/p/', noindex: ['/shop/cart/', '/shop/checkout/', '/shop/order/', '/shop/login/', '/shop/account/', '/shop/favorites/', '/shop/search/'] },
+    flow: { data: '/shop/data/products.json', login: 'login/', product: 'p/vestido-midi-mare/', cart: 'cart/', checkout: 'checkout/', account: 'account/', category: 'c/vestidos/', size: 'M', filterSizes: ['PP', 'M'] },
+  },
+  {
+    path: '/shop/c/vestidos/',
+    checks: ['M4', 'M5', 'M6', 'M7', 'M8'],
+    lighthouse: { performance: 90, accessibility: 95, seo: 95 },
+  },
+  {
+    path: '/shop/p/vestido-midi-mare/',
+    checks: ['M4', 'M5', 'M6', 'M7', 'M8'],
+    lighthouse: { performance: 90, accessibility: 95, seo: 95 },
+  },
+  {
     path: '/outcortex/',
     checks: ['M4', 'M5', 'M6', 'M7', 'M8', 'M9'],
     lighthouse: { performance: 70, accessibility: 95 },
@@ -96,7 +127,7 @@ function fixturePage(name, overrides = {}) {
   return {
     path: `/tests/fixtures/${name}/`,
     checks: ALL_CHECKS,
-    lighthouse: { performance: 90, accessibility: 95 },
+    lighthouse: { performance: 90, accessibility: 95, seo: 90 },
     projectSelector: '#work',
     resume: { file: '/Aegon-Strahlend-Resume.pdf', download: '#dl' },
     mustLinkTo: [],
@@ -109,7 +140,7 @@ function fixturePage(name, overrides = {}) {
 // Each negative fixture breaks exactly the check named; `good` must pass all
 // but M10 and M11, which `prefs` covers (it loads the real site.css and i18n.js).
 const SELF_TESTS = [
-  { page: fixturePage('good'), only: ALL_CHECKS.filter((c) => !['M10', 'M11', 'M12'].includes(c)), expect: 'pass' },
+  { page: fixturePage('good'), only: ALL_CHECKS.filter((c) => !['M10', 'M11', 'M12', 'M13', 'M14', 'M15'].includes(c)), expect: 'pass' },
   { page: fixturePage('prefs'), only: ['M10', 'M11'], expect: 'pass' },
   { page: fixturePage('prefs-untagged-text'), only: ['M10'], expect: 'fail' },
   { page: fixturePage('prefs-accent'), only: ['M11'], expect: 'fail' },
@@ -135,8 +166,25 @@ const SELF_TESTS = [
   },
   // Served from a root without 404.html: only the custom-404 result can fail.
   { page: fixturePage('no-404', { path: '/', resume: null }), root: 'tests/fixtures/no-404', only: ['M8'], expect: 'fail' },
+  ...[['good', 'pass'], ['hidden', 'fail'], ['autoplay', 'fail'], ['scroll-pauses', 'fail'], ['no-stop', 'fail'], ['no-demo', 'fail'], ['swipe-sideways', 'fail']].map(([name, expect]) => ({
+    page: fixturePage(`player/${name}`, { player: { button: '#pp', seek: '#seek', startHoldMs: 2000, movingAt: '#plain', freeFrom: '#work', demoButtons: '#backend .req', clickTarget: '#backend .req', sideStrip: '#strip' } }),
+    only: ['M13'],
+    expect,
+  })),
+  ...[['flow-good', 'pass'], ['flow-no-persist', 'fail'], ['flow-bad-total', 'fail'], ['flow-no-items', 'fail'], ['flow-bad-filter', 'fail']].map(([name, expect]) => ({
+    page: fixturePage(`shop/${name}`, { flow: { data: '/shop/data/products.json', login: 'login/', product: 'p/vestido-midi-mare/', cart: 'cart/', checkout: 'checkout/', account: 'account/', category: 'c/vestidos/', size: 'M', filterSizes: ['PP', 'M'] } }),
+    only: ['M15'],
+    expect,
+  })),
+  ...[['seo-good', 'pass'], ['seo-bad', 'fail']].map(([name, expect]) => ({
+    page: fixturePage(`shop/${name}`, { seo: { origin: 'https://vtvdevcoder.github.io', sitemap: `/tests/fixtures/shop/${name}/sitemap.xml`, productPath: '/p/', noindex: [`/tests/fixtures/shop/${name}/cart/`] } }),
+    only: ['M14'],
+    expect,
+  })),
+  { page: fixturePage('no-seo', { lighthouse: { performance: 0, accessibility: 0, seo: 95 } }), only: ['M4'], expect: 'fail' },
   { page: fixturePage('no-analytics'), only: ['M9'], expect: 'fail' },
   { page: fixturePage('leaky-analytics'), only: ['M9'], expect: 'fail' },
+  { page: fixturePage('flat-depth'), only: ['M9'], expect: 'fail' },
 ];
 
 // ---------------------------------------------------------------- utilities
@@ -295,8 +343,11 @@ function runLighthouseOnce(url) {
   const out = path.join(os.tmpdir(), `lh-${process.pid}-${Date.now()}.json`);
   const local = path.join(ROOT, 'node_modules', '.bin', 'lighthouse');
   const [cmd, pre] = fs.existsSync(local) ? [local, []] : ['npx', ['-y', `lighthouse@${LIGHTHOUSE_VERSION}`]];
-  const args = [...pre, url, '--quiet', '--only-categories=performance,accessibility', '--form-factor=mobile',
+  const args = [...pre, url, '--quiet', '--only-categories=performance,accessibility,seo', '--form-factor=mobile',
     '--chrome-flags=--headless=new --no-sandbox', '--output=json', `--output-path=${out}`];
+  // robots.txt keeps /tests/ out of search engines, so fixtures would always lose
+  // the "page is crawlable" audit; every other SEO audit still applies to them.
+  if (new URL(url).pathname.startsWith('/tests/')) args.push('--skip-audits=is-crawlable');
   return new Promise((resolve, reject) => {
     const child = spawn(cmd, args, { env: { ...process.env, CHROME_PATH: chromium.executablePath() }, stdio: ['ignore', 'ignore', 'pipe'] });
     let stderr = '';
@@ -308,6 +359,7 @@ function runLighthouseOnce(url) {
       resolve({
         performance: Math.round(report.categories.performance.score * 100),
         accessibility: Math.round(report.categories.accessibility.score * 100),
+        seo: Math.round(report.categories.seo.score * 100),
       });
     });
   });
@@ -316,7 +368,7 @@ function runLighthouseOnce(url) {
 async function checkLighthouse(ctx) { // M4
   const runs = [];
   for (let i = 0; i < ctx.args.lhRuns; i += 1) runs.push(await runLighthouseOnce(ctx.url));
-  return ['performance', 'accessibility'].map((category) => {
+  return ['performance', 'accessibility', 'seo'].filter((c) => ctx.config.lighthouse[c] !== undefined).map((category) => {
     const score = median(runs.map((r) => r[category]));
     const limit = ctx.config.lighthouse[category];
     return { viewport: `mobile ${category}`, pass: score >= limit, value: `${score} (runs: ${runs.map((r) => r[category]).join(', ')})`, limit: `≥ ${limit}` };
@@ -517,8 +569,9 @@ async function checkRegressions(ctx) { // M8
   }
 
   if (ctx.config.demoBanner) {
-    const text = await page.locator('.demo-banner').first().textContent({ timeout: 2000 }).catch(() => '');
-    results.push({ viewport: 'demo banner', pass: /not the real onigloo/i.test(text), value: text ? `"${text.trim()}"` : 'missing', limit: 'visible warning' });
+    const banner = ctx.config.demoBanner === true ? { selector: '.demo-banner', pattern: 'not the real onigloo' } : ctx.config.demoBanner;
+    const text = await page.locator(banner.selector).first().textContent({ timeout: 2000 }).catch(() => '');
+    results.push({ viewport: 'demo banner', pass: new RegExp(banner.pattern, 'i').test(text), value: text ? `"${text.trim()}"` : 'missing', limit: 'visible warning' });
   }
 
   if (ctx.config.notFound) {
@@ -588,6 +641,19 @@ async function checkAnalytics(ctx) { // M9
     }, click.selector);
   }
   const beacons = await page.evaluate(() => window.__beacons);
+
+  // Depth: 1 on arrival, +1 after a link inside the site, kept on reload, 1 again
+  // in a new tab that arrives from outside.
+  const viewDepth = async (p) => (await p.evaluate(() => window.__beacons)).find((b) => /"type":"view"/.test(b.body));
+  const depthOf = (b) => { try { return JSON.parse(b.body).depth; } catch { return undefined; } };
+  const plain = new URL(ctx.url).href;
+  await page.goto(plain, { waitUntil: 'load', referer: plain });
+  const second = depthOf(await viewDepth(page));
+  await page.reload({ waitUntil: 'load' });
+  const reloaded = depthOf(await viewDepth(page));
+  const tab = await context.newPage();
+  await tab.goto(plain, { waitUntil: 'load', referer: 'https://www.instagram.com/' });
+  const fresh = depthOf(await viewDepth(tab));
   await context.close();
 
   const events = beacons.map((b) => { try { return { url: b.url, data: JSON.parse(b.body) }; } catch { return { url: b.url, data: null }; } });
@@ -600,6 +666,10 @@ async function checkAnalytics(ctx) { // M9
   row('tag removed from URL', !/[?&]src=/.test(urlAfter), urlAfter.replace(/^https?:\/\/[^/]+/, ''), 'no src= left');
   const extra = [...new Set(events.flatMap((e) => (e.data ? Object.keys(e.data) : ['<invalid JSON>'])).filter((k) => !ANALYTICS_KEYS.includes(k)))];
   row('no extra data', extra.length === 0, extra.length ? `extra fields: ${extra.join(', ')}` : 'only allowed fields', ANALYTICS_KEYS.join(','));
+  const first = events.find((e) => e.data?.type === 'view')?.data?.depth;
+  const depths = [first, second, reloaded, fresh];
+  row('page depth', String(depths) === '1,2,2,1' && events.every((e) => e.data?.depth === first),
+    `arrival ${first}, next page ${second}, reload ${reloaded}, new tab ${fresh}`, '1, 2, 2, 1');
   if (click) row(`click on ${click.selector}`, events.some((e) => e.data?.type === 'click' && e.data.target === click.target), `target ${click.target}`, 'present');
   return rows;
 }
@@ -756,6 +826,474 @@ async function checkAlignment(ctx) { // M12
   return rows;
 }
 
+// M13: the story player. The page up to the free zone is one video: the play
+// button is always on screen, the page starts paused, Play or any scroll starts
+// the video (scrolling never moves the page itself there), a click on a control
+// pauses it, it clicks the demo buttons in turn, it stops at the free zone, the
+// free zone scrolls natively and the seek bar jumps.
+async function checkPlayer(ctx) { // M13
+  const cfg = ctx.config.player;
+  if (!cfg) return [{ viewport: '-', pass: false, value: 'page has no player config', limit: 'config' }];
+  const rows = [];
+  const state = (page) => page.evaluate((sel) => document.querySelector(sel)?.dataset.state ?? 'missing', cfg.button);
+  const scrollYOf = (page) => page.evaluate(() => scrollY);
+  const topOf = (page, sel) => page.evaluate((sel) => document.querySelector(sel).getBoundingClientRect().top + scrollY, sel);
+  const jump = (page, y) => page.evaluate((y) => scrollTo({ top: y, behavior: 'instant' }), y);
+  const ensure = async (page, want) => { if ((await state(page)) !== want) await page.click(cfg.button, { force: true }); };
+  const watchScroll = (page, ms) => page.evaluate((ms) => new Promise((resolve) => {
+    const ys = []; const t0 = performance.now();
+    const tick = () => { ys.push(scrollY); if (performance.now() - t0 < ms) requestAnimationFrame(tick); else resolve(ys); };
+    tick();
+  }), ms);
+  // A point the visitor could scroll over that is not a control or the player.
+  const freePoint = (page) => page.evaluate((btn) => {
+    const player = document.querySelector(btn).parentElement;
+    for (let y = innerHeight * 0.3; y < innerHeight * 0.7; y += 20) {
+      for (let x = 10; x < innerWidth - 10; x += 20) {
+        const el = document.elementFromPoint(x, y);
+        if (el && !player.contains(el) && !el.closest('a,button,input,select,textarea,label,summary,canvas')) return { x, y };
+      }
+    }
+    return { x: 10, y: innerHeight / 2 };
+  }, cfg.button);
+  const swipe = async (page, pt, dy) => { // a one-finger swipe; dy > 0 scrolls down
+    const cdp = await page.context().newCDPSession(page);
+    const at = (y) => [{ x: pt.x, y }];
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: at(pt.y) });
+    for (let i = 1; i <= 5; i += 1) await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: at(pt.y - (dy * i) / 5) });
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    await cdp.detach();
+  };
+
+  for (const vp of Object.keys(VIEWPORTS)) {
+    const row = (name, pass, value, limit) => rows.push({ viewport: `${vp} ${name}`, pass, value, limit });
+
+    // 1. Always visible, uncovered and big enough, from the top to the end.
+    {
+      const { context, page } = await openPage(ctx.browser, ctx.url, vp);
+      const max = await page.evaluate(() => document.documentElement.scrollHeight - innerHeight);
+      const bad = [];
+      let smallest = Infinity;
+      for (let i = 0; i < LIMITS.playerPositions; i += 1) {
+        const frac = i / (LIMITS.playerPositions - 1);
+        await jump(page, Math.round(max * frac));
+        await page.waitForTimeout(250);
+        const r = await page.evaluate((sel) => {
+          const el = document.querySelector(sel);
+          if (!el) return { ok: false, why: 'missing' };
+          const b = el.getBoundingClientRect();
+          const size = Math.min(b.width, b.height);
+          if (!el.checkVisibility({ opacityProperty: true, visibilityProperty: true })) return { ok: false, why: 'hidden', size };
+          if (b.top < 0 || b.left < 0 || b.bottom > innerHeight || b.right > innerWidth) return { ok: false, why: 'off screen', size };
+          const hit = document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2);
+          if (!hit || !(hit === el || el.contains(hit))) return { ok: false, why: `covered by ${hit ? hit.tagName.toLowerCase() + (hit.id ? '#' + hit.id : '') : 'nothing'}`, size };
+          return { ok: true, size };
+        }, cfg.button);
+        if (r.size !== undefined) smallest = Math.min(smallest, r.size);
+        if (!r.ok) bad.push(`${Math.round(frac * 100)}%: ${r.why}`);
+      }
+      await context.close();
+      row('button visible', bad.length === 0, bad.length ? bad.join('; ') : `visible and on top at ${LIMITS.playerPositions} positions`, '0 failing positions');
+      row('button size', smallest >= LIMITS.playerMinPx, `${Number.isFinite(smallest) ? Math.round(smallest) : '-'} px`, `≥ ${LIMITS.playerMinPx} px`);
+    }
+
+    // 2. Starts paused, with and without reduced motion.
+    for (const reduced of [false, true]) {
+      const context = await ctx.browser.newContext({ ...VIEWPORTS[vp], reducedMotion: reduced ? 'reduce' : 'no-preference' });
+      const page = await context.newPage();
+      await page.goto(ctx.url, { waitUntil: 'load' });
+      await page.waitForTimeout(LIMITS.idleMs);
+      const y = await scrollYOf(page);
+      const st = await state(page);
+      await context.close();
+      row(`starts paused${reduced ? ' (reduced motion)' : ''}`, y === 0 && st === 'paused', `scrollY ${Math.round(y)}, state ${st} after ${LIMITS.idleMs} ms`, 'scrollY 0, paused');
+    }
+
+    const { context, page } = await openPage(ctx.browser, ctx.url, vp);
+
+    // 3. Play from the top moves the page within the first stage's clock.
+    {
+      await jump(page, 0);
+      const limit = cfg.startHoldMs + LIMITS.startSlackMs;
+      await page.click(cfg.button);
+      const started = Date.now();
+      let moved = null;
+      while (Date.now() - started < limit + 2000) {
+        if ((await scrollYOf(page)) > 0) { moved = Date.now() - started; break; }
+        await sleep(50);
+      }
+      row('play moves the page', moved !== null && moved <= limit, moved === null ? 'did not move' : `moved after ${moved} ms`, `≤ ${limit} ms`);
+    }
+
+    // 4. Inside the video, scrolling starts (or keeps) playback instead of moving the page.
+    const inputs = ['wheel down', 'wheel up', 'key ArrowDown', ...(vp === 'mobile' ? ['swipe up'] : [])];
+    for (const input of inputs) {
+      await ensure(page, 'paused');
+      const start = await topOf(page, cfg.movingAt);
+      await jump(page, start + 200);
+      await page.waitForTimeout(150);
+      const pt = await freePoint(page);
+      await page.mouse.move(pt.x, pt.y);
+      const y0 = await scrollYOf(page);
+      const t0 = Date.now();
+      if (input === 'wheel down') await page.mouse.wheel(0, LIMITS.scrollInputPx);
+      else if (input === 'wheel up') await page.mouse.wheel(0, -LIMITS.scrollInputPx);
+      else if (input === 'swipe up') await swipe(page, pt, LIMITS.scrollInputPx);
+      else await page.keyboard.press('ArrowDown');
+      await page.waitForTimeout(LIMITS.pauseMs);
+      const st = await state(page);
+      const y1 = await scrollYOf(page);
+      const t1 = Date.now();
+      await page.waitForTimeout(500);
+      const rate = ((await scrollYOf(page)) - y1) / (Date.now() - t1); // the video's own speed, px/ms
+      // What the input itself moved: the displacement minus the video's motion meanwhile
+      // (a simulated swipe takes a few hundred ms while the video already runs).
+      const jumpPx = Math.abs(y1 - y0 - rate * (t1 - t0));
+      await page.waitForTimeout(Math.max(0, 1000 - (Date.now() - t0)));
+      const advanced = (await scrollYOf(page)) - y0;
+      row(`${input} plays`, st === 'playing' && jumpPx <= LIMITS.scrollJumpPx && advanced >= LIMITS.playAdvancePx,
+        `state ${st} after ${LIMITS.pauseMs} ms, input moved the page ${Math.round(jumpPx)} px, ${Math.round(advanced)} px after 1 s`,
+        `playing, ≤ ${LIMITS.scrollJumpPx} px, ≥ ${LIMITS.playAdvancePx} px`);
+    }
+
+    // 4b. On touch screens a sideways swipe on a strip inside the video scrolls the strip, not the video.
+    if (vp === 'mobile' && cfg.sideStrip) {
+      await ensure(page, 'paused');
+      await jump(page, (await topOf(page, cfg.sideStripAt ?? cfg.movingAt)) + 200);
+      await page.waitForTimeout(900); // the strip may fade in
+      const strip = await page.evaluate((sel) => { const el = document.querySelector(sel); const r = el.getBoundingClientRect(); return { x: r.left + r.width * 0.8, y: r.top + r.height / 2, left: el.scrollLeft, room: el.scrollWidth - el.clientWidth }; }, cfg.sideStrip);
+      const y0 = await scrollYOf(page);
+      const cdp = await page.context().newCDPSession(page);
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: strip.x, y: strip.y }] });
+      for (let i = 1; i <= 8; i += 1) await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: strip.x - 25 * i, y: strip.y }] });
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+      await cdp.detach();
+      await page.waitForTimeout(600);
+      const left = await page.evaluate((sel) => document.querySelector(sel).scrollLeft, cfg.sideStrip);
+      const st = await state(page);
+      const moved = Math.abs((await scrollYOf(page)) - y0);
+      row('sideways swipe scrolls the strip', strip.room > 0 && left - strip.left >= 50 && st === 'paused' && moved <= 1,
+        strip.room > 0 ? `strip moved ${Math.round(left - strip.left)} px, page moved ${Math.round(moved)} px, state ${st}` : `${cfg.sideStrip} cannot scroll sideways`,
+        '≥ 50 px, page still, paused');
+    }
+
+    // 5. A click on a control pauses at once and the page holds still.
+    {
+      await ensure(page, 'paused');
+      const y = await page.evaluate((sel) => { const r = document.querySelector(sel).getBoundingClientRect(); return r.top + r.height / 2 + scrollY - innerHeight * 0.6; }, cfg.clickTarget);
+      await jump(page, y);
+      await page.waitForTimeout(150);
+      await page.click(cfg.button, { force: true });
+      await page.waitForTimeout(300);
+      const c = await page.evaluate((sel) => { const r = document.querySelector(sel).getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }, cfg.clickTarget);
+      const was = await state(page);
+      await page.mouse.click(c.x, c.y);
+      await page.waitForTimeout(LIMITS.pauseMs);
+      const st = await state(page);
+      const ys = await watchScroll(page, LIMITS.stillMs);
+      const drift = Math.max(...ys) - Math.min(...ys);
+      row('click on a control pauses', was === 'playing' && st === 'paused' && drift <= 1, `was ${was}; state ${st} after ${LIMITS.pauseMs} ms, then moved ${Math.round(drift)} px in ${LIMITS.stillMs} ms`, 'paused, ≤ 1 px');
+    }
+
+    // 6. The video clicks each demo button in order, each visibly pressed, while it is on screen.
+    {
+      await ensure(page, 'paused');
+      const first = await topOf(page, cfg.demoButtons);
+      await jump(page, Math.max(0, first - (await page.evaluate(() => innerHeight))));
+      await page.waitForTimeout(150);
+      await page.evaluate((sel) => {
+        window.__m13 = [];
+        document.querySelectorAll(sel).forEach((b, i) => b.addEventListener('click', () => {
+          const r = b.getBoundingClientRect();
+          window.__m13.push({ i, pressed: b.classList.contains('pressed'), onScreen: r.top >= 0 && r.bottom <= innerHeight });
+        }));
+      }, cfg.demoButtons);
+      const count = await page.evaluate((sel) => document.querySelectorAll(sel).length, cfg.demoButtons);
+      await page.click(cfg.button, { force: true });
+      const started = Date.now();
+      let clicks = [];
+      while (Date.now() - started < LIMITS.demoMs) {
+        clicks = await page.evaluate(() => window.__m13);
+        if (clicks.length >= count) break;
+        await sleep(200);
+      }
+      const inOrder = clicks.length === count && count > 0 && clicks.every((c, k) => c.i === k);
+      const ok = inOrder && clicks.every((c) => c.pressed && c.onScreen);
+      row('demo buttons clicked', ok, `${clicks.length}/${count} clicked${clicks.length ? ` (order ${clicks.map((c) => c.i).join(',')}, pressed ${clicks.filter((c) => c.pressed).length}, on screen ${clicks.filter((c) => c.onScreen).length})` : ''}`, `all ${count || 'demo'} in order, pressed, on screen, ≤ ${LIMITS.demoMs / 1000} s`);
+    }
+
+    // 7. The video stops with the free zone at the top, and stays there.
+    {
+      await ensure(page, 'paused');
+      const free = await topOf(page, cfg.freeFrom);
+      const h = await page.evaluate(() => innerHeight);
+      await jump(page, free - h * 0.5);
+      await page.waitForTimeout(150);
+      await page.click(cfg.button, { force: true });
+      for (let i = 0; i < 20 && (await state(page)) !== 'playing'; i += 1) await sleep(50); // the state shows on the next frame
+      const limit = 2500 + LIMITS.startSlackMs;
+      const started = Date.now();
+      let stopped = null;
+      while (Date.now() - started < limit + 4000) {
+        if ((await state(page)) === 'paused') { stopped = Date.now() - started; break; }
+        await sleep(50);
+      }
+      await page.waitForTimeout(200);
+      const top = await page.evaluate((sel) => document.querySelector(sel).getBoundingClientRect().top, cfg.freeFrom);
+      const ys = await watchScroll(page, LIMITS.stillMs);
+      const drift = Math.max(...ys) - Math.min(...ys);
+      row('video stops at the free zone', stopped !== null && stopped <= limit && Math.abs(top) <= 2 && drift <= 1,
+        stopped === null ? `still playing after ${limit + 4000} ms, ${cfg.freeFrom} top ${Math.round(top)} px` : `stopped after ${stopped} ms with ${cfg.freeFrom} top at ${Math.round(top)} px, then moved ${Math.round(drift)} px`,
+        `≤ ${limit} ms, ± 2 px, still`);
+    }
+
+    // 8. In the free zone the wheel scrolls the page natively.
+    {
+      await ensure(page, 'paused');
+      const free = await topOf(page, cfg.freeFrom);
+      const h = await page.evaluate(() => innerHeight);
+      await jump(page, free + h * 0.5);
+      await page.waitForTimeout(200);
+      const pt = await freePoint(page);
+      await page.mouse.move(pt.x, pt.y);
+      const y0 = await scrollYOf(page);
+      await page.mouse.wheel(0, 200);
+      await page.waitForTimeout(500);
+      const moved = (await scrollYOf(page)) - y0;
+      const st = await state(page);
+      row('free zone scrolls', moved >= 150 && st === 'paused', `a 200 px wheel moved the page ${Math.round(moved)} px, state ${st}`, '≥ 150 px, paused');
+    }
+
+    // 9. Clicking the middle of the bar seeks to the middle of the page.
+    {
+      await ensure(page, 'paused');
+      const box = await page.locator(cfg.seek).boundingBox();
+      await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+      await page.waitForTimeout(300);
+      const frac = await page.evaluate(() => scrollY / (document.documentElement.scrollHeight - innerHeight));
+      row('seek to 50%', Math.abs(frac - 0.5) <= LIMITS.seekTolerance, `landed at ${round(frac * 100)}%`, `50% ± ${LIMITS.seekTolerance * 100}%`);
+    }
+    await context.close();
+  }
+  return rows;
+}
+
+// ---------------------------------------------------------------- shop checks
+
+function fetchText(url) {
+  return new Promise((resolve) => {
+    http.get(url, (res) => {
+      let body = '';
+      res.setEncoding('utf8');
+      res.on('data', (d) => { body += d; });
+      res.on('end', () => resolve({ status: res.statusCode, body, location: res.headers.location }));
+    }).on('error', () => resolve({ status: 0, body: '' }));
+  });
+}
+const attr = (tag, name) => (tag.match(new RegExp(`\\s${name}="([^"]*)"`, 'i')) ?? [])[1];
+const decodeHtml = (s) => s.replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
+
+// M14: the shop is built to be indexed. Crawls every internal link under the
+// shop's root from the static HTML (what a crawler sees, no JavaScript).
+async function checkShopSeo(ctx) { // M14
+  const cfg = ctx.config.seo;
+  if (!cfg) return [{ viewport: '-', pass: false, value: 'page has no seo config', limit: 'config' }];
+  const base = new URL(ctx.url).origin;
+  const root = new URL(ctx.url).pathname;
+  const seen = new Map();
+  const queue = [root];
+  while (queue.length && seen.size < 400) {
+    const p = queue.shift();
+    if (seen.has(p)) continue;
+    let res = await fetchText(base + p);
+    if (res.status === 301 && res.location) res = await fetchText(base + res.location);
+    const page = { status: res.status, html: res.body };
+    seen.set(p, page);
+    if (res.status !== 200 || !/<html/i.test(res.body)) continue;
+    for (const [, href] of res.body.matchAll(/<a\s[^>]*href="([^"#]*)(?:#[^"]*)?"/gi)) {
+      if (!href) continue;
+      const u = new URL(decodeHtml(href), base + p);
+      if (u.origin !== base || !u.pathname.startsWith(root) || u.search) continue;
+      if (!seen.has(u.pathname)) queue.push(u.pathname);
+    }
+  }
+  const rows = [];
+  const row = (name, bad, limit, detail = bad) => rows.push({ viewport: name, pass: bad.length === 0, value: bad.length ? `${bad.length} problems` : 'ok', limit, detail: detail.slice(0, 10) });
+
+  const broken = [...seen].filter(([, v]) => v.status !== 200).map(([p, v]) => `${p} → ${v.status}`);
+  row('internal links answer 200', broken, `0 of ${seen.size} links broken`);
+
+  const pages = [...seen].filter(([, v]) => v.status === 200 && /<html/i.test(v.html)).map(([p, v]) => {
+    const h = v.html;
+    const head = h.slice(0, h.indexOf('</head>') + 1 || undefined);
+    const metaDesc = head.match(/<meta\s+name="description"[^>]*>/i)?.[0];
+    const robots = head.match(/<meta\s+name="robots"[^>]*>/i)?.[0];
+    const canon = head.match(/<link\s+rel="canonical"[^>]*>/i)?.[0];
+    const ld = [...h.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) => { try { return JSON.parse(m[1]); } catch { return { invalid: true }; } });
+    return {
+      p, h,
+      title: decodeHtml(head.match(/<title>([^<]*)<\/title>/i)?.[1] ?? ''),
+      desc: metaDesc ? decodeHtml(attr(metaDesc, 'content') ?? '') : '',
+      noindex: !!robots && /noindex/i.test(attr(robots, 'content') ?? ''),
+      canonical: canon ? attr(canon, 'href') : null,
+      h1: (h.match(/<h1[\s>]/gi) ?? []).length,
+      lang: /<html[^>]*\slang="[a-z]{2}/i.test(h),
+      ld,
+      imgsWithoutAlt: (h.match(/<img\b(?![^>]*\salt=)[^>]*>/gi) ?? []).length,
+    };
+  });
+  const indexable = pages.filter((x) => !x.noindex);
+  const count = (key) => indexable.reduce((m, x) => m.set(x[key], (m.get(x[key]) ?? 0) + 1), new Map());
+  const titles = count('title');
+  const descs = count('desc');
+  row('titles: present, ≤ 60 chars, unique', indexable.filter((x) => !x.title || x.title.length > 60 || titles.get(x.title) > 1).map((x) => `${x.p}: "${x.title}" (${x.title.length})`), 'every indexable page');
+  row('descriptions: 50–160 chars, unique', indexable.filter((x) => x.desc.length < 50 || x.desc.length > 160 || descs.get(x.desc) > 1).map((x) => `${x.p}: ${x.desc.length} chars`), 'every indexable page');
+  row('canonical is the page itself', indexable.filter((x) => !x.canonical || new URL(x.canonical).pathname !== x.p || (cfg.origin && !x.canonical.startsWith(cfg.origin))).map((x) => `${x.p}: ${x.canonical}`), `absolute ${cfg.origin ?? ''} URL`);
+  row('one h1 and a lang', indexable.filter((x) => x.h1 !== 1 || !x.lang).map((x) => `${x.p}: ${x.h1} h1, lang ${x.lang}`), 'every indexable page');
+  row('images have alt', pages.filter((x) => x.imgsWithoutAlt).map((x) => `${x.p}: ${x.imgsWithoutAlt} without alt`), '0 images without alt');
+
+  const productPages = indexable.filter((x) => new RegExp(cfg.productPath).test(x.p));
+  const ldProblems = [];
+  for (const x of productPages) {
+    const prod = x.ld.find((o) => o['@type'] === 'Product');
+    const crumbs = x.ld.find((o) => o['@type'] === 'BreadcrumbList');
+    const missing = !prod ? ['Product'] : ['name', 'image', 'description', 'sku', 'brand'].filter((k) => !prod[k]);
+    const offer = prod?.offers;
+    if (prod && !(offer && Number(offer.price) > 0 && offer.priceCurrency && /schema\.org\/(InStock|OutOfStock|PreOrder)/.test(offer.availability ?? ''))) missing.push('offers (price, currency, availability)');
+    if (!crumbs) missing.push('BreadcrumbList');
+    if (missing.length) ldProblems.push(`${x.p}: missing ${missing.join(', ')}`);
+  }
+  if (!productPages.length) ldProblems.push(`no page matches ${cfg.productPath}`);
+  row(`product structured data (${productPages.length} pages)`, ldProblems, 'Product with offers + BreadcrumbList');
+
+  const sm = await fetchText(base + cfg.sitemap);
+  const listed = sm.status === 200 ? [...sm.body.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => new URL(m[1]).pathname) : [];
+  const sitemapBad = [];
+  if (sm.status !== 200) sitemapBad.push(`${cfg.sitemap} → ${sm.status}`);
+  for (const x of indexable) if (!listed.includes(x.p)) sitemapBad.push(`indexable but not listed: ${x.p}`);
+  for (const p of listed) {
+    const page = pages.find((x) => x.p === p);
+    if (!page) { const r = await fetchText(base + p); sitemapBad.push(`listed but ${r.status === 200 ? 'not linked from the shop' : `answers ${r.status}`}: ${p}`); } else if (page.noindex) sitemapBad.push(`listed but noindex: ${p}`);
+  }
+  row(`sitemap lists exactly the indexable pages (${listed.length})`, sitemapBad, `${indexable.length} indexable pages`);
+
+  const mustHide = [];
+  for (const p of cfg.noindex ?? []) { // pages reached only by forms or scripts are fetched directly
+    const x = pages.find((y) => y.p === p);
+    const html = x ? x.h : (await fetchText(base + p)).body;
+    const robots = html.slice(0, html.indexOf('</head>')).match(/<meta\s+name="robots"[^>]*>/i)?.[0];
+    if (!robots || !/noindex/i.test(attr(robots, 'content') ?? '')) mustHide.push(p);
+  }
+  row('private pages are noindex', mustHide.map((p) => `${p} is indexable or missing`), (cfg.noindex ?? []).join(', '));
+  return rows;
+}
+
+// M15: the shopping flow works on the visitor's device, end to end.
+async function checkShopFlow(ctx) { // M15
+  const cfg = ctx.config.flow;
+  if (!cfg) return [{ viewport: '-', pass: false, value: 'page has no flow config', limit: 'config' }];
+  const base = new URL(ctx.url);
+  const at = (p) => new URL(p, base).href;
+  const brl = (n) => n.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+  const data = JSON.parse((await fetchText(new URL(cfg.data, base).href)).body);
+  const rows = [];
+  for (const vp of Object.keys(VIEWPORTS)) {
+    const row = (name, pass, value, limit) => rows.push({ viewport: `${vp} ${name}`, pass, value, limit });
+    const context = await ctx.browser.newContext(VIEWPORTS[vp]);
+    await context.addInitScript(() => { window.open = (url) => { sessionStorage.setItem('__m15_opened', url); return null; }; }); // survives the move to the order page
+    const page = await context.newPage();
+    const errors = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+    const badge = () => page.evaluate(() => { const b = document.querySelector('[data-cart-count]'); return b && !b.hidden ? Number(b.textContent) : 0; });
+    try {
+      // Log in: name and e-mail, no password anywhere.
+      await page.goto(at(cfg.login));
+      const passwordFields = await page.locator('input[type=password]').count();
+      await page.fill('[data-login] [name=name]', 'Ana Teste');
+      await page.fill('[data-login] [name=email]', 'ana@example.com');
+      await Promise.all([page.waitForURL(/account/), page.click('[data-login] [type=submit]')]);
+      row('login shows the name', (await page.locator('[data-profile-name]').innerText()) === 'Ana Teste' && passwordFields === 0, `name shown, ${passwordFields} password fields`, 'name shown, 0 password fields');
+
+      // Add to cart from the product page.
+      await page.goto(at(cfg.product));
+      const price = Number(await page.getAttribute('[data-product]', 'data-price'));
+      const name = (await page.locator('h1').innerText()).trim();
+      await page.click(`label.chip:has(input[name=size][value="${cfg.size}"])`);
+      const t0 = Date.now();
+      await page.click('[data-add]');
+      let n = 0;
+      while (Date.now() - t0 < 2000 && (n = await badge()) !== 1) await sleep(20);
+      const ms = Date.now() - t0;
+      row('add to cart updates the count', n === 1 && ms <= 300, `count ${n} after ${ms} ms`, '1 within 300 ms');
+      await page.reload();
+      row('cart survives a reload', (await badge()) === 1, `count ${await badge()} after reload`, '1');
+
+      // Cart totals.
+      await page.goto(at(cfg.cart));
+      const sub1 = await page.locator('[data-subtotal]').innerText();
+      await page.click('[data-line-step="1"]');
+      await page.waitForTimeout(150);
+      const sub2 = await page.locator('[data-subtotal]').innerText();
+      const qty = Number(await page.inputValue('[data-line-qty]'));
+      const norm = (s) => s.replace(/\s/g, ' ');
+      row('cart total = price × qty', norm(sub1) === norm(brl(price)) && norm(sub2) === norm(brl(price * 2)) && qty === 2,
+        `qty 1: ${norm(sub1)}, qty ${qty}: ${norm(sub2)}`, `${brl(price)}, then ${brl(price * 2)}`);
+
+      // Checkout: empty required fields are refused; then the WhatsApp message carries everything.
+      await page.goto(at(cfg.checkout));
+      for (const f of ['name', 'phone', 'cep', 'street', 'number', 'district', 'city']) await page.fill(`[data-checkout] [name=${f}]`, '');
+      await page.click('[data-checkout] [type=submit]');
+      await page.waitForTimeout(300);
+      const stayed = page.url().includes('/checkout/');
+      const invalid = await page.locator('[data-checkout] [aria-invalid=true]').count();
+      row('checkout refuses empty fields', stayed && invalid >= 5, `stayed: ${stayed}, ${invalid} fields marked`, 'stays, ≥ 5 marked');
+      const fill = { name: 'Ana Teste', phone: '(48) 99999-0000', cep: '88000-000', street: 'Rua das Flores', number: '10', district: 'Centro', city: 'Florianópolis / SC' };
+      for (const [k, v] of Object.entries(fill)) await page.fill(`[data-checkout] [name=${k}]`, v);
+      const color = await page.evaluate(() => JSON.parse(localStorage.getItem('sl_cart'))?.[0]?.color);
+      await Promise.all([page.waitForURL(/order/), page.click('[data-checkout] [type=submit]')]);
+      const href = await page.getAttribute('[data-wa-link]', 'href');
+      const opened = await page.evaluate(() => sessionStorage.getItem('__m15_opened'));
+      const text = href ? decodeURIComponent(new URL(href).searchParams.get('text') ?? '') : '';
+      const sub = price * 2;
+      const ship = sub >= 299 ? 0 : 19.9;
+      const want = [name, `tam. ${cfg.size}`, `cor ${data.colors[color]?.name}`, '2×', `Total: ${brl(sub + ship)}`];
+      const missing = want.filter((w) => !norm(text).includes(norm(w)));
+      row('WhatsApp message has every item and the total', !!href && /^https:\/\/wa\.me\//.test(href) && missing.length === 0,
+        href ? (missing.length ? `missing: ${missing.join(' | ')}` : `wa.me link with ${want.length} expected parts`) : 'no WhatsApp link', want.join(' | '));
+      row('WhatsApp opens on submit', opened === href, opened ? 'opened the same link' : 'nothing opened', 'window.open(link)');
+
+      // The order is in the account; device storage holds no password; log out clears the profile.
+      const orderId = new URL(page.url()).searchParams.get('id');
+      await page.goto(at(cfg.account));
+      const listed = await page.locator(`[data-order-row="${orderId}"]`).count();
+      row('order listed in the account', listed === 1, `${listed} rows for ${orderId}`, '1');
+      const stored = await page.evaluate(() => JSON.stringify({ local: { ...localStorage }, session: { ...sessionStorage }, cookie: document.cookie }));
+      row('no password stored', !/pass(word)?|senha/i.test(stored), /pass(word)?|senha/i.test(stored) ? 'found' : `${stored.length} bytes checked`, 'none');
+      await page.click('[data-logout]');
+      await page.waitForLoadState('load');
+      const profile = await page.evaluate(() => localStorage.getItem('sl_profile'));
+      row('log out clears the profile', profile === null && await page.locator('[data-signed-out]').isVisible(), `profile ${profile === null ? 'removed' : 'kept'}`, 'removed, signed-out view');
+
+      // Category size filters show exactly the products that have the size.
+      const catSlug = cfg.category.match(/c\/([^/]+)\//)[1];
+      for (const filterSize of cfg.filterSizes) {
+        await page.goto(at(cfg.category));
+        const expected = data.products.filter((p) => p.category === catSlug && p.sizes.includes(filterSize)).map((p) => p.slug).sort();
+        if (await page.locator('[data-filter-box]:not([open]) > summary').isVisible().catch(() => false)) await page.click('[data-filter-box] > summary'); // phones: open the filters first
+        await page.click(`.filters label.chip:has(input[name=size][value="${filterSize}"])`);
+        await page.waitForTimeout(150);
+        const shown = (await page.$$eval('[data-list] .card', (cs) => cs.filter((c) => !c.hidden).map((c) => c.dataset.slug))).sort();
+        row(`size filter ${filterSize}`, JSON.stringify(shown) === JSON.stringify(expected), `${shown.length} shown: ${shown.join(', ')}`, `${expected.length}: ${expected.join(', ')}`);
+      }
+    } catch (e) {
+      row('flow', false, `stopped: ${e.message.split('\n')[0]}`, 'completes');
+    }
+    row('no page errors', errors.length === 0, errors.length ? errors.slice(0, 3).join(' | ') : '0', '0');
+    await context.close();
+  }
+  return rows;
+}
+
 const CHECKS = {
   M1: ['Page height', checkPageHeight],
   M2: ['First project position', checkFirstProject],
@@ -769,6 +1307,9 @@ const CHECKS = {
   M10: ['Theme and language', checkPrefs],
   M11: ['Tonal relief palette', checkRelief],
   M12: ['Hero alignment', checkAlignment],
+  M13: ['Story player', checkPlayer],
+  M14: ['Shop SEO structure', checkShopSeo],
+  M15: ['Shop flow', checkShopFlow],
 };
 
 // ---------------------------------------------------------------- runner
@@ -804,7 +1345,7 @@ async function main() {
   try {
     if (args.selfTest) {
       report = [];
-      for (const test of SELF_TESTS) {
+      for (const test of SELF_TESTS.filter((t) => t.only.some((c) => args.only.includes(c)))) {
         console.log(`\n# self-test ${test.page.path} expects ${test.expect.toUpperCase()} on ${test.only.join(',')}`);
         const own = test.root ? await startStaticServer(path.join(ROOT, test.root)) : null;
         const rows = await runPage(browser, own ? own.baseUrl : baseUrl, test.page, test.only, { ...args, lhRuns: 1 });
