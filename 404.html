@@ -10,14 +10,15 @@
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/site.css">
 <script>try{var t=localStorage.getItem("theme");if(t==="dark"||t==="light")document.documentElement.dataset.theme=t}catch(e){}</script>
+<script>/* TEMP owner test of a lighter dark relief; remove after the choice */if(/[?&]relevo=20\b/.test(location.search)){var e=document.createElement('style');e.textContent=':root[data-theme=dark]{--relief:#3b4864}@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--relief:#3b4864}}';document.head.appendChild(e)}</script>
 <script src="/assets/analytics.js" defer></script>
 </head>
 <body data-page="not-found">
 <header class="top">
-  <a class="mark" href="/">Aegon Strahlend</a>
+  <a class="mark" href="/" translate="no">Aegon Strahlend</a>
   <div class="tools">
     <label class="sr" for="lang" data-i18n="ui.lang">Language</label>
-    <select id="lang"><option value="en" lang="en">EN</option><option value="pt" lang="pt-BR">PT</option><option value="es" lang="es">ES</option></select>
+    <select id="lang" translate="no"><option value="en" lang="en">EN</option><option value="pt" lang="pt-BR">PT</option><option value="es" lang="es">ES</option></select>
     <button type="button" id="theme" aria-label="Use dark theme" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg></button>
   </div>
 </header>
@@ -31,7 +32,7 @@
     <li><a href="/onigloo/" data-i18n="nf.onigloo">Onigloo, portfolio copy</a></li>
     <li><a href="/outcortex/" data-i18n="nf.outcortex">OutCortex, portfolio copy</a></li>
   </ul>
-  <p class="lead" style="margin-top:28px"><span data-i18n="nf.pre">Looking for me? Write to</span> <a href="mailto:VtV.Dev@tuta.io">VtV.Dev@tuta.io</a> <span data-i18n="nf.mid">or find me on</span> <a href="https://www.instagram.com/aegon.dev/" rel="noopener">Instagram @aegon.dev</a>.</p>
+  <p class="lead" style="margin-top:28px"><span data-i18n="nf.pre">Looking for me? Write to</span> <a href="mailto:VtV.Dev@tuta.io" translate="no">VtV.Dev@tuta.io</a> <span data-i18n="nf.mid">or find me on</span> <a href="https://www.instagram.com/aegon.dev/" rel="noopener" translate="no">Instagram @aegon.dev</a>.</p>
 </main>
 <script src="/assets/i18n.js"></script>
 </body>

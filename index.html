@@ -14,12 +14,13 @@
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/site.css">
 <script>try{var t=localStorage.getItem("theme");if(t==="dark"||t==="light")document.documentElement.dataset.theme=t}catch(e){}</script>
+<script>/* TEMP owner test of a lighter dark relief; remove after the choice */if(/[?&]relevo=20\b/.test(location.search)){var e=document.createElement('style');e.textContent=':root[data-theme=dark]{--relief:#3b4864}@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--relief:#3b4864}}';document.head.appendChild(e)}</script>
 <script src="/assets/analytics.js" defer></script>
 </head>
 <body>
 <a class="skip" href="#work" data-i18n="skip">Skip to projects</a>
 <header class="top">
-  <a class="mark" href="/">Aegon Strahlend</a>
+  <a class="mark" href="/" translate="no">Aegon Strahlend</a>
   <nav aria-label="Sections" data-i18n-attr="aria-label:nav.label">
     <a href="#work" data-i18n="nav.work">Work</a>
     <a href="#servicos" data-i18n="nav.services">Services</a>
@@ -28,7 +29,7 @@
   </nav>
   <div class="tools">
     <label class="sr" for="lang" data-i18n="ui.lang">Language</label>
-    <select id="lang"><option value="en" lang="en">EN</option><option value="pt" lang="pt-BR">PT</option><option value="es" lang="es">ES</option></select>
+    <select id="lang" translate="no"><option value="en" lang="en">EN</option><option value="pt" lang="pt-BR">PT</option><option value="es" lang="es">ES</option></select>
     <button type="button" id="theme" aria-label="Use dark theme" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg></button>
   </div>
 </header>
@@ -36,11 +37,11 @@
 <main>
 <section class="hero" aria-labelledby="name">
   <div>
-    <h1 id="name">Aegon Strahlend</h1>
+    <h1 id="name" translate="no">Aegon Strahlend</h1>
     <span class="beam" aria-hidden="true"></span>
     <p class="role" data-i18n="hero.role">Full-stack developer in Santa Catarina, Brazil</p>
     <p class="pitch" data-i18n="hero.pitch">I build websites, landing pages and mobile apps, and the Python back ends that keep them running.</p>
-    <ul class="contact" aria-label="Contact" data-i18n-attr="aria-label:contact.label">
+    <ul class="contact" translate="no" aria-label="Contact" data-i18n-attr="aria-label:contact.label">
       <li><a href="mailto:VtV.Dev@tuta.io?subject=Contact%20from%20your%20portfolio" data-i18n-attr="href:mail.contact">VtV.Dev@tuta.io</a></li>
       <li><a href="https://www.linkedin.com/in/vtvdev" rel="noopener">LinkedIn</a></li>
       <li><a href="https://www.instagram.com/aegon.dev/" rel="noopener">Instagram @aegon.dev</a></li>
@@ -60,18 +61,18 @@
     <div class="projects">
       <article class="project">
         <a class="shot" href="/onigloo/" data-track="project-onigloo" tabindex="-1" aria-hidden="true"><img src="/assets/onigloo-card.webp" width="800" height="500" alt="" loading="lazy"></a>
-        <h3>Onigloo</h3>
-        <p class="kind">Client project · portfolio copy</p>
+        <h3 translate="no">Onigloo</h3>
+        <p class="kind" data-i18n="work.kind">Client project · portfolio copy</p>
         <p data-i18n="onigloo.p">Landing page for a social network about personal and professional growth, with a 3D igloo you can drag and click, built in three.js.</p>
-        <p class="stack-line">three.js, HTML, CSS, JavaScript</p>
+        <p class="stack-line" translate="no">three.js, HTML, CSS, JavaScript</p>
         <a class="open" href="/onigloo/" data-track="project-onigloo" data-i18n="onigloo.open">Open the Onigloo copy</a>
       </article>
       <article class="project">
         <a class="shot" href="/outcortex/" data-track="project-outcortex" tabindex="-1" aria-hidden="true"><img src="/assets/outcortex-card.webp" width="800" height="500" alt="" loading="lazy"></a>
-        <h3>OutCortex</h3>
-        <p class="kind">Client project · portfolio copy</p>
+        <h3 translate="no">OutCortex</h3>
+        <p class="kind" data-i18n="work.kind">Client project · portfolio copy</p>
         <p data-i18n="outcortex.p">Website for OutCortex LLC, a studio that builds custom websites and apps. Its logo becomes a real-time 3D object that reacts to the mouse.</p>
-        <p class="stack-line">three.js, WebGL, JavaScript</p>
+        <p class="stack-line" translate="no">three.js, WebGL, JavaScript</p>
         <a class="open" href="/outcortex/" data-track="project-outcortex" data-i18n="outcortex.open">Open the OutCortex copy</a>
       </article>
     </div>
@@ -103,12 +104,12 @@
       <div>
         <h3 data-i18n="hire.stack">Stack</h3>
         <dl class="skills">
-          <dt data-i18n="sk.lang">Languages</dt><dd>Python, JavaScript, TypeScript, C#, SQL</dd>
+          <dt data-i18n="sk.lang">Languages</dt><dd translate="no">Python, JavaScript, TypeScript, C#, SQL</dd>
           <dt data-i18n="sk.back">Back end</dt><dd data-i18n="sk.back.d">Django, Django REST Framework, JWT, microservices</dd>
           <dt data-i18n="sk.front">Front end</dt><dd data-i18n="sk.front.d">React, Vite, accessibility, Core Web Vitals</dd>
-          <dt data-i18n="sk.mobile">Mobile, games</dt><dd>React Native, Godot</dd>
+          <dt data-i18n="sk.mobile">Mobile, games</dt><dd translate="no">React Native, Godot</dd>
           <dt data-i18n="sk.db">Databases</dt><dd data-i18n="sk.db.d">PostgreSQL, MySQL, indexing, query tuning</dd>
-          <dt data-i18n="sk.tools">Tools</dt><dd>Docker, Git, CI/CD, Google APIs</dd>
+          <dt data-i18n="sk.tools">Tools</dt><dd translate="no">Docker, Git, CI/CD, Google APIs</dd>
         </dl>
       </div>
       <div>
@@ -140,12 +141,12 @@
 
 <footer>
   <div class="wrap">
-    <ul aria-label="Contact" data-i18n-attr="aria-label:contact.label">
-      <li><a href="mailto:VtV.Dev@tuta.io">VtV.Dev@tuta.io</a></li>
+    <ul translate="no" aria-label="Contact" data-i18n-attr="aria-label:contact.label">
+      <li><a href="mailto:VtV.Dev@tuta.io" translate="no">VtV.Dev@tuta.io</a></li>
       <li><a href="https://www.linkedin.com/in/vtvdev" rel="noopener">LinkedIn</a></li>
       <li><a href="https://www.instagram.com/aegon.dev/" rel="noopener">Instagram</a></li>
     </ul>
-    <span>© <span id="yr">2026</span> Aegon Strahlend</span>
+    <span translate="no">© <span id="yr">2026</span> Aegon Strahlend</span>
   </div>
 </footer>
 <script>document.getElementById('yr').textContent=new Date().getFullYear();</script>
