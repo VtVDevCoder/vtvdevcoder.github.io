@@ -611,7 +611,9 @@ requestAnimationFrame(frame);
 import * as THREE from 'three';
 const canvas=document.getElementById('three');
 let renderer;
-try{renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});}catch(e){document.body.classList.add('no-webgl');}
+try{renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true,failIfMajorPerformanceCaveat:true});}catch(e){document.body.classList.add('no-webgl');}
+/* software-only WebGL freezes the page: use the static fallback instead */
+if(renderer){const gl=renderer.getContext(),info=gl.getExtension('WEBGL_debug_renderer_info'),name=String(info?gl.getParameter(info.UNMASKED_RENDERER_WEBGL):gl.getParameter(gl.RENDERER));if(/SwiftShader|llvmpipe|softpipe|Software|Basic Render/i.test(name)){renderer.dispose();renderer=null;document.body.classList.add('no-webgl');}}
 if(renderer){
   renderer.setPixelRatio(Math.min(devicePixelRatio,2));
   const scene=new THREE.Scene();

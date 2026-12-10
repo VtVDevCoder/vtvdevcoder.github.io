@@ -68,6 +68,16 @@ const SITE_PAGES = [
     lighthouse: { performance: 70, accessibility: 95 },
   },
   {
+    path: '/onigloo/area.html?a=health',
+    checks: ['M5', 'M6', 'M7', 'M8'],
+  },
+  {
+    path: '/onigloo/login.html',
+    checks: ['M8'],
+    mustLinkTo: [],
+    demoBanner: true,
+  },
+  {
     path: '/outcortex/',
     checks: ['M4', 'M5', 'M6', 'M7', 'M8', 'M9'],
     lighthouse: { performance: 70, accessibility: 95 },
@@ -102,6 +112,7 @@ const SELF_TESTS = [
     page: fixturePage('broken', {
       resume: { file: '/tests/fixtures/broken/missing.pdf', download: '#dl' },
       mustLinkTo: ['onigloo/'],
+      demoBanner: true,
     }),
     only: ['M8'],
     expect: 'fail',
@@ -117,7 +128,8 @@ const SELF_TESTS = [
 function parseArgs(argv) {
   const args = { only: ALL_CHECKS, pages: null, baseUrl: null, lhRuns: 3, json: null, selfTest: false };
   for (const arg of argv) {
-    const [key, value] = arg.replace(/^--/, '').split('=');
+    const [key, ...rest] = arg.replace(/^--/, '').split('=');
+    const value = rest.join('=');
     if (key === 'only') args.only = value.split(',').map((s) => s.trim().toUpperCase());
     else if (key === 'pages') args.pages = value.split(',');
     else if (key === 'base-url') args.baseUrl = value.replace(/\/$/, '');
@@ -482,6 +494,11 @@ async function checkRegressions(ctx) { // M8
   for (const target of ctx.config.mustLinkTo ?? []) {
     const linked = await page.evaluate((t) => [...document.querySelectorAll('a[href]')].some((a) => new URL(a.href).pathname.startsWith(`/${t}`)), target);
     results.push({ viewport: `links to ${target}`, pass: linked, value: linked ? 'linked' : 'no link', limit: 'linked' });
+  }
+
+  if (ctx.config.demoBanner) {
+    const text = await page.locator('.demo-banner').first().textContent({ timeout: 2000 }).catch(() => '');
+    results.push({ viewport: 'demo banner', pass: /not the real onigloo/i.test(text), value: text ? `"${text.trim()}"` : 'missing', limit: 'visible warning' });
   }
 
   if (ctx.config.notFound) {

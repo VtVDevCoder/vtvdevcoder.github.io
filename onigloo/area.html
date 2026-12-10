@@ -60,6 +60,10 @@
 @keyframes prog{to{width:100%}}
 .others{padding:80px 0 0}
 .others h3{font-size:clamp(26px,3vw,40px);margin-bottom:24px}
+.orow-nav{display:flex;gap:10px;justify-content:flex-end;margin-bottom:8px}
+.oarrow{width:44px;height:44px;border-radius:50%;border:2px solid var(--green);background:#fff;color:var(--green);font:700 20px/1 Montserrat,sans-serif;cursor:pointer}
+.oarrow:disabled{opacity:.35;cursor:default}
+.oarrow:focus-visible,.orow:focus-visible{outline:3px solid var(--purple);outline-offset:2px}
 .orow{display:flex;gap:14px;overflow-x:auto;padding:6px 2px 16px;scroll-snap-type:x mandatory;scrollbar-width:thin}
 .oc{flex:none;scroll-snap-align:start;display:flex;align-items:center;gap:12px;background:#fff;border-radius:18px;padding:14px 18px;text-decoration:none;color:var(--green);font-weight:700;transition:transform .25s,color .25s}
 .oc:hover{transform:translateY(-4px);color:var(--purple)}
@@ -120,7 +124,7 @@
         <div class="lock"><div><b>Preview ended</b><p>Join the waitlist to watch full programs.</p><a class="btn green" href="${signup}">Join the waitlist</a></div></div></div>
     </div>
   </section>
-  ${isF ? '' : `<section class="others wrap"><h3 class="h r">Explore other areas</h3><div class="orow r">${others.map(([k, o]) => `<a class="oc" href="area.html?a=${k}"><img src="assets/${o.icon}" alt="">${o.title}</a>`).join('')}</div></section>`}`;
+  ${isF ? '' : `<section class="others wrap"><h3 class="h r">Explore other areas</h3><div class="orow-nav"><button class="oarrow" type="button" data-strip="prev" aria-controls="orow" aria-label="Previous areas">‹</button><button class="oarrow" type="button" data-strip="next" aria-controls="orow" aria-label="Next areas">›</button></div><div class="orow r" id="orow" tabindex="0" role="region" aria-label="Other areas">${others.map(([k, o]) => `<a class="oc" href="area.html?a=${k}"><img src="assets/${o.icon}" alt="">${o.title}</a>`).join('')}</div></section>`}`;
 
   const player = document.getElementById('player');
   player.querySelector('.play').addEventListener('click', () => {
@@ -136,5 +140,6 @@
   });
 })();
 </script>
+<script src="/assets/strip.js"></script>
 </body>
 </html>
