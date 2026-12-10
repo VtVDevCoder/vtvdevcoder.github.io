@@ -110,6 +110,7 @@ M5 bans **every** pinned stage on every page, vertical-only animations included.
 | 2026-12-10 | Onigloo/OutCortex labeled "Client project · portfolio copy", no link (originals are offline; owner built them). | Owner (6B). |
 | 2026-12-10 | Story section nav on mobile stays inline (no hamburger) and scrolls itself to centre the current section; M6 ignores `nav[data-follows-section]`. | Owner; a position indicator, not content moved by the scroll. |
 | 2026-12-10 | Light/dark theme and EN/PT-BR/ES on `/` and 404 only. Theme starts from the system; language from the browser's languages (no IP lookup); a toggle and a selector save the choice in localStorage. Hand-written copy, no machine translation. Supersedes the pt-BR-only services section. | Owner (1B, 2A, 3A); zero cost, no personal data. Story and client copies stay English. |
+| 2026-12-10 | Dark theme accent is blue `#4f8cff` instead of amber; light theme keeps amber. | Owner (1B): amber did not match the navy background. |
 | 2026-12-10 | Site served without Jekyll (`.nojekyll`). | A GitHub API 503 inside Jekyll failed a Pages build; the site is plain HTML. |
 | 2026-12-10 | Banner on Onigloo copy login/signup: "Portfolio demo — not the real Onigloo. Do not enter real passwords." | Owner (7A); avoids phishing flags. |
 
