@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Measures the site against the acceptance metrics M1–M8 in docs/design.md.
+// Measures the site against the acceptance metrics M1–M9 in docs/design.md.
 // Exits 1 when any check fails. `--self-test` runs every check against the
 // fixtures in tests/fixtures/ and proves each one can both pass and fail.
 //
@@ -24,7 +24,8 @@ const { chromium, devices } = require('playwright');
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const LIGHTHOUSE_VERSION = '13.8.0';
-const ALL_CHECKS = ['M1', 'M2', 'M3', 'M4', 'M5', 'M6', 'M7', 'M8'];
+const ALL_CHECKS = ['M1', 'M2', 'M3', 'M4', 'M5', 'M6', 'M7', 'M8', 'M9'];
+const ANALYTICS_KEYS = ['v', 'type', 'path', 'src', 'seconds', 'target'];
 
 const VIEWPORTS = {
   desktop: { viewport: { width: 1366, height: 768 } },
@@ -50,15 +51,16 @@ const SITE_PAGES = [
     projectSelector: '#work',
     resume: { file: '/Aegon-Strahlend-Resume.pdf', download: '.dlCv' },
     mustLinkTo: ['onigloo/', 'outcortex/'],
+    analyticsClick: { selector: 'a[href^="mailto:"]', target: 'email' },
   },
   {
     path: '/onigloo/',
-    checks: ['M4', 'M5', 'M6', 'M7', 'M8'],
+    checks: ['M4', 'M5', 'M6', 'M7', 'M8', 'M9'],
     lighthouse: { performance: 70, accessibility: 95 },
   },
   {
     path: '/outcortex/',
-    checks: ['M4', 'M5', 'M6', 'M7', 'M8'],
+    checks: ['M4', 'M5', 'M6', 'M7', 'M8', 'M9'],
     lighthouse: { performance: 70, accessibility: 95 },
   },
 ];
@@ -71,6 +73,7 @@ function fixturePage(name, overrides = {}) {
     projectSelector: '#work',
     resume: { file: '/Aegon-Strahlend-Resume.pdf', download: '#dl' },
     mustLinkTo: [],
+    analyticsClick: { selector: 'a[href^="mailto:"]', target: 'email' },
     ...overrides,
   };
 }
@@ -93,6 +96,8 @@ const SELF_TESTS = [
     only: ['M8'],
     expect: 'fail',
   },
+  { page: fixturePage('no-analytics'), only: ['M9'], expect: 'fail' },
+  { page: fixturePage('leaky-analytics'), only: ['M9'], expect: 'fail' },
 ];
 
 // ---------------------------------------------------------------- utilities
@@ -479,6 +484,53 @@ async function checkRegressions(ctx) { // M8
   return results;
 }
 
+// Replaces sendBeacon with a recorder and lets the check hide the page, so no
+// event reaches the real collector and the visible-time event can be forced.
+const ANALYTICS_INIT = `(() => {
+  window.__analyticsForce = true;
+  window.__beacons = [];
+  let state = 'visible';
+  Object.defineProperty(document, 'visibilityState', { get: () => state, configurable: true });
+  Object.defineProperty(document, 'hidden', { get: () => state === 'hidden', configurable: true });
+  window.__setVisibility = (v) => { state = v; document.dispatchEvent(new Event('visibilitychange')); };
+  navigator.sendBeacon = (url, body) => { window.__beacons.push({ url: String(url), body: String(body) }); return true; };
+})();`;
+
+async function checkAnalytics(ctx) { // M9
+  const context = await ctx.browser.newContext(VIEWPORTS.desktop);
+  await context.addInitScript(ANALYTICS_INIT);
+  await context.route(/script\.google\.com/, (route) => route.abort());
+  const page = await context.newPage();
+  const url = new URL(ctx.url);
+  url.searchParams.set('src', 'Check_Tag');
+  await page.goto(url.href, { waitUntil: 'load' });
+  await page.waitForTimeout(1500);
+  const urlAfter = page.url();
+  await page.evaluate(() => window.__setVisibility('hidden'));
+  const click = ctx.config.analyticsClick;
+  if (click) {
+    await page.evaluate((sel) => {
+      addEventListener('click', (e) => e.preventDefault());
+      document.querySelector(sel)?.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
+    }, click.selector);
+  }
+  const beacons = await page.evaluate(() => window.__beacons);
+  await context.close();
+
+  const events = beacons.map((b) => { try { return { url: b.url, data: JSON.parse(b.body) }; } catch { return { url: b.url, data: null }; } });
+  const path = new URL(ctx.url).pathname;
+  const rows = [];
+  const row = (name, pass, value, limit) => rows.push({ viewport: name, pass, value, limit });
+  row('events sent', events.length > 0 && events.every((e) => e.url.startsWith('https://')), `${events.length} events`, '≥ 1, to an https endpoint');
+  row('view event', events.some((e) => e.data?.type === 'view' && e.data.path === path && e.data.src === 'check-tag'), 'view with path and src=check-tag', 'present');
+  row('visible time', events.some((e) => e.data?.type === 'time' && e.data.seconds >= 1), 'time event with seconds ≥ 1', 'present');
+  row('tag removed from URL', !/[?&]src=/.test(urlAfter), urlAfter.replace(/^https?:\/\/[^/]+/, ''), 'no src= left');
+  const extra = [...new Set(events.flatMap((e) => (e.data ? Object.keys(e.data) : ['<invalid JSON>'])).filter((k) => !ANALYTICS_KEYS.includes(k)))];
+  row('no extra data', extra.length === 0, extra.length ? `extra fields: ${extra.join(', ')}` : 'only allowed fields', ANALYTICS_KEYS.join(','));
+  if (click) row(`click on ${click.selector}`, events.some((e) => e.data?.type === 'click' && e.data.target === click.target), `target ${click.target}`, 'present');
+  return rows;
+}
+
 const CHECKS = {
   M1: ['Page height', checkPageHeight],
   M2: ['First project position', checkFirstProject],
@@ -488,6 +540,7 @@ const CHECKS = {
   M6: ['Scroll-driven sideways motion', checkHorizontalDrift],
   M7: ['Horizontal strips', checkStrips],
   M8: ['Regressions', checkRegressions],
+  M9: ['Visit analytics', checkAnalytics],
 };
 
 // ---------------------------------------------------------------- runner

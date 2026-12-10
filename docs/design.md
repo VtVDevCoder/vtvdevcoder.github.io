@@ -86,6 +86,7 @@ Native horizontal strips already present: `/onigloo/area.html` `.orow`
 | M5 | Pinned stages | 0 sticky elements covering ≥ 50% of the viewport that stay pinned for > 0.25 screen (sticky sidebars and headers are allowed) | all |
 | M6 | Scroll-linked horizontal motion | 0 elements moving > 24 px sideways while only vertical scroll happens (animations paused) | all |
 | M7 | Horizontal strips | each has scroll-snap, visible prev/next buttons that move it, keyboard (focus + arrows) and Shift+wheel scroll | all |
+| M9 | Analytics | a visit with `?src=` sends view (path, src), visible time and contact click; tag removed from URL; no fields beyond v,type,path,src,seconds,target | all |
 | M8 | Regressions | résumé PDF downloads (> 10 KB), `/onigloo/` and `/outcortex/` return 200 with no console errors | all |
 
 Each check gets a negative-control fixture that must make it fail.
@@ -101,6 +102,12 @@ M5 bans **every** pinned stage on every page, vertical-only animations included.
 | 2026-12-10 | `#game` becomes a "video": not pinned, plays on its own time when it enters the viewport, restarts when the visitor scrolls back above it. | Owner's call; keeps the story without scroll-jacking. |
 | 2026-12-10 | Add a short pt-BR section for small local clients on `/`. | Owner wants to send the link to local clients. Exception to "English only": user-facing copy of that section only, marked `lang="pt-BR"`; code and docs stay English. |
 | 2026-12-10 | Checks run locally and in GitHub Actions. | Free on public repos; does not depend on the owner's machine. |
+| 2026-12-10 | Current `/` moves to `/story/`; new `/` sells (individuals, small businesses) and supports hiring. | Owner's call; the story is not a portfolio. |
+| 2026-12-10 | Contact in first viewport: email, LinkedIn, Instagram @aegon.dev. | Owner (1C). |
+| 2026-12-10 | Offer: websites, landing pages and mobile apps; price "on request" with a contact button. | Owner (2B, 3A). |
+| 2026-12-10 | Analytics: `assets/analytics.js` → Google Apps Script → Google Sheet (`apps-script/`). Counts visits, source, visible seconds per path and contact/résumé/share clicks. Any `?src=` value is accepted. | Owner (4A, 5A); zero cost, no cookies, no personal data. |
+| 2026-12-10 | Onigloo/OutCortex labeled "Client project · portfolio copy", no link (originals are offline; owner built them). | Owner (6B). |
+| 2026-12-10 | Banner on Onigloo copy login/signup: "Portfolio demo — not the real Onigloo. Do not enter real passwords." | Owner (7A); avoids phishing flags. |
 
 ## Check script
 
@@ -128,7 +135,4 @@ collage and ball; `/outcortex/` big marquee, hero grid lines and background.
 
 ## Open
 
-- Contact channels in the first viewport (email + LinkedIn / + Instagram / + WhatsApp).
-- `#game` video: duration, and what happens when the visitor scrolls past mid-play.
-- Project labeling: owner says Onigloo and OutCortex are real client projects and the hosted pages are copies, not the originals (earlier: "not commissioned"). Wording and link to the originals pending.
-- Content of the pt-BR section (which services are offered to local clients).
+- Owner: create the Google Sheet and send the web app URL (`apps-script/README.md`). M9 fails until then.
