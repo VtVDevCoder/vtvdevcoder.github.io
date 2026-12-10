@@ -1,6 +1,7 @@
 {
   "name": "vtvdevcoder-portfolio",
   "private": true,
+  "version": "2.0.0",
   "type": "module",
   "scripts": {
     "check": "node scripts/check-site.mjs",
