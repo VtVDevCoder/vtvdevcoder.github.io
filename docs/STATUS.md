@@ -1,6 +1,6 @@
 # Status
 
-Phase: **release** — 2.3.0 is live; next: owner publishes the portfolio carousel on Dec 11 and sends Insights 48 h after each post.
+Phase: **build** — story player (feature/story-player) measured by M13; next: owner confirms the hero/stage behaviour, merge into develop, owner tests live, release.
 
 ## Done
 - 2026-12-10: inventory, baseline, metrics M1–M8 approved (`docs/design.md`).
@@ -19,15 +19,19 @@ Phase: **release** — 2.3.0 is live; next: owner publishes the portfolio carous
 - 2026-12-10: Instagram moved to `VtVDevCoder/instagram-dev` (branch `develop`): original soundtrack in every video (-14 LUFS, silent videos fail the check), skill aims to engage and sell, `docs/for-projects.md`. This repo briefs content via `docs/instagram-brief.md`.
 - 2026-12-10: OutCortex Reel with soundtrack posted manually by the owner (decision 1A). Portfolio carousel scheduled for 2026-12-11 12:00 (decided: same slot as the Reel, so the two are comparable).
 
+- 2026-12-10: story player v2, one video up to `#work` (owner 1A–4A + "scrolling always plays"): scrolling inside the video starts it and never moves the page itself; the video clicks the 3 back-end demo buttons in turn and stops at `#work`; sideways swipes still scroll the nav. M13 28/28 on `/story/` (desktop and Pixel 7), M4 94/98, M5–M9 pass (46/46); self-test 35 OK, 0 BAD (6 player fixtures fail as they must). Bugs caught by the checks: keys ignored once Play had focus, hint under the player, video pulling the page back after an outside scroll, sideways nav swipe blocked on phones.
+
 ## Next
-1. Owner's manual tests (below).
-2. Story as a video: critique and questions before any build.
+1. Owner: test `/story/` locally or after the release (list in the session summary): Play, scroll to start, pause by clicking, demo buttons, stop at Work, seek bar.
+2. Owner's manual tests (below), then release develop → main by PR.
+
+- Next stage after the story player: demo niche online shop with WhatsApp checkout (`docs/future-ideas.md`).
 
 ## Waiting on the owner
 - Compare dark relief +0.18 (default) with +0.20 live (`?relevo=20`), then remove the TEMP switch in `index.html` and `404.html`.
 - Apps Script: paste the new `Code.gs`, run `setup()`, deploy a new version; the collector answered `error` on 2026-12-10.
 - Instagram: permalink of the OutCortex Reel; Insights export 48 h after it (reach, saves, shares, profile visits, follows, link taps, DMs); "ok" on the carousel preview.
-- Manual tests: one-notch Shift+wheel on strips in Firefox; live `/story/` after merge.
+- Manual tests: one-notch Shift+wheel on strips in Firefox; live `/story/` after merge (Play, pause by wheel/tap/key, seek bar, résumé modal).
 
 ## Settings
 - Quiet hours: off for this project (owner, 2026-12-10).
