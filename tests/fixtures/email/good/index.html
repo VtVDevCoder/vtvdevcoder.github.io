@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>M17 fixture: good</title>
+<script src="/assets/portfolio-email.js" defer></script></head>
+<body><main>
+<!-- M17 fixture (good): sends through assets/portfolio-email.js and reports errors; M17 must pass -->
+<form id="form">
+<label>Name <input id="f-name"></label><label>Email <input id="f-email" type="email"></label>
+<label>Project <textarea id="f-project"></textarea></label>
+<button type="submit">Send</button><small id="formErr"></small><p id="doneMsg"></p>
+</form></main>
+<script>
+document.getElementById('form').addEventListener('submit', (ev) => {
+  ev.preventDefault();
+  const v = (id) => document.getElementById(id).value.trim(), email = v('f-email');
+  const done = () => { document.getElementById('doneMsg').textContent = `Confirmation sent to ${email}.`; };
+  const fail = () => { document.getElementById('formErr').textContent = 'Could not send the email.'; };
+  window.portfolioEmail.send({ to: email, fromName: 'Fixture', subject: 'Thanks', lang: 'en', project: 'This fixture', body: `<p>${window.portfolioEmail.esc(v('f-project'))}</p>` })
+    .then(done).catch(fail);
+});
+</script></body></html>

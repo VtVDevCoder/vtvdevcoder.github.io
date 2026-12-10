@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Measures the site against the acceptance metrics M1–M15 in docs/design.md.
+// Measures the site against the acceptance metrics M1–M17 in docs/design.md.
 // Exits 1 when any check fails. `--self-test` runs every check against the
 // fixtures in tests/fixtures/ and proves each one can both pass and fail.
 //
@@ -26,7 +26,7 @@ const { chromium, devices } = require('playwright');
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const LIGHTHOUSE_VERSION = '13.8.0';
-const ALL_CHECKS = ['M1', 'M2', 'M3', 'M4', 'M5', 'M6', 'M7', 'M8', 'M9', 'M10', 'M11', 'M12', 'M13', 'M14', 'M15', 'M16'];
+const ALL_CHECKS = ['M1', 'M2', 'M3', 'M4', 'M5', 'M6', 'M7', 'M8', 'M9', 'M10', 'M11', 'M12', 'M13', 'M14', 'M15', 'M16', 'M17'];
 const ANALYTICS_KEYS = ['v', 'type', 'path', 'src', 'depth', 'seconds', 'target'];
 
 const VIEWPORTS = {
@@ -63,7 +63,7 @@ const LIMITS = {
 const SITE_PAGES = [
   {
     path: '/',
-    checks: ALL_CHECKS.filter((c) => !['M13', 'M14', 'M15', 'M16'].includes(c)),
+    checks: ALL_CHECKS.filter((c) => !['M13', 'M14', 'M15', 'M16', 'M17'].includes(c)),
     lighthouse: { performance: 90, accessibility: 95 },
     projectSelector: '#work',
     resume: { file: '/Aegon-Strahlend-Resume.pdf', download: '.dlCv' },
@@ -122,8 +122,9 @@ const SITE_PAGES = [
   },
   {
     path: '/outcortex/',
-    checks: ['M4', 'M5', 'M6', 'M7', 'M8', 'M9'],
+    checks: ['M4', 'M5', 'M6', 'M7', 'M8', 'M9', 'M17'],
     lighthouse: { performance: 70, accessibility: 95 },
+    contactEmail: { fill: { '#f-name': 'Ana Teste', '#f-email': 'ana@example.com', '#f-phone': '2025550123', '#f-project': 'A website for my bakery' }, submit: '#form button', done: '#doneMsg', error: '#formErr', to: 'ana@example.com', mustInclude: ['A website for my bakery', 'nothing will be charged'] },
   },
 ];
 
@@ -144,7 +145,7 @@ function fixturePage(name, overrides = {}) {
 // Each negative fixture breaks exactly the check named; `good` must pass all
 // but M10 and M11, which `prefs` covers (it loads the real site.css and i18n.js).
 const SELF_TESTS = [
-  { page: fixturePage('good'), only: ALL_CHECKS.filter((c) => !['M10', 'M11', 'M12', 'M13', 'M14', 'M15', 'M16'].includes(c)), expect: 'pass' },
+  { page: fixturePage('good'), only: ALL_CHECKS.filter((c) => !['M10', 'M11', 'M12', 'M13', 'M14', 'M15', 'M16', 'M17'].includes(c)), expect: 'pass' },
   { page: fixturePage('prefs'), only: ['M10', 'M11'], expect: 'pass' },
   { page: fixturePage('prefs-untagged-text'), only: ['M10'], expect: 'fail' },
   { page: fixturePage('prefs-accent'), only: ['M11'], expect: 'fail' },
@@ -175,9 +176,15 @@ const SELF_TESTS = [
     only: ['M13'],
     expect,
   })),
-  ...[['flow-good', 'pass'], ['flow-no-persist', 'fail'], ['flow-bad-total', 'fail'], ['flow-no-items', 'fail'], ['flow-bad-filter', 'fail']].map(([name, expect]) => ({
+  ...[['flow-good', 'pass'], ['flow-no-persist', 'fail'], ['flow-bad-total', 'fail'], ['flow-no-items', 'fail'], ['flow-bad-filter', 'fail'], ['flow-no-email', 'fail']].map(([name, expect]) => ({
     page: fixturePage(`shop/${name}`, { flow: { data: '/shop/data/products.json', login: 'login/', product: 'p/vestido-midi-mare/', cart: 'cart/', checkout: 'checkout/', account: 'account/', category: 'c/vestidos/', size: 'M', filterSizes: ['PP', 'M'] } }),
     only: ['M15'],
+    expect,
+  })),
+  // Minimal contact forms: one sends through assets/portfolio-email.js, the others drop the footer or the error.
+  ...[['good', 'pass'], ['no-footer', 'fail'], ['silent-error', 'fail']].map(([name, expect]) => ({
+    page: fixturePage(`email/${name}`, { contactEmail: { fill: { '#f-name': 'Ana Teste', '#f-email': 'ana@example.com', '#f-project': 'A website for my bakery' }, submit: '#form button', done: '#doneMsg', error: '#formErr', to: 'ana@example.com', mustInclude: ['A website for my bakery', 'nothing will be charged'] } }),
+    only: ['M17'],
     expect,
   })),
   ...[['seo-good', 'pass'], ['seo-bad', 'fail']].map(([name, expect]) => ({
@@ -785,6 +792,58 @@ async function checkMusic(ctx) { // M16
   return rows;
 }
 
+// Confirmation e-mails (assets/portfolio-email.js): the request a form sends to
+// EmailJS is answered here, so no real e-mail leaves; its fields are checked instead.
+const EMAIL_API = 'https://api.emailjs.com/api/v1.0/email/send';
+const OWNER_EMAIL = 'VtV.Dev@tuta.io';
+async function catchEmails(context, status = 200) {
+  const sent = [];
+  await context.route(EMAIL_API, (route) => {
+    try { sent.push(JSON.parse(route.request().postData()).template_params); } catch { sent.push(null); }
+    route.fulfill({ status, contentType: 'text/plain', body: status === 200 ? 'OK' : 'Bad request' });
+  });
+  return sent;
+}
+function emailVerdict(sent, to, mustInclude) {
+  const p = sent[0];
+  if (sent.length !== 1 || !p) return { pass: false, value: `${sent.length} e-mails sent` };
+  const text = `${p.subject ?? ''}\n${p.message ?? ''}`;
+  const missing = [...mustInclude, 'https://vtvdevcoder.github.io/Aegon-Strahlend-Resume.pdf', 'href="https://vtvdevcoder.github.io/"'].filter((w) => !text.includes(w));
+  const doubled = /&amp;(amp|lt|gt|quot|#39);/.test(p.message ?? ''); // text escaped twice shows as "&amp;" in the inbox
+  const pass = p.to_email === to && p.bcc === OWNER_EMAIL && p.reply_to === OWNER_EMAIL && !!p.name && !!p.subject && missing.length === 0 && !doubled;
+  return { pass, value: `to ${p.to_email}, bcc ${p.bcc}, from "${p.name}"${missing.length ? `, missing: ${missing.join(' | ')}` : ', all parts present'}${doubled ? ', text escaped twice' : ''}` };
+}
+
+// M17: a contact form sends one confirmation e-mail with the visitor's message, the
+// demo notice and the owner's portfolio and résumé, shows that it was sent, and
+// tells the visitor when sending fails.
+async function checkContactEmail(ctx) { // M17
+  const cfg = ctx.config.contactEmail;
+  if (!cfg) return [{ viewport: '-', pass: false, value: 'page has no contactEmail config', limit: 'config' }];
+  const rows = [];
+  for (const [label, status] of [['sent', 200], ['failure', 400]]) {
+    const context = await ctx.browser.newContext(VIEWPORTS.desktop);
+    const emails = await catchEmails(context, status);
+    const page = await context.newPage();
+    await page.goto(ctx.url, { waitUntil: 'load' });
+    for (const [sel, v] of Object.entries(cfg.fill)) await page.fill(sel, v);
+    await page.locator(cfg.submit).scrollIntoViewIfNeeded();
+    await page.waitForTimeout(400); // let scroll-driven layers settle, as a visitor would
+    await page.click(cfg.submit, { timeout: 5000 }).catch((e) => rows.push({ viewport: `desktop ${label} click`, pass: false, value: e.message.split('\n')[0], limit: 'submit clickable' }));
+    await page.waitForTimeout(1500);
+    const done = (await page.locator(cfg.done).innerText().catch(() => '')).trim();
+    const error = (await page.locator(cfg.error).innerText().catch(() => '')).trim();
+    if (status === 200) {
+      const mail = emailVerdict(emails, cfg.to, cfg.mustInclude);
+      rows.push({ viewport: `desktop ${label}`, pass: mail.pass && done.includes(cfg.to), value: `${mail.value}; page ${done.includes(cfg.to) ? 'confirms' : 'does not confirm'}`, limit: `1 e-mail to ${cfg.to} with the message, demo notice, portfolio, résumé; bcc owner` });
+    } else {
+      rows.push({ viewport: `desktop ${label}`, pass: emails.length === 1 && error.length > 0 && !done.includes(cfg.to), value: error ? `error shown: "${error.slice(0, 60)}"` : 'no error shown', limit: 'error shown, no "sent"' });
+    }
+    await context.close();
+  }
+  return rows;
+}
+
 // M10: language follows the browser (pt, es, else en), every key used on the
 // page exists in every language, choices survive a reload, the theme follows
 // the system, and all visible text meets WCAG AA contrast in both themes.
@@ -1312,6 +1371,7 @@ async function checkShopFlow(ctx) { // M15
     const row = (name, pass, value, limit) => rows.push({ viewport: `${vp} ${name}`, pass, value, limit });
     const context = await ctx.browser.newContext(VIEWPORTS[vp]);
     await context.addInitScript(() => { window.open = (url) => { sessionStorage.setItem('__m15_opened', url); return null; }; }); // survives the move to the order page
+    const emails = await catchEmails(context);
     const page = await context.newPage();
     const errors = [];
     page.on('pageerror', (e) => errors.push(e.message));
@@ -1358,7 +1418,7 @@ async function checkShopFlow(ctx) { // M15
       const stayed = page.url().includes('/checkout/');
       const invalid = await page.locator('[data-checkout] [aria-invalid=true]').count();
       row('checkout refuses empty fields', stayed && invalid >= 5, `stayed: ${stayed}, ${invalid} fields marked`, 'stays, ≥ 5 marked');
-      const fill = { name: 'Ana Teste', phone: '(48) 99999-0000', cep: '88000-000', street: 'Rua das Flores', number: '10', district: 'Centro', city: 'Florianópolis / SC' };
+      const fill = { name: 'Ana Teste', phone: '(48) 99999-0000', email: 'ana@example.com', cep: '88000-000', street: 'Rua das Flores', number: '10', district: 'Centro', city: 'Florianópolis / SC' };
       for (const [k, v] of Object.entries(fill)) await page.fill(`[data-checkout] [name=${k}]`, v);
       const color = await page.evaluate(() => JSON.parse(localStorage.getItem('sl_cart'))?.[0]?.color);
       await Promise.all([page.waitForURL(/order/), page.click('[data-checkout] [type=submit]')]);
@@ -1372,6 +1432,10 @@ async function checkShopFlow(ctx) { // M15
       row('WhatsApp message has every item and the total', !!href && /^https:\/\/wa\.me\//.test(href) && missing.length === 0,
         href ? (missing.length ? `missing: ${missing.join(' | ')}` : `wa.me link with ${want.length} expected parts`) : 'no WhatsApp link', want.join(' | '));
       row('WhatsApp opens on submit', opened === href, opened ? 'opened the same link' : 'nothing opened', 'window.open(link)');
+      const orderNo = new URL(page.url()).searchParams.get('id');
+      const mail = emailVerdict(emails, fill.email, [orderNo, name, brl(sub + ship), 'nada será cobrado']);
+      const told = await page.locator('[data-email-status]').isVisible() && (await page.locator('[data-email-status]').innerText()).includes(fill.email);
+      row('confirmation e-mail', mail.pass && told, `${mail.value}; order page ${told ? 'says it was sent' : 'says nothing'}`, `1 e-mail to ${fill.email} with the order, total, demo notice, portfolio, résumé; bcc owner`);
 
       // The order is in the account; device storage holds no password; log out clears the profile.
       const orderId = new URL(page.url()).searchParams.get('id');
@@ -1422,6 +1486,7 @@ const CHECKS = {
   M16: ['Story music', checkMusic],
   M14: ['Shop SEO structure', checkShopSeo],
   M15: ['Shop flow', checkShopFlow],
+  M17: ['Contact e-mail', checkContactEmail],
 };
 
 // ---------------------------------------------------------------- runner

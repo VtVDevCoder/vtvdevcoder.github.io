@@ -308,8 +308,7 @@ body.menu-open .mmenu nav a:nth-child(1){transition-delay:.25s}body.menu-open .m
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 </style>
-<script src="../vendor/emailjs.min.js"></script>
-<script src="email-config.js"></script>
+<script src="/assets/portfolio-email.js" defer></script>
 <script type="importmap">{"imports":{"three":"../vendor/three.module.min.js"}}</script>
 <script src="/assets/analytics.js" defer></script>
 <script src="/assets/strip.js" defer></script>
@@ -540,23 +539,21 @@ form.addEventListener('submit',e=>{
   checks.forEach(([el,fn])=>{const f=el.closest('.field');f.classList.remove('err');void f.offsetWidth;if(!fn(el.value)){f.classList.add('err');ok=false;}});
   $('#formErr').textContent='';
   if(!ok)return;
-  /* Sends the reply email automatically (EmailJS, from Aegon's account), citing the portfolio and the résumé. */
-  const PORT='https://vtvdevcoder.github.io/',CV=PORT+'Aegon-Strahlend-Resume.pdf';
-  const name=$('#f-name').value.trim(),email=$('#f-email').value.trim();
-  const params={from_name:name,priority:'Website',subject:`Thanks for contacting OutCortex, ${name.split(' ')[0]}!`,to_name:name,to_email:email,phone:`${c.d} ${ph.value.trim()}`,project:ta.value.trim(),portfolio_url:PORT,resume_url:CV};
+  /* Sends the confirmation email (assets/portfolio-email.js), citing the portfolio and the résumé. */
+  const mail=window.portfolioEmail,name=$('#f-name').value.trim(),email=$('#f-email').value.trim(),phone=`${c.d} ${ph.value.trim()}`,project=ta.value.trim();
   const btn=form.querySelector('button'),label=btn.innerHTML;btn.disabled=true;btn.innerHTML='Sending…';
-  const cfg=window.OC_EMAIL||{},ready=window.emailjs&&cfg.publicKey&&cfg.serviceId&&cfg.templateId;
   const done=(title,msg)=>{$('#doneTitle').textContent=title;$('#doneMsg').textContent=msg;form.classList.add('sent');};
-  if(ready){
-    emailjs.send(cfg.serviceId,cfg.templateId,params,{publicKey:cfg.publicKey})
-      .then(()=>done('Email sent!',`We just sent a confirmation to ${email}. Talk soon!`))
-      .catch(()=>{btn.disabled=false;btn.innerHTML=label;$('#formErr').textContent='Sorry — the email could not be sent right now. Please try again in a moment.';});
-  } else {
-    /* not configured yet: open the visitor's email app instead */
-    const body=`Name: ${name}\nEmail: ${email}\nPhone: ${params.phone}\n\nProject:\n${params.project}\n\n—\nSent from the OutCortex website, a project in Aegon Strahlend's portfolio.\nPortfolio: ${PORT}\nRésumé (PDF): ${CV}`;
-    location.href='mailto:VtV.Dev@tuta.io?subject='+encodeURIComponent('Project request — '+name)+'&body='+encodeURIComponent(body);
-    setTimeout(()=>done('Almost there','Your email app opened with the message ready — just hit send.'),700);
-  }
+  const fail=()=>{btn.disabled=false;btn.innerHTML=label;$('#formErr').textContent='Sorry — the email could not be sent right now. Please try again in a moment.';};
+  if(!mail){fail();return;}
+  const h=mail.esc,PINK='#db2777';
+  mail.send({to:email,fromName:'OutCortex',lang:'en',project:'OutCortex',color:PINK,
+    subject:`Thanks for contacting OutCortex, ${name.split(' ')[0]}!`,
+    header:`<div style="background:#0a0a0a;padding:28px 32px;border-radius:16px 16px 0 0"><span style="color:#fff;font-size:22px;font-weight:700;letter-spacing:.04em">OutCortex</span><span style="color:#ff509f;font-size:13px;display:block;margin-top:4px">Websites &amp; Apps</span></div>`,
+    body:`<p>Hi ${h(name)},</p><p>Thank you for reaching out! We received your project request:</p>
+<p style="background:#f7f7f7;border-left:3px solid ${PINK};padding:12px 16px;white-space:pre-wrap">${h(project)}</p>
+<p style="color:#555;font-size:14px">Phone: ${h(phone)}</p>`})
+    .then(()=>done('Email sent!',`We just sent a confirmation to ${email}. Talk soon!`))
+    .catch(fail);
 });
 
 /* mobile menu */

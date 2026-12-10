@@ -18,6 +18,7 @@
 <link rel="icon" href="/shop/assets/logo.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/shop/assets/shop.css">
 
+<script src="/assets/portfolio-email.js" defer></script>
 <script src="/tests/fixtures/shop/flow-good/assets/shop.js" defer></script>
 <script src="/assets/analytics.js" defer></script>
 </head>
@@ -49,7 +50,7 @@
     <fieldset><legend>1. Seus dados</legend>
       <label>Nome completo<input name="name" required autocomplete="name"></label>
       <label>WhatsApp<input name="phone" type="tel" required autocomplete="tel" placeholder="(48) 99999-9999" pattern="[0-9 ()+-]{10,}"></label>
-      <label>E-mail <small>(opcional)</small><input name="email" type="email" autocomplete="email"></label>
+      <label>E-mail <small>(opcional: recebe a confirmação do pedido)</small><input name="email" type="email" autocomplete="email"></label>
     </fieldset>
     <fieldset><legend>2. Entrega</legend>
       <label class="radio"><input type="radio" name="delivery" value="local" checked> Entrega local (1–2 dias) — R$ 19,90, grátis acima de R$ 299</label>

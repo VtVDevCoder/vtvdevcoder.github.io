@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>M17 fixture: no-footer</title>
+<script src="/assets/portfolio-email.js" defer></script></head>
+<body><main>
+<!-- M17 fixture (no-footer): sends its own e-mail without the demo notice, portfolio and résumé; M17 must fail -->
+<form id="form">
+<label>Name <input id="f-name"></label><label>Email <input id="f-email" type="email"></label>
+<label>Project <textarea id="f-project"></textarea></label>
+<button type="submit">Send</button><small id="formErr"></small><p id="doneMsg"></p>
+</form></main>
+<script>
+document.getElementById('form').addEventListener('submit', (ev) => {
+  ev.preventDefault();
+  const v = (id) => document.getElementById(id).value.trim(), email = v('f-email');
+  const done = () => { document.getElementById('doneMsg').textContent = `Confirmation sent to ${email}.`; };
+  const fail = () => { document.getElementById('formErr').textContent = 'Could not send the email.'; };
+  fetch('https://api.emailjs.com/api/v1.0/email/send', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ service_id: 's', template_id: 't', user_id: 'u', template_params: { to_email: email, name: 'Fixture', reply_to: 'VtV.Dev@tuta.io', bcc: 'VtV.Dev@tuta.io', cc: '', subject: 'Thanks', message: `<p>${v('f-project')}</p>` } }) })
+    .then((r) => { if (!r.ok) throw new Error(); }).then(done, fail);
+});
+</script></body></html>

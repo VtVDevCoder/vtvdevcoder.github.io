@@ -48,7 +48,7 @@ const ICONS = {
   menu: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>',
 };
 
-function layout({ url, title, description, h1Hidden = false, noindex = false, ld = [], body, catalog = false, bodyClass = '' }) {
+function layout({ url, title, description, h1Hidden = false, noindex = false, ld = [], body, catalog = false, bodyClass = '', email = false }) {
   const canonical = ORIGIN + url;
   const fullTitle = url === BASE ? `${brand} · Roupas de linho para o verão` : `${title} | ${brand}`;
   return `<!DOCTYPE html>
@@ -69,7 +69,7 @@ ${noindex ? '<meta name="robots" content="noindex,follow">\n' : ''}<meta name="t
 <link rel="icon" href="${ASSETS}assets/logo.svg" type="image/svg+xml">
 <link rel="stylesheet" href="${ASSETS}assets/shop.css">
 ${ld.map((o) => `<script type="application/ld+json">${json(o)}</script>`).join('\n')}
-<script src="${BASE}assets/shop.js" defer></script>
+${email ? '<script src="/assets/portfolio-email.js" defer></script>\n' : ''}<script src="${BASE}assets/shop.js" defer></script>
 <script src="/assets/analytics.js" defer></script>
 </head>
 <body class="${bodyClass}">
@@ -280,7 +280,7 @@ simple('checkout', 'Finalizar pedido', 'Finalize seu pedido na Sal & Linho e env
     <fieldset><legend>1. Seus dados</legend>
       <label>Nome completo<input name="name" required autocomplete="name"></label>
       <label>WhatsApp<input name="phone" type="tel" required autocomplete="tel" placeholder="(48) 99999-9999" pattern="[0-9 ()+-]{10,}"></label>
-      <label>E-mail <small>(opcional)</small><input name="email" type="email" autocomplete="email"></label>
+      <label>E-mail <small>(opcional: recebe a confirmação do pedido)</small><input name="email" type="email" autocomplete="email"></label>
     </fieldset>
     <fieldset><legend>2. Entrega</legend>
       <label class="radio"><input type="radio" name="delivery" value="local" checked> Entrega local (1–2 dias) — R$ 19,90, grátis acima de R$ 299</label>
@@ -313,11 +313,12 @@ simple('checkout', 'Finalizar pedido', 'Finalize seu pedido na Sal & Linho e env
     <p class="muted small">O pedido abre no WhatsApp com todos os itens. Nada é cobrado aqui: esta é uma loja de demonstração.</p>
   </aside>
 </form>
-<div class="empty-state" data-cart-empty hidden><p>Sua sacola está vazia.</p><a class="btn" href="${BASE}">Ver a coleção</a></div>`, { noindex: true, catalog: true });
+<div class="empty-state" data-cart-empty hidden><p>Sua sacola está vazia.</p><a class="btn" href="${BASE}">Ver a coleção</a></div>`, { noindex: true, catalog: true, email: true });
 
 simple('order', 'Pedido enviado', 'Confirmação do seu pedido na Sal & Linho.', `<div class="done" data-order>
   <h1>Pedido pronto para enviar</h1>
   <p>Seu pedido <b data-order-id></b> foi montado. Se o WhatsApp não abriu sozinho, toque no botão abaixo.</p>
+  <p class="email-status" data-email-status role="status" hidden></p>
   <p><a class="btn wa" data-wa-link href="https://wa.me/" target="_blank" rel="noopener">Abrir no WhatsApp</a></p>
   <pre class="msg-preview" data-wa-text></pre>
   <p><a class="link" href="${BASE}account/">Ver meus pedidos</a> · <a class="link" href="${BASE}">Voltar à loja</a></p>
@@ -448,6 +449,7 @@ const FAULTS = {
   'flow-bad-total': (js) => js.replace('?? 0) * i.qty, 0)', '?? 0), 0) /* FAULT: ignores quantity */'),
   'flow-no-items': (js) => js.replace("'', ...lines, '',", "'', /* FAULT: items left out */ '',"),
   'flow-bad-filter': (js) => js.replace("const ok = (!sizes.length ||", "const ok = (true ||"),
+  'flow-no-email': (js) => js.replace('      if (f.email) {', '      if (false) { // FAULT: never sends the confirmation e-mail'),
 };
 const allProducts = products;
 for (const [name, fault] of Object.entries(FAULTS)) {
