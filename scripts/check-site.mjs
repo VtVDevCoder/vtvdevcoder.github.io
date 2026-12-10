@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Measures the site against the acceptance metrics M1–M17 in docs/design.md.
+// Measures the site against the acceptance metrics M1–M18 in docs/design.md.
 // Exits 1 when any check fails. `--self-test` runs every check against the
 // fixtures in tests/fixtures/ and proves each one can both pass and fail.
 //
@@ -26,7 +26,7 @@ const { chromium, devices } = require('playwright');
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const LIGHTHOUSE_VERSION = '13.8.0';
-const ALL_CHECKS = ['M1', 'M2', 'M3', 'M4', 'M5', 'M6', 'M7', 'M8', 'M9', 'M10', 'M11', 'M12', 'M13', 'M14', 'M15', 'M16', 'M17'];
+const ALL_CHECKS = ['M1', 'M2', 'M3', 'M4', 'M5', 'M6', 'M7', 'M8', 'M9', 'M10', 'M11', 'M12', 'M13', 'M14', 'M15', 'M16', 'M17', 'M18'];
 const ANALYTICS_KEYS = ['v', 'type', 'path', 'src', 'depth', 'seconds', 'target'];
 
 const VIEWPORTS = {
@@ -40,6 +40,7 @@ const LIMITS = {
   contactVisibleMs: 1500, // M3
   musicStopMs: 600, // M16: fade (250 ms) plus a frame or two
   cueSyncMs: 250, // M16: a sound effect lands within this of what it illustrates
+  feedbackMs: 100, // M18: a click answers within this
   pinnedMinAreaRatio: 0.5, // M5: sticky elements covering less of the viewport are headers or sidebars
   pinnedMaxScreens: 0.25, // M5
   horizontalDriftPx: 24, // M6
@@ -63,7 +64,7 @@ const LIMITS = {
 const SITE_PAGES = [
   {
     path: '/',
-    checks: ALL_CHECKS.filter((c) => !['M13', 'M14', 'M15', 'M16', 'M17'].includes(c)),
+    checks: ALL_CHECKS.filter((c) => !['M13', 'M14', 'M15', 'M16', 'M17', 'M18'].includes(c)),
     lighthouse: { performance: 90, accessibility: 95 },
     projectSelector: '#work',
     resume: { file: '/Aegon-Strahlend-Resume.pdf', download: '.dlCv' },
@@ -104,11 +105,12 @@ const SITE_PAGES = [
   },
   {
     path: '/shop/',
-    checks: ['M4', 'M5', 'M6', 'M7', 'M8', 'M9', 'M14', 'M15'],
+    checks: ['M4', 'M5', 'M6', 'M7', 'M8', 'M9', 'M14', 'M15', 'M18'],
     lighthouse: { performance: 90, accessibility: 95, seo: 95 },
     demoBanner: { selector: '.demo', pattern: 'demonstração' },
     seo: { origin: 'https://vtvdevcoder.github.io', sitemap: '/shop/sitemap.xml', productPath: '^/shop/p/', noindex: ['/shop/cart/', '/shop/checkout/', '/shop/order/', '/shop/login/', '/shop/account/', '/shop/favorites/', '/shop/search/'] },
     flow: { data: '/shop/data/products.json', login: 'login/', product: 'p/vestido-midi-mare/', cart: 'cart/', checkout: 'checkout/', account: 'account/', category: 'c/vestidos/', size: 'M', filterSizes: ['PP', 'M'] },
+    motion: { home: './', category: 'c/vestidos/', product: 'p/vestido-midi-mare/', size: 'M' },
   },
   {
     path: '/shop/c/vestidos/',
@@ -145,7 +147,7 @@ function fixturePage(name, overrides = {}) {
 // Each negative fixture breaks exactly the check named; `good` must pass all
 // but M10 and M11, which `prefs` covers (it loads the real site.css and i18n.js).
 const SELF_TESTS = [
-  { page: fixturePage('good'), only: ALL_CHECKS.filter((c) => !['M10', 'M11', 'M12', 'M13', 'M14', 'M15', 'M16', 'M17'].includes(c)), expect: 'pass' },
+  { page: fixturePage('good'), only: ALL_CHECKS.filter((c) => !['M10', 'M11', 'M12', 'M13', 'M14', 'M15', 'M16', 'M17', 'M18'].includes(c)), expect: 'pass' },
   { page: fixturePage('prefs'), only: ['M10', 'M11'], expect: 'pass' },
   { page: fixturePage('prefs-untagged-text'), only: ['M10'], expect: 'fail' },
   { page: fixturePage('prefs-accent'), only: ['M11'], expect: 'fail' },
@@ -179,6 +181,12 @@ const SELF_TESTS = [
   ...[['flow-good', 'pass'], ['flow-no-persist', 'fail'], ['flow-bad-total', 'fail'], ['flow-no-items', 'fail'], ['flow-bad-filter', 'fail'], ['flow-no-email', 'fail']].map(([name, expect]) => ({
     page: fixturePage(`shop/${name}`, { flow: { data: '/shop/data/products.json', login: 'login/', product: 'p/vestido-midi-mare/', cart: 'cart/', checkout: 'checkout/', account: 'account/', category: 'c/vestidos/', size: 'M', filterSizes: ['PP', 'M'] } }),
     only: ['M15'],
+    expect,
+  })),
+  // Copies of the shop with one motion fault each (scripts/build-shop.mjs).
+  ...[['flow-good', 'pass'], ['motion-no-hold', 'fail'], ['motion-instant-zoom', 'fail'], ['motion-stuck-reveal', 'fail'], ['motion-silent-add', 'fail']].map(([name, expect]) => ({
+    page: fixturePage(`shop/${name}`, { motion: { home: './', category: 'c/vestidos/', product: 'p/vestido-midi-mare/', size: 'M' } }),
+    only: ['M18'],
     expect,
   })),
   // Minimal contact forms: one sends through assets/portfolio-email.js, the others drop the footer or the error.
@@ -844,6 +852,128 @@ async function checkContactEmail(ctx) { // M17
   return rows;
 }
 
+// M18: the shop reacts like a real store. Photos zoom on hover (cards) and the
+// product photo zooms where the pointer is (mouse) or after a press and hold (touch,
+// a quick tap or swipe does not zoom), loading the sharp photo only then; while
+// zoomed the finger pans the photo, not the page. "Add to bag" answers within 100 ms
+// (button, badge, flying photo). Reveal-on-scroll never hides what is on screen and
+// leaves nothing hidden. With reduced motion only the zoom remains.
+async function checkShopMotion(ctx) { // M18
+  const cfg = ctx.config.motion;
+  if (!cfg) return [{ viewport: '-', pass: false, value: 'page has no motion config', limit: 'config' }];
+  const at = (p) => new URL(p, ctx.url).href;
+  const rows = [];
+  const scaleOf = (page, sel) => page.evaluate((s) => { const el = document.querySelector(s); if (!el) return null; const m = new DOMMatrix(getComputedStyle(el).transform); return Math.round(m.a * 100) / 100; }, sel);
+  const origin = (page) => page.evaluate(() => { const z = document.querySelector('.zoom'); return [parseFloat(z.style.getPropertyValue('--zx')), parseFloat(z.style.getPropertyValue('--zy'))]; });
+  for (const vp of Object.keys(VIEWPORTS)) {
+    const row = (name, pass, value, limit) => rows.push({ viewport: `${vp} ${name}`, pass, value, limit });
+    const touch = !!VIEWPORTS[vp].hasTouch;
+    const context = await ctx.browser.newContext(VIEWPORTS[vp]);
+    const page = await context.newPage();
+    const sharp = [];
+    page.on('request', (r) => { if (/-lg\.webp/.test(r.url())) sharp.push(r.url()); });
+    try {
+      // Reveal: nothing on screen starts hidden; after scrolling through, nothing stays hidden.
+      await page.goto(at(cfg.home), { waitUntil: 'load' });
+      await page.waitForTimeout(300);
+      const hiddenOnScreen = await page.evaluate(() => [...document.querySelectorAll('.card,.tile')].filter((el) => { const r = el.getBoundingClientRect(); return r.top < innerHeight && r.bottom > 0 && +getComputedStyle(el).opacity < 0.99; }).length);
+      for (let y = 0; y < 30; y++) { const done = await page.evaluate(() => { scrollBy(0, innerHeight * 0.7); return scrollY + innerHeight >= document.documentElement.scrollHeight - 2; }); await page.waitForTimeout(120); if (done) break; }
+      await page.waitForTimeout(1200);
+      const stuck = await page.evaluate(() => [...document.querySelectorAll('.card,.tile,.rv')].filter((el) => el.offsetParent && +getComputedStyle(el).opacity < 0.99).length);
+      const revealed = await page.evaluate(() => document.querySelectorAll('.rv').length);
+      row('reveal hides nothing on screen, leaves nothing hidden', hiddenOnScreen === 0 && stuck === 0 && revealed >= 1, `${hiddenOnScreen} hidden at load, ${stuck} still hidden after scrolling, ${revealed} set to reveal`, '0, 0, ≥ 1');
+      await page.goto(at(cfg.category), { waitUntil: 'load' });
+
+      // Card photo zooms on hover (mouse only).
+      if (!touch) {
+        await page.evaluate(() => scrollTo(0, 0));
+        await page.hover('.card .ph img');
+        await page.waitForTimeout(900);
+        const sc = await scaleOf(page, '.card .ph img');
+        row('card photo zooms on hover', sc >= 1.05, `scale ${sc}`, '≥ 1.05');
+      }
+
+      // Product photo zoom.
+      await page.goto(at(cfg.product), { waitUntil: 'load' });
+      await page.waitForTimeout(300);
+      const before = sharp.length;
+      const box = await page.locator('.zoom').boundingBox();
+      const img = '.zoom img';
+      if (!touch) {
+        await page.mouse.move(box.x + box.width * 0.25, box.y + box.height * 0.25);
+        await page.mouse.move(box.x + box.width * 0.26, box.y + box.height * 0.26);
+        await page.waitForTimeout(600);
+        const sc = await scaleOf(page, img); const [zx, zy] = await origin(page);
+        await page.mouse.move(box.x + box.width + 200, box.y);
+        await page.waitForTimeout(700);
+        const back = await scaleOf(page, img);
+        row('photo zooms where the mouse is', sc >= 2 && Math.abs(zx - 26) <= 5 && Math.abs(zy - 26) <= 5 && back <= 1.01 && before === 0 && sharp.length === 1,
+          `scale ${sc} at ${zx?.toFixed(0)}%/${zy?.toFixed(0)}%, ${back} after leaving, sharp photo: ${before} before, ${sharp.length} after`, '≥ 2 at 26%/26% ± 5, back to 1, loaded on zoom only');
+      } else {
+        await page.locator('.zoom').scrollIntoViewIfNeeded();
+        const b = await page.locator('.zoom').boundingBox();
+        const cdp = await context.newCDPSession(page);
+        const pt = (x, y) => ({ x: Math.round(x), y: Math.round(y), id: 1, radiusX: 4, radiusY: 4, force: 1 });
+        const cx = b.x + b.width / 2, cy = b.y + b.height / 2;
+        // A quick tap does not zoom.
+        await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [pt(cx, cy)] });
+        await page.waitForTimeout(120);
+        const tap = await scaleOf(page, img); // during the tap
+        await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+        await page.waitForTimeout(500);
+        // Press and hold zooms; sliding pans the photo and leaves the page where it is.
+        await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [pt(cx, cy)] });
+        await page.waitForTimeout(650);
+        const held = await scaleOf(page, img); const o1 = await origin(page); const y0 = await page.evaluate(() => scrollY);
+        for (let i = 1; i <= 6; i++) { await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [pt(cx - i * 12, cy - i * 15)] }); await page.waitForTimeout(30); }
+        await page.waitForTimeout(200);
+        const o2 = await origin(page); const y1 = await page.evaluate(() => scrollY);
+        await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+        await page.waitForTimeout(700);
+        const back = await scaleOf(page, img);
+        const panned = o1[1] - o2[1];
+        row('tap does not zoom, hold zooms, slide pans', tap <= 1.01 && held >= 2 && panned >= 8 && y1 === y0 && back <= 1.01 && before === 0 && sharp.length === 1,
+          `tap ${tap} (at 120 ms), hold ${held}, slide moved the view ${panned.toFixed(0)}% and the page ${y1 - y0} px, release ${back}, sharp photo: ${before} before, ${sharp.length} after`, 'tap 1, hold ≥ 2, view ≥ 8%, page 0 px, release 1, loaded on zoom only');
+      }
+
+      // Add to bag answers within 100 ms.
+      await page.click(`label.chip:has(input[name=size][value="${cfg.size}"])`);
+      const t = await page.evaluate(async () => {
+        const btn = document.querySelector('[data-add]'), label = btn.textContent, t0 = performance.now();
+        btn.click();
+        await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+        const badge = [...document.querySelectorAll('[data-cart-count]')].find((b) => b.getBoundingClientRect().width > 0);
+        return { ms: Math.round(performance.now() - t0), changed: btn.textContent !== label, badge: !!badge && badge.getAnimations().length > 0, fly: !!document.querySelector('.fly') };
+      });
+      row('add to bag answers at once', t.ms <= LIMITS.feedbackMs && t.changed && t.badge && t.fly,
+        `${t.ms} ms: button ${t.changed ? 'changed' : 'unchanged'}, badge ${t.badge ? 'animates' : 'still'}, photo ${t.fly ? 'flies' : 'does not fly'}`, `≤ ${LIMITS.feedbackMs} ms, button, badge, photo`);
+    } catch (e) {
+      row('motion', false, `stopped: ${e.message.split('\n')[0]}`, 'completes');
+    }
+    await context.close();
+
+    // Reduced motion: no movement at all, the zoom still works.
+    const still = await ctx.browser.newContext({ ...VIEWPORTS[vp], reducedMotion: 'reduce' });
+    const sp = await still.newPage();
+    await sp.goto(at(cfg.category), { waitUntil: 'load' });
+    await sp.waitForTimeout(300);
+    if (!touch) await sp.hover('.card .ph img');
+    await sp.waitForTimeout(600);
+    const moving = await sp.evaluate(() => document.getAnimations().filter((a) => a.playState === 'running').length);
+    const cardScale = touch ? 1 : await scaleOf(sp, '.card .ph img');
+    const rv = await sp.evaluate(() => document.querySelectorAll('.rv').length);
+    await sp.goto(at(cfg.product), { waitUntil: 'load' });
+    const zb = await sp.locator('.zoom').boundingBox();
+    if (touch) await sp.evaluate(() => { const z = document.querySelector('.zoom'); const o = { bubbles: true, pointerType: 'touch', clientX: 100, clientY: 100 }; z.dispatchEvent(new PointerEvent('pointerdown', o)); });
+    else await sp.mouse.move(zb.x + zb.width / 2, zb.y + zb.height / 2);
+    await sp.waitForTimeout(500);
+    const zoomed = await scaleOf(sp, '.zoom img');
+    rows.push({ viewport: `${vp} reduced motion`, pass: moving === 0 && cardScale <= 1.01 && rv === 0 && zoomed >= 2, value: `${moving} running animations, card scale ${cardScale}, ${rv} reveal items, zoom ${zoomed}`, limit: '0, 1, 0, zoom ≥ 2' });
+    await still.close();
+  }
+  return rows;
+}
+
 // M10: language follows the browser (pt, es, else en), every key used on the
 // page exists in every language, choices survive a reload, the theme follows
 // the system, and all visible text meets WCAG AA contrast in both themes.
@@ -1487,6 +1617,7 @@ const CHECKS = {
   M14: ['Shop SEO structure', checkShopSeo],
   M15: ['Shop flow', checkShopFlow],
   M17: ['Contact e-mail', checkContactEmail],
+  M18: ['Shop motion', checkShopMotion],
 };
 
 // ---------------------------------------------------------------- runner
