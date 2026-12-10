@@ -22,7 +22,7 @@ Phase: **build** — story player (feature/story-player) measured by M13; next: 
 - 2026-12-10: story player (owner 3A, 4A) built and measured: M13 18/18 on `/story/` (desktop and Pixel 7), M4 95/98 (runs 91, 96, 95), M5–M9 pass; self-test 32 OK, 0 BAD; fixtures `player/hidden`, `player/autoplay`, `player/no-pause` fail, `player/good` passes. M13 caught a real bug (keys did not pause once Play had focus) and the screenshots caught the hero hint drawn under the player (moved up, gap 14–15 px).
 
 ## Next
-1. Owner: confirm the hero waits for Play while other stages play when scrolled to; then merge `feature/story-player` into `develop`.
+1. Owner changed the model (2026-12-10): the whole page up to the projects/résumé is one automatic video, started by Play or by scrolling; from there the visitor scrolls. Open: what scroll does during the video, where the free zone starts (`#work` or `#cv`), whether the seek bar/nav still jump, and the back-end demo controls. Measured: the video would run ~123 s (desktop) / ~130 s (Pixel 7) before `#work`. No build until answered; `feature/story-player` is not merged.
 2. Owner's manual tests (below), then release develop → main by PR.
 
 ## Waiting on the owner
