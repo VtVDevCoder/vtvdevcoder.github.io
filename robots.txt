@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /tests/
+
+Sitemap: https://vtvdevcoder.github.io/shop/sitemap.xml

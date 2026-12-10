@@ -1,6 +1,6 @@
 # Status
 
-Phase: **build** — story player (feature/story-player) measured by M13; next: owner confirms the hero/stage behaviour, merge into develop, owner tests live, release.
+Phase: **build** — story player v2 merged into `develop`; demo shop on `feature/demo-shop` (M14, M15). Next: owner reviews the shop decisions and tests both locally, then release.
 
 ## Done
 - 2026-12-10: inventory, baseline, metrics M1–M8 approved (`docs/design.md`).
@@ -21,11 +21,14 @@ Phase: **build** — story player (feature/story-player) measured by M13; next: 
 
 - 2026-12-10: story player v2, one video up to `#work` (owner 1A–4A + "scrolling always plays"): scrolling inside the video starts it and never moves the page itself; the video clicks the 3 back-end demo buttons in turn and stops at `#work`; sideways swipes still scroll the nav. M13 28/28 on `/story/` (desktop and Pixel 7), M4 94/98, M5–M9 pass (46/46); self-test 35 OK, 0 BAD (6 player fixtures fail as they must). Bugs caught by the checks: keys ignored once Play had focus, hint under the player, video pulling the page back after an outside scroll, sideways nav swipe blocked on phones.
 
+- 2026-12-10: demo shop `/shop/` ("Sal & Linho", fictional linen clothing brand, pt-BR, WhatsApp checkout) built on `feature/demo-shop` while the owner was away; decisions in `docs/design.md` (Demo shop) wait for the owner's review. 33 static pages from `shop/data/products.json` (`node scripts/build-shop.mjs`; CI fails if out of date). M14 9/9, M15 24/24 (desktop and Pixel 7); self-test: M14 and M15 fixtures fail as they must. M15 caught a real bug: the price range hid the dearest product on the first filter change. Lighthouse mobile 100/96/100 (`/shop/`), 100/95/100 (category), 100/96/100 (product); M5–M9 pass.
+- 2026-12-10: analytics page depth (1 = landing page, +1 per page in the same tab): answers "browsed or left at once" without a visitor id; M9 checks 1, 2, 2 (reload), 1 (new tab), fixture `flat-depth` must fail. Sheet tabs `pages per visit` and `landing pages` (needs the new `Code.gs`).
+- 2026-12-10: shop card added to `/` Selected work (EN/PT/ES).
+
 ## Next
 1. Owner: test `/story/` locally or after the release (list in the session summary): Play, scroll to start, pause by clicking, demo buttons, stop at Work, seek bar.
 2. Owner's manual tests (below), then release develop → main by PR.
 
-- Next stage after the story player: demo niche online shop with WhatsApp checkout (`docs/future-ideas.md`).
 
 ## Waiting on the owner
 - Compare dark relief +0.18 (default) with +0.20 live (`?relevo=20`), then remove the TEMP switch in `index.html` and `404.html`.

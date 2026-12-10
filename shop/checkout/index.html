@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Finalizar pedido | Sal &amp; Linho</title>
+<meta name="description" content="Finalize seu pedido na Sal &amp; Linho e envie pelo WhatsApp.">
+<link rel="canonical" href="https://vtvdevcoder.github.io/shop/checkout/">
+<meta name="robots" content="noindex,follow">
+<meta name="theme-color" content="#f6f2ea">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Sal &amp; Linho">
+<meta property="og:title" content="Finalizar pedido | Sal &amp; Linho">
+<meta property="og:description" content="Finalize seu pedido na Sal &amp; Linho e envie pelo WhatsApp.">
+<meta property="og:url" content="https://vtvdevcoder.github.io/shop/checkout/">
+<meta property="og:locale" content="pt_BR">
+<link rel="icon" href="/shop/assets/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/shop/assets/shop.css">
+
+<script src="/shop/assets/shop.js" defer></script>
+<script src="/assets/analytics.js" defer></script>
+</head>
+<body class="">
+<a class="skip" href="#main">Pular para o conteúdo</a>
+<div class="demo" role="note">Loja de demonstração do portfólio de <a href="/">Aegon Strahlend</a>. Os produtos são fictícios e nenhum pedido é cobrado.</div>
+<header class="top">
+  <div class="wrap bar">
+    <details class="menu">
+      <summary aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></summary>
+      <nav aria-label="Categorias (menu)"><a href="/shop/">Início</a><a href="/shop/c/vestidos/">Vestidos</a><a href="/shop/c/camisas/">Camisas</a><a href="/shop/c/calcas-e-shorts/">Calças e shorts</a><a href="/shop/c/acessorios/">Acessórios</a><a href="/shop/about/">Nossa história</a><a href="/shop/contact/">Contato</a></nav>
+    </details>
+    <a class="logo" href="/shop/" aria-label="Sal &amp; Linho, página inicial"><img src="/shop/assets/logo.svg" alt="" width="28" height="28"><span>Sal &amp; Linho</span></a>
+    <nav class="cats" aria-label="Categorias"><a href="/shop/c/vestidos/">Vestidos</a><a href="/shop/c/camisas/">Camisas</a><a href="/shop/c/calcas-e-shorts/">Calças e shorts</a><a href="/shop/c/acessorios/">Acessórios</a><a href="/shop/about/">Nossa história</a></nav>
+    <div class="tools">
+      <form class="find" action="/shop/search/" role="search"><label class="sr" for="q">Buscar produtos</label><input id="q" name="q" type="search" placeholder="Buscar" autocomplete="off"><button type="submit" aria-label="Buscar"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></button></form>
+      <a class="ico" href="/shop/favorites/" aria-label="Favoritos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/></svg><span class="badge" data-fav-count hidden>0</span></a>
+      <a class="ico" href="/shop/account/" aria-label="Minha conta" data-account-link><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg></a>
+      <a class="ico" href="/shop/cart/" aria-label="Sacola"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1 12H6z"/><path d="M9 8a3 3 0 0 1 6 0"/></svg><span class="badge" data-cart-count hidden>0</span></a>
+    </div>
+  </div>
+</header>
+<main id="main">
+
+<section class="wrap page checkout">
+<h1>Finalizar pedido</h1>
+<form class="checkout" data-checkout novalidate>
+  <div class="steps">
+    <fieldset><legend>1. Seus dados</legend>
+      <label>Nome completo<input name="name" required autocomplete="name"></label>
+      <label>WhatsApp<input name="phone" type="tel" required autocomplete="tel" placeholder="(48) 99999-9999" pattern="[0-9 ()+-]{10,}"></label>
+      <label>E-mail <small>(opcional)</small><input name="email" type="email" autocomplete="email"></label>
+    </fieldset>
+    <fieldset><legend>2. Entrega</legend>
+      <label class="radio"><input type="radio" name="delivery" value="local" checked> Entrega local (1–2 dias) — R$ 19,90, grátis acima de R$ 299</label>
+      <label class="radio"><input type="radio" name="delivery" value="mail"> Correios para todo o Brasil — R$ 29,90</label>
+      <label class="radio"><input type="radio" name="delivery" value="pickup"> Retirar no ateliê — grátis</label>
+      <div class="address" data-address>
+        <label>CEP<input name="cep" required inputmode="numeric" autocomplete="postal-code" placeholder="00000-000" pattern="[0-9]{5}-?[0-9]{3}"></label>
+        <label class="grow">Endereço<input name="street" required autocomplete="address-line1"></label>
+        <label>Número<input name="number" required></label>
+        <label class="grow">Complemento <small>(opcional)</small><input name="extra" autocomplete="address-line2"></label>
+        <label>Bairro<input name="district" required></label>
+        <label class="grow">Cidade / UF<input name="city" required autocomplete="address-level2" placeholder="Florianópolis / SC"></label>
+      </div>
+    </fieldset>
+    <fieldset><legend>3. Pagamento na entrega</legend>
+      <label class="radio"><input type="radio" name="payment" value="Pix" checked> Pix</label>
+      <label class="radio"><input type="radio" name="payment" value="Cartão (até 3× sem juros)"> Cartão, até 3× sem juros</label>
+      <label class="radio"><input type="radio" name="payment" value="Dinheiro"> Dinheiro</label>
+      <label>Observações <small>(opcional)</small><textarea name="notes" rows="3"></textarea></label>
+    </fieldset>
+    <p class="err" data-form-error role="alert" hidden>Preencha os campos destacados.</p>
+  </div>
+  <aside class="summary" aria-label="Resumo do pedido">
+    <h2>Resumo</h2>
+    <div data-summary-lines></div>
+    <p><span>Subtotal</span><b data-subtotal>R$ 0,00</b></p>
+    <p><span>Frete</span><b data-shipping>R$ 0,00</b></p>
+    <p class="total"><span>Total</span><b data-total>R$ 0,00</b></p>
+    <button class="btn wide wa" type="submit">Enviar pedido pelo WhatsApp</button>
+    <p class="muted small">O pedido abre no WhatsApp com todos os itens. Nada é cobrado aqui: esta é uma loja de demonstração.</p>
+  </aside>
+</form>
+<div class="empty-state" data-cart-empty hidden><p>Sua sacola está vazia.</p><a class="btn" href="/shop/">Ver a coleção</a></div>
+</section>
+</main>
+<footer class="foot">
+  <div class="wrap cols">
+    <div><p class="logo small"><img src="/shop/assets/logo.svg" alt="" width="24" height="24"><span>Sal &amp; Linho</span></p><p>Roupas de linho feitas em pequenos lotes no litoral. Pedidos pelo WhatsApp, entrega local e envio para todo o Brasil.</p></div>
+    <nav aria-label="Loja"><h2>Loja</h2><a href="/shop/c/vestidos/">Vestidos</a><a href="/shop/c/camisas/">Camisas</a><a href="/shop/c/calcas-e-shorts/">Calças e shorts</a><a href="/shop/c/acessorios/">Acessórios</a><a href="/shop/size-guide/">Guia de medidas</a></nav>
+    <nav aria-label="Ajuda"><h2>Ajuda</h2><a href="/shop/contact/">Contato e dúvidas</a><a href="/shop/shipping-returns/">Entregas, trocas e devoluções</a><a href="/shop/privacy/">Privacidade</a><a href="/shop/account/">Minha conta</a></nav>
+    <div><h2>Novidades</h2><form class="news" data-newsletter><label for="news-email">Receba lançamentos por e-mail</label><div class="row"><input id="news-email" type="email" required placeholder="seu@email.com" autocomplete="email"><button class="btn" type="submit">Assinar</button></div><p class="msg" role="status"></p></form></div>
+  </div>
+  <p class="wrap legal">© 2026 Sal &amp; Linho — marca fictícia. Projeto de portfólio por <a href="/">Aegon Strahlend</a>.</p>
+</footer>
+<div class="toast" role="status" aria-live="polite"></div>
+<script type="application/json" id="catalog">{"colors":{"areia":"Areia","oliva":"Oliva","terracota":"Terracota","off-white":"Off-white","azul-mar":"Azul-mar","preto":"Preto","palha":"Palha natural"},"products":[{"s":"vestido-midi-mare","n":"Vestido Midi Maré","c":"vestidos","p":389,"k":null,"cl":["areia","terracota","off-white"],"z":["PP","P","M","G","GG"],"i":"/shop/assets/img/vestido-midi-mare-areia.svg","im":{"areia":"/shop/assets/img/vestido-midi-mare-areia.svg","terracota":"/shop/assets/img/vestido-midi-mare-terracota.svg","off-white":"/shop/assets/img/vestido-midi-mare-off-white.svg"}},{"s":"vestido-chemise-praia","n":"Vestido Chemise Praia","c":"vestidos","p":349,"k":419,"cl":["off-white","azul-mar"],"z":["PP","P","M","G","GG"],"i":"/shop/assets/img/vestido-chemise-praia-off-white.svg","im":{"off-white":"/shop/assets/img/vestido-chemise-praia-off-white.svg","azul-mar":"/shop/assets/img/vestido-chemise-praia-azul-mar.svg"}},{"s":"vestido-longo-brisa","n":"Vestido Longo Brisa","c":"vestidos","p":459,"k":null,"cl":["oliva","areia"],"z":["P","M","G","GG"],"i":"/shop/assets/img/vestido-longo-brisa-oliva.svg","im":{"oliva":"/shop/assets/img/vestido-longo-brisa-oliva.svg","areia":"/shop/assets/img/vestido-longo-brisa-areia.svg"}},{"s":"vestido-curto-duna","n":"Vestido Curto Duna","c":"vestidos","p":299,"k":null,"cl":["terracota","preto"],"z":["PP","P","M","G"],"i":"/shop/assets/img/vestido-curto-duna-terracota.svg","im":{"terracota":"/shop/assets/img/vestido-curto-duna-terracota.svg","preto":"/shop/assets/img/vestido-curto-duna-preto.svg"}},{"s":"camisa-linho-classica","n":"Camisa de Linho Clássica","c":"camisas","p":279,"k":null,"cl":["off-white","azul-mar","areia","preto"],"z":["PP","P","M","G","GG"],"i":"/shop/assets/img/camisa-linho-classica-off-white.svg","im":{"off-white":"/shop/assets/img/camisa-linho-classica-off-white.svg","azul-mar":"/shop/assets/img/camisa-linho-classica-azul-mar.svg","areia":"/shop/assets/img/camisa-linho-classica-areia.svg","preto":"/shop/assets/img/camisa-linho-classica-preto.svg"}},{"s":"camisa-manga-curta-cais","n":"Camisa Manga Curta Cais","c":"camisas","p":239,"k":null,"cl":["oliva","areia"],"z":["PP","P","M","G","GG"],"i":"/shop/assets/img/camisa-manga-curta-cais-oliva.svg","im":{"oliva":"/shop/assets/img/camisa-manga-curta-cais-oliva.svg","areia":"/shop/assets/img/camisa-manga-curta-cais-areia.svg"}},{"s":"camisa-listrada-farol","n":"Camisa Listrada Farol","c":"camisas","p":259,"k":299,"cl":["azul-mar"],"z":["P","M","G","GG"],"i":"/shop/assets/img/camisa-listrada-farol-azul-mar.svg","im":{"azul-mar":"/shop/assets/img/camisa-listrada-farol-azul-mar.svg"}},{"s":"bata-bordada-areia","n":"Bata Bordada Areia","c":"camisas","p":219,"k":null,"cl":["off-white"],"z":["PP","P","M","G"],"i":"/shop/assets/img/bata-bordada-areia-off-white.svg","im":{"off-white":"/shop/assets/img/bata-bordada-areia-off-white.svg"}},{"s":"calca-pantalona-ventania","n":"Calça Pantalona Ventania","c":"calcas-e-shorts","p":329,"k":null,"cl":["areia","preto","oliva"],"z":["PP","P","M","G","GG"],"i":"/shop/assets/img/calca-pantalona-ventania-areia.svg","im":{"areia":"/shop/assets/img/calca-pantalona-ventania-areia.svg","preto":"/shop/assets/img/calca-pantalona-ventania-preto.svg","oliva":"/shop/assets/img/calca-pantalona-ventania-oliva.svg"}},{"s":"calca-reta-alfaiataria","n":"Calça Reta Alfaiataria Leve","c":"calcas-e-shorts","p":349,"k":null,"cl":["off-white","azul-mar"],"z":["PP","P","M","G","GG"],"i":"/shop/assets/img/calca-reta-alfaiataria-off-white.svg","im":{"off-white":"/shop/assets/img/calca-reta-alfaiataria-off-white.svg","azul-mar":"/shop/assets/img/calca-reta-alfaiataria-azul-mar.svg"}},{"s":"short-linho-maresia","n":"Short de Linho Maresia","c":"calcas-e-shorts","p":189,"k":null,"cl":["terracota","areia","off-white"],"z":["PP","P","M","G","GG"],"i":"/shop/assets/img/short-linho-maresia-terracota.svg","im":{"terracota":"/shop/assets/img/short-linho-maresia-terracota.svg","areia":"/shop/assets/img/short-linho-maresia-areia.svg","off-white":"/shop/assets/img/short-linho-maresia-off-white.svg"}},{"s":"bermuda-cordao-restinga","n":"Bermuda Cordão Restinga","c":"calcas-e-shorts","p":209,"k":249,"cl":["oliva","azul-mar"],"z":["P","M","G","GG"],"i":"/shop/assets/img/bermuda-cordao-restinga-oliva.svg","im":{"oliva":"/shop/assets/img/bermuda-cordao-restinga-oliva.svg","azul-mar":"/shop/assets/img/bermuda-cordao-restinga-azul-mar.svg"}},{"s":"bolsa-palha-tramada","n":"Bolsa de Palha Trançada","c":"acessorios","p":199,"k":null,"cl":["palha"],"z":["Único"],"i":"/shop/assets/img/bolsa-palha-tramada-palha.svg","im":{"palha":"/shop/assets/img/bolsa-palha-tramada-palha.svg"}},{"s":"chapeu-aba-larga","n":"Chapéu de Aba Larga","c":"acessorios","p":159,"k":null,"cl":["palha","preto"],"z":["Único"],"i":"/shop/assets/img/chapeu-aba-larga-palha.svg","im":{"palha":"/shop/assets/img/chapeu-aba-larga-palha.svg","preto":"/shop/assets/img/chapeu-aba-larga-preto.svg"}},{"s":"lenco-linho-estampado","n":"Lenço de Linho Estampado","c":"acessorios","p":89,"k":null,"cl":["terracota","azul-mar"],"z":["Único"],"i":"/shop/assets/img/lenco-linho-estampado-terracota.svg","im":{"terracota":"/shop/assets/img/lenco-linho-estampado-terracota.svg","azul-mar":"/shop/assets/img/lenco-linho-estampado-azul-mar.svg"}},{"s":"bolsa-ombro-linho","n":"Bolsa de Ombro em Linho","c":"acessorios","p":149,"k":null,"cl":["areia","oliva"],"z":["Único"],"i":"/shop/assets/img/bolsa-ombro-linho-areia.svg","im":{"areia":"/shop/assets/img/bolsa-ombro-linho-areia.svg","oliva":"/shop/assets/img/bolsa-ombro-linho-oliva.svg"}}]}</script>
+</body>
+</html>
