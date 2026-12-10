@@ -1,6 +1,6 @@
 # Portfolio redesign — design doc
 
-Status: **draft — metrics are PROPOSED, not yet approved by the owner.**
+Status: **metrics M1–M8 approved 2026-12-10.**
 
 ## Problem
 
@@ -75,7 +75,7 @@ Not pinned but scroll-linked sideways motion (decorative marquees):
 Native horizontal strips already present: `/onigloo/area.html` `.orow`
 (`overflow-x:auto` + scroll-snap, no arrows).
 
-## Proposed acceptance metrics (pending approval)
+## Acceptance metrics (approved 2026-12-10)
 
 | # | Metric | Threshold | Pages |
 |---|---|---|---|
@@ -89,3 +89,22 @@ Native horizontal strips already present: `/onigloo/area.html` `.orow`
 | M8 | Regressions | résumé PDF downloads (> 10 KB), `/onigloo/` and `/outcortex/` return 200 with no console errors | all |
 
 Each check gets a negative-control fixture that must make it fail.
+
+M5 bans **every** pinned stage on every page, vertical-only animations included.
+
+## Decisions
+
+| Date | Decision | Reason |
+|---|---|---|
+| 2026-12-10 | Metrics M1–M8 approved as proposed. | Based on the measured baseline; all automatable. |
+| 2026-12-10 | Ban every pinned stage (M5), not only sideways ones. | Only structural check that catches the canvas game; vertical pins also inflate height. |
+| 2026-12-10 | `#game` becomes a "video": not pinned, plays on its own time when it enters the viewport, restarts when the visitor scrolls back above it. | Owner's call; keeps the story without scroll-jacking. |
+| 2026-12-10 | Add a short pt-BR section for small local clients on `/`. | Owner wants to send the link to local clients. Exception to "English only": user-facing copy of that section only, marked `lang="pt-BR"`; code and docs stay English. |
+| 2026-12-10 | Checks run locally and in GitHub Actions. | Free on public repos; does not depend on the owner's machine. |
+
+## Open
+
+- Contact channels in the first viewport (email + LinkedIn / + Instagram / + WhatsApp).
+- `#game` video: duration, and what happens when the visitor scrolls past mid-play.
+- Project labeling: owner says Onigloo and OutCortex are real client projects and the hosted pages are copies, not the originals (earlier: "not commissioned"). Wording and link to the originals pending.
+- Content of the pt-BR section (which services are offered to local clients).
