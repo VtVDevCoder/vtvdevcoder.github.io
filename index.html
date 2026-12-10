@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Aegon Strahlend — Full-stack developer</title>
+<meta name="description" content="Full-stack developer in Santa Catarina, Brazil. Websites, landing pages, mobile apps and the Python back ends behind them.">
+<link rel="canonical" href="https://vtvdevcoder.github.io/">
+<meta property="og:title" content="Aegon Strahlend — Full-stack developer">
+<meta property="og:description" content="Websites, landing pages, mobile apps and the Python back ends behind them.">
+<meta property="og:image" content="https://vtvdevcoder.github.io/assets/photo-480.webp">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#f4f6fa; --ink:#14213d; --ink-soft:#44506a; --amber:#f2a900; --teal:#0b6e69; --line:#d6dbe6; --white:#fff;
+  --display:"Bricolage Grotesque",ui-sans-serif,system-ui,sans-serif;
+  --text:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --wrap:min(1120px,100% - 40px);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{overflow-x:clip;background:var(--paper);color:var(--ink);font:17px/1.6 var(--text);-webkit-font-smoothing:antialiased}
+a{color:var(--teal);text-underline-offset:3px}
+a:focus-visible,.btn:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+img{display:block;max-width:100%;height:auto}
+h1,h2,h3{font-family:var(--display);line-height:1.1;letter-spacing:-.01em}
+h2{font-size:clamp(28px,3.4vw,40px);font-weight:800;margin-bottom:14px}
+h3{font-size:21px;font-weight:600}
+.wrap{width:var(--wrap);margin-inline:auto}
+.skip{position:absolute;left:-9999px}.skip:focus{left:16px;top:12px;z-index:9;background:var(--white);padding:8px 12px}
+
+/* header */
+.top{width:var(--wrap);margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px 0}
+.mark{font:600 17px var(--display);color:var(--ink);text-decoration:none}
+.top nav{display:flex;gap:4px;flex-wrap:wrap}
+.top nav a{color:var(--ink);text-decoration:none;padding:8px 10px;border-radius:8px;font-size:15px}
+.top nav a:hover{background:var(--white)}
+
+/* hero: the name is the one loud element; an amber beam runs from it to the edge */
+.hero{width:var(--wrap);margin:0 auto;display:grid;grid-template-columns:1.5fr 1fr;gap:48px;align-items:center;padding:28px 0 56px}
+.hero h1{font-size:clamp(46px,8.4vw,112px);font-weight:800;letter-spacing:-.035em;line-height:.92}
+.beam{display:block;height:14px;margin:22px 0 26px;background:var(--amber);width:calc(100% + (100vw - 100%) / 2);border-radius:7px 0 0 7px}
+.role{font:600 21px/1.3 var(--display)}
+.pitch{max-width:34em;color:var(--ink-soft);margin-top:8px}
+.contact{list-style:none;display:flex;flex-wrap:wrap;gap:6px 20px;margin-top:20px;font-weight:600}
+.paths{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
+.btn{display:inline-flex;align-items:center;min-height:48px;padding:0 22px;border-radius:12px;border:2px solid var(--ink);color:var(--ink);font-weight:700;text-decoration:none;background:transparent}
+.btn.primary{background:var(--ink);color:var(--white)}
+.btn:hover{background:var(--white)}.btn.primary:hover{background:#22345e}
+.portrait{width:100%;max-width:400px;justify-self:end;border-radius:22px;box-shadow:16px 16px 0 var(--amber)}
+
+/* sections */
+section.band{padding:64px 0}
+.band + .band{border-top:1px solid var(--line)}
+.lead{max-width:40em;color:var(--ink-soft)}
+
+/* work */
+.projects{display:grid;grid-template-columns:1fr 1fr;gap:40px;margin-top:28px}
+.project .shot{display:block;border-radius:16px;overflow:hidden;border:1px solid var(--line);background:var(--white)}
+.project h3{margin:18px 0 4px}
+.kind{font-size:14px;color:var(--ink-soft)}
+.project p{margin-top:6px}
+.stack-line{font-size:15px;color:var(--ink-soft)}
+.project .open{display:inline-block;margin-top:10px;font-weight:700}
+
+/* services (pt-BR) */
+.offers{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;margin-top:28px}
+.offers dt{font:600 21px var(--display);padding-top:14px;border-top:4px solid var(--amber)}
+.offers dd{margin-top:6px;color:var(--ink-soft)}
+.price{margin-top:28px;font-weight:600}
+
+/* hiring */
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:40px;margin-top:28px}
+.skills{display:grid;grid-template-columns:auto 1fr;gap:8px 18px;margin-top:12px;font-size:15px}
+.skills dt{font-weight:700}
+.skills dd{color:var(--ink-soft)}
+.xp{list-style:none;margin-top:12px}
+.xp li{padding:10px 0;border-bottom:1px solid var(--line)}
+.xp b{display:block}
+.xp span{font-size:15px;color:var(--ink-soft)}
+
+footer{background:var(--ink);color:#dbe2f0;padding:40px 0}
+footer .wrap{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-between}
+footer a{color:var(--white)}
+footer ul{list-style:none;display:flex;flex-wrap:wrap;gap:8px 20px}
+
+@media (max-width:860px){
+  .hero{grid-template-columns:1fr;gap:20px;padding-top:4px}
+  .portrait{grid-row:1;justify-self:start;max-width:120px;border-radius:16px;box-shadow:8px 8px 0 var(--amber)}
+  .beam{margin:16px 0 18px;height:10px}
+  .projects,.offers,.cols{grid-template-columns:1fr}
+  .mark{display:none}
+  .top{justify-content:flex-start;padding:12px 0}
+  .top nav{gap:0}
+  .top nav a{padding:8px 10px;font-size:15px}
+  section.band{padding:48px 0}
+}
+</style>
+<script src="/assets/analytics.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#work">Skip to projects</a>
+<header class="top">
+  <a class="mark" href="/">Aegon Strahlend</a>
+  <nav aria-label="Sections">
+    <a href="#work">Work</a>
+    <a href="#servicos" lang="pt-BR">Serviços</a>
+    <a href="#hire">Hiring</a>
+    <a href="/story/">Story</a>
+  </nav>
+</header>
+
+<main>
+<section class="hero" aria-labelledby="name">
+  <div>
+    <h1 id="name">Aegon Strahlend</h1>
+    <span class="beam" aria-hidden="true"></span>
+    <p class="role">Full-stack developer in Santa Catarina, Brazil</p>
+    <p class="pitch">I build websites, landing pages and mobile apps, and the Python back ends that keep them running.</p>
+    <ul class="contact" aria-label="Contact">
+      <li><a href="mailto:VtV.Dev@tuta.io?subject=Contact%20from%20your%20portfolio">VtV.Dev@tuta.io</a></li>
+      <li><a href="https://www.linkedin.com/in/vtvdev" rel="noopener">LinkedIn</a></li>
+      <li><a href="https://www.instagram.com/aegon.dev/" rel="noopener">Instagram @aegon.dev</a></li>
+    </ul>
+    <div class="paths">
+      <a class="btn primary" href="#servicos" data-track="path-project">Start a project</a>
+      <a class="btn" href="#hire" data-track="path-hiring">I'm hiring</a>
+    </div>
+  </div>
+  <img class="portrait" src="/assets/photo-480.webp" width="480" height="480" alt="Portrait of Aegon Strahlend" fetchpriority="high">
+</section>
+
+<section class="band" id="work" aria-labelledby="work-h">
+  <div class="wrap">
+    <h2 id="work-h">Selected work</h2>
+    <p class="lead">Two client projects. The original sites are offline, so these are copies I rebuilt for this portfolio.</p>
+    <div class="projects">
+      <article class="project">
+        <a class="shot" href="/onigloo/" data-track="project-onigloo" tabindex="-1" aria-hidden="true"><img src="/assets/onigloo-card.webp" width="800" height="500" alt="" loading="lazy"></a>
+        <h3>Onigloo</h3>
+        <p class="kind">Client project · portfolio copy</p>
+        <p>Landing page for a social network about personal and professional growth, with a 3D igloo you can drag and click, built in three.js.</p>
+        <p class="stack-line">three.js, HTML, CSS, JavaScript</p>
+        <a class="open" href="/onigloo/" data-track="project-onigloo">Open the Onigloo copy</a>
+      </article>
+      <article class="project">
+        <a class="shot" href="/outcortex/" data-track="project-outcortex" tabindex="-1" aria-hidden="true"><img src="/assets/outcortex-card.webp" width="800" height="500" alt="" loading="lazy"></a>
+        <h3>OutCortex</h3>
+        <p class="kind">Client project · portfolio copy</p>
+        <p>Website for OutCortex LLC, a studio that builds custom websites and apps. Its logo becomes a real-time 3D object that reacts to the mouse.</p>
+        <p class="stack-line">three.js, WebGL, JavaScript</p>
+        <a class="open" href="/outcortex/" data-track="project-outcortex">Open the OutCortex copy</a>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="servicos" lang="pt-BR" aria-labelledby="servicos-h">
+  <div class="wrap">
+    <h2 id="servicos-h">Para empresas e profissionais da região</h2>
+    <p class="lead">Faço o site da sua empresa, a página da sua campanha ou o app do seu negócio, do layout ao servidor.</p>
+    <dl class="offers">
+      <div><dt>Sites</dt><dd>Site institucional rápido, que funciona bem no celular e mostra quem você é e como te encontrar.</dd></div>
+      <div><dt>Landing pages</dt><dd>Uma página focada em um produto ou campanha, feita para transformar visitas em contatos.</dd></div>
+      <div><dt>Apps mobile</dt><dd>Aplicativo para Android e iPhone com React Native, ligado ao sistema do seu negócio.</dd></div>
+    </dl>
+    <p class="price">Preço sob orçamento: conte o que você precisa e eu respondo com prazo e valor.</p>
+    <div class="paths">
+      <a class="btn primary" href="mailto:VtV.Dev@tuta.io?subject=Or%C3%A7amento%20pelo%20portf%C3%B3lio" data-track="quote-email">Pedir orçamento por e-mail</a>
+      <a class="btn" href="https://www.instagram.com/aegon.dev/" rel="noopener" data-track="quote-instagram">Falar pelo Instagram</a>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="hire" aria-labelledby="hire-h">
+  <div class="wrap">
+    <h2 id="hire-h">For recruiters</h2>
+    <p class="lead">Full-stack developer focused on Python and Django back ends and React with TypeScript front ends: REST APIs, relational data modelling, Docker and Git Flow.</p>
+    <div class="cols">
+      <div>
+        <h3>Stack</h3>
+        <dl class="skills">
+          <dt>Languages</dt><dd>Python, JavaScript, TypeScript, C#, SQL</dd>
+          <dt>Back end</dt><dd>Django, Django REST Framework, JWT, microservices</dd>
+          <dt>Front end</dt><dd>React, Vite, accessibility, Core Web Vitals</dd>
+          <dt>Mobile, games</dt><dd>React Native, Godot</dd>
+          <dt>Databases</dt><dd>PostgreSQL, MySQL, indexing, query tuning</dd>
+          <dt>Tools</dt><dd>Docker, Git, CI/CD, Google APIs</dd>
+        </dl>
+      </div>
+      <div>
+        <h3>Experience</h3>
+        <ol class="xp">
+          <li><b>Full-Stack Developer, OutCortex LLC</b><span>Jan 2024 – Mar 2026</span></li>
+          <li><b>Back-End Developer, Onigloo</b><span>Feb 2025 – Jan 2026</span></li>
+          <li><b>Full-Stack Web Developer, SBCelulares</b><span>Jul 2024 – Apr 2025</span></li>
+          <li><b>Software Developer, Habitato Sofas (with UFSC)</b><span>Feb 2023 – Oct 2024</span></li>
+          <li><b>Full-Stack Developer, freelance</b><span>Mar 2016 – Apr 2020</span></li>
+        </ol>
+      </div>
+    </div>
+    <div class="paths">
+      <a class="btn primary dlCv" href="/Aegon-Strahlend-Resume.pdf" download>Download résumé (PDF)</a>
+      <a class="btn" href="https://www.linkedin.com/in/vtvdev" rel="noopener">See LinkedIn profile</a>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="story" aria-labelledby="story-h">
+  <div class="wrap">
+    <h2 id="story-h">The long version</h2>
+    <p class="lead">From a first Hello World to a full-stack career, told as an interactive page with a small game.</p>
+    <p style="margin-top:14px"><a href="/story/" style="font-weight:700">Read my story</a></p>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <ul aria-label="Contact">
+      <li><a href="mailto:VtV.Dev@tuta.io">VtV.Dev@tuta.io</a></li>
+      <li><a href="https://www.linkedin.com/in/vtvdev" rel="noopener">LinkedIn</a></li>
+      <li><a href="https://www.instagram.com/aegon.dev/" rel="noopener">Instagram</a></li>
+    </ul>
+    <span>© <span id="yr">2026</span> Aegon Strahlend</span>
+  </div>
+</footer>
+<script>document.getElementById('yr').textContent=new Date().getFullYear();</script>
+</body>
+</html>

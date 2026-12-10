@@ -50,7 +50,8 @@ const SITE_PAGES = [
     lighthouse: { performance: 90, accessibility: 95 },
     projectSelector: '#work',
     resume: { file: '/Aegon-Strahlend-Resume.pdf', download: '.dlCv' },
-    mustLinkTo: ['onigloo/', 'outcortex/'],
+    mustLinkTo: ['onigloo/', 'outcortex/', 'story/'],
+    notFound: true,
     analyticsClick: { selector: 'a[href^="mailto:"]', target: 'email' },
   },
   {
@@ -81,6 +82,7 @@ function fixturePage(name, overrides = {}) {
     projectSelector: '#work',
     resume: { file: '/Aegon-Strahlend-Resume.pdf', download: '#dl' },
     mustLinkTo: [],
+    notFound: true,
     analyticsClick: { selector: 'a[href^="mailto:"]', target: 'email' },
     ...overrides,
   };
@@ -104,6 +106,8 @@ const SELF_TESTS = [
     only: ['M8'],
     expect: 'fail',
   },
+  // Served from a root without 404.html: only the custom-404 result can fail.
+  { page: fixturePage('no-404', { path: '/', resume: null }), root: 'tests/fixtures/no-404', only: ['M8'], expect: 'fail' },
   { page: fixturePage('no-analytics'), only: ['M9'], expect: 'fail' },
   { page: fixturePage('leaky-analytics'), only: ['M9'], expect: 'fail' },
 ];
@@ -141,7 +145,13 @@ function startStaticServer(root) {
       if (!urlPath.endsWith('/')) { res.writeHead(301, { Location: `${urlPath}/` }).end(); return; }
       file = path.join(file, 'index.html');
     }
-    if (!fs.existsSync(file)) { res.writeHead(404).end('Not found'); return; }
+    if (!fs.existsSync(file)) {
+      // Like GitHub Pages: a root 404.html, served with status 404.
+      const notFound = path.join(root, '404.html');
+      if (fs.existsSync(notFound)) { res.writeHead(404, { 'Content-Type': MIME['.html'] }); fs.createReadStream(notFound).pipe(res); return; }
+      res.writeHead(404).end('Not found');
+      return;
+    }
     res.writeHead(200, { 'Content-Type': MIME[path.extname(file)] ?? 'application/octet-stream' });
     fs.createReadStream(file).pipe(res);
   });
@@ -474,6 +484,13 @@ async function checkRegressions(ctx) { // M8
     results.push({ viewport: `links to ${target}`, pass: linked, value: linked ? 'linked' : 'no link', limit: 'linked' });
   }
 
+  if (ctx.config.notFound) {
+    const r = await page.request.get(new URL('/__check-missing-page__/', ctx.url).href);
+    const html = await r.text();
+    const ok = r.status() === 404 && html.includes('data-page="not-found"') && /href="\/"/.test(html);
+    results.push({ viewport: 'custom 404 page', pass: ok, value: `HTTP ${r.status()}, custom page: ${html.includes('data-page="not-found"')}`, limit: '404 with link home' });
+  }
+
   const resume = ctx.config.resume;
   if (resume?.file) {
     const r = await page.request.get(new URL(resume.file, ctx.url).href);
@@ -597,7 +614,9 @@ async function main() {
       report = [];
       for (const test of SELF_TESTS) {
         console.log(`\n# self-test ${test.page.path} expects ${test.expect.toUpperCase()} on ${test.only.join(',')}`);
-        const rows = await runPage(browser, baseUrl, test.page, test.only, { ...args, lhRuns: 1 });
+        const own = test.root ? await startStaticServer(path.join(ROOT, test.root)) : null;
+        const rows = await runPage(browser, own ? own.baseUrl : baseUrl, test.page, test.only, { ...args, lhRuns: 1 });
+        own?.server.close();
         for (const id of test.only) {
           const own = rows.filter((r) => r.check === id);
           const ok = test.expect === 'pass' ? own.length > 0 && own.every((r) => r.pass) : own.some((r) => !r.pass);
