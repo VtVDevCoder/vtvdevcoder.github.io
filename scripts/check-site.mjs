@@ -10,6 +10,7 @@
 //   node scripts/check-site.mjs --base-url=https://vtvdevcoder.github.io
 //   node scripts/check-site.mjs --lh-runs=1 --json=reports/check.json
 //   node scripts/check-site.mjs --self-test
+//   node scripts/check-site.mjs --self-test --only=M13   # only the fixtures of some checks
 
 import { createRequire } from 'node:module';
 import { spawn } from 'node:child_process';
@@ -48,8 +49,12 @@ const LIMITS = {
   playerPositions: 11, // M13: scroll positions 0%, 10% … 100%
   idleMs: 3000, // M13: the page must still be paused after this long
   startSlackMs: 2000, // M13: Play moves the page within the first stage's clock + this
-  pauseMs: 100, // M13: wheel, touch or key pauses within this
-  stillMs: 500, // M13: and the page then stays put this long
+  pauseMs: 100, // M13: a scroll starts, or a click pauses, within this
+  stillMs: 500, // M13: after a pause the page stays put this long
+  scrollInputPx: 100, // M13: wheel or swipe size used inside the video
+  scrollJumpPx: 30, // M13: how far that input may move the page itself
+  playAdvancePx: 50, // M13: the video has moved at least this 1 s after the input
+  demoMs: 45000, // M13: the video clicks every demo button within this
   seekTolerance: 0.05, // M13: clicking 50% of the bar lands at 50% ± this
 };
 
@@ -76,7 +81,7 @@ const SITE_PAGES = [
     resume: { file: '/Aegon-Strahlend-Resume.pdf', download: '.dlCv' },
     mustLinkTo: ['onigloo/', 'outcortex/'],
     analyticsClick: { selector: 'a[href^="mailto:"]', target: 'email' },
-    player: { button: '#pp', seek: '#seek', startHoldMs: 7000, movingAt: '#journey' },
+    player: { button: '#pp', seek: '#seek', startHoldMs: 7000, movingAt: '#journey', freeFrom: '#work', demoButtons: '#backend .req', clickTarget: '#backend .req', sideStrip: '#nav', sideStripAt: '#today' },
   },
   {
     path: '/onigloo/',
@@ -143,8 +148,8 @@ const SELF_TESTS = [
   },
   // Served from a root without 404.html: only the custom-404 result can fail.
   { page: fixturePage('no-404', { path: '/', resume: null }), root: 'tests/fixtures/no-404', only: ['M8'], expect: 'fail' },
-  ...[['good', 'pass'], ['hidden', 'fail'], ['autoplay', 'fail'], ['no-pause', 'fail']].map(([name, expect]) => ({
-    page: fixturePage(`player/${name}`, { player: { button: '#pp', seek: '#seek', startHoldMs: 2000, movingAt: '#plain' } }),
+  ...[['good', 'pass'], ['hidden', 'fail'], ['autoplay', 'fail'], ['scroll-pauses', 'fail'], ['no-stop', 'fail'], ['no-demo', 'fail'], ['swipe-sideways', 'fail']].map(([name, expect]) => ({
+    page: fixturePage(`player/${name}`, { player: { button: '#pp', seek: '#seek', startHoldMs: 2000, movingAt: '#plain', freeFrom: '#work', demoButtons: '#backend .req', clickTarget: '#backend .req', sideStrip: '#strip' } }),
     only: ['M13'],
     expect,
   })),
@@ -769,31 +774,44 @@ async function checkAlignment(ctx) { // M12
   return rows;
 }
 
-// M13: the story player. The play button is always on screen and clickable,
-// the page starts paused, Play moves it, the visitor's wheel, touch or key
-// pauses it at once, and the bar seeks.
+// M13: the story player. The page up to the free zone is one video: the play
+// button is always on screen, the page starts paused, Play or any scroll starts
+// the video (scrolling never moves the page itself there), a click on a control
+// pauses it, it clicks the demo buttons in turn, it stops at the free zone, the
+// free zone scrolls natively and the seek bar jumps.
 async function checkPlayer(ctx) { // M13
   const cfg = ctx.config.player;
   if (!cfg) return [{ viewport: '-', pass: false, value: 'page has no player config', limit: 'config' }];
   const rows = [];
   const state = (page) => page.evaluate((sel) => document.querySelector(sel)?.dataset.state ?? 'missing', cfg.button);
-  const maxScroll = (page) => page.evaluate(() => document.documentElement.scrollHeight - innerHeight);
-  // A point the visitor could touch that is not a link, control or the player.
-  const safePoint = (page) => page.evaluate((btn) => {
-    const player = document.querySelector(btn).parentElement;
-    for (let y = innerHeight * 0.3; y < innerHeight * 0.7; y += 20) {
-      for (let x = 10; x < innerWidth - 10; x += 20) {
-        const el = document.elementFromPoint(x, y);
-        if (el && !player.contains(el) && !el.closest('a,button,input,select,textarea,label,summary,[onclick],[tabindex],canvas')) return { x, y };
-      }
-    }
-    return null;
-  }, cfg.button);
+  const scrollYOf = (page) => page.evaluate(() => scrollY);
+  const topOf = (page, sel) => page.evaluate((sel) => document.querySelector(sel).getBoundingClientRect().top + scrollY, sel);
+  const jump = (page, y) => page.evaluate((y) => scrollTo({ top: y, behavior: 'instant' }), y);
+  const ensure = async (page, want) => { if ((await state(page)) !== want) await page.click(cfg.button, { force: true }); };
   const watchScroll = (page, ms) => page.evaluate((ms) => new Promise((resolve) => {
     const ys = []; const t0 = performance.now();
     const tick = () => { ys.push(scrollY); if (performance.now() - t0 < ms) requestAnimationFrame(tick); else resolve(ys); };
     tick();
   }), ms);
+  // A point the visitor could scroll over that is not a control or the player.
+  const freePoint = (page) => page.evaluate((btn) => {
+    const player = document.querySelector(btn).parentElement;
+    for (let y = innerHeight * 0.3; y < innerHeight * 0.7; y += 20) {
+      for (let x = 10; x < innerWidth - 10; x += 20) {
+        const el = document.elementFromPoint(x, y);
+        if (el && !player.contains(el) && !el.closest('a,button,input,select,textarea,label,summary,canvas')) return { x, y };
+      }
+    }
+    return { x: 10, y: innerHeight / 2 };
+  }, cfg.button);
+  const swipe = async (page, pt, dy) => { // a one-finger swipe; dy > 0 scrolls down
+    const cdp = await page.context().newCDPSession(page);
+    const at = (y) => [{ x: pt.x, y }];
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: at(pt.y) });
+    for (let i = 1; i <= 5; i += 1) await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: at(pt.y - (dy * i) / 5) });
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    await cdp.detach();
+  };
 
   for (const vp of Object.keys(VIEWPORTS)) {
     const row = (name, pass, value, limit) => rows.push({ viewport: `${vp} ${name}`, pass, value, limit });
@@ -801,12 +819,12 @@ async function checkPlayer(ctx) { // M13
     // 1. Always visible, uncovered and big enough, from the top to the end.
     {
       const { context, page } = await openPage(ctx.browser, ctx.url, vp);
-      const max = await maxScroll(page);
+      const max = await page.evaluate(() => document.documentElement.scrollHeight - innerHeight);
       const bad = [];
       let smallest = Infinity;
       for (let i = 0; i < LIMITS.playerPositions; i += 1) {
         const frac = i / (LIMITS.playerPositions - 1);
-        await page.evaluate((y) => scrollTo({ top: y, behavior: 'instant' }), Math.round(max * frac));
+        await jump(page, Math.round(max * frac));
         await page.waitForTimeout(250);
         const r = await page.evaluate((sel) => {
           const el = document.querySelector(sel);
@@ -833,64 +851,177 @@ async function checkPlayer(ctx) { // M13
       const page = await context.newPage();
       await page.goto(ctx.url, { waitUntil: 'load' });
       await page.waitForTimeout(LIMITS.idleMs);
-      const y = await page.evaluate(() => scrollY);
+      const y = await scrollYOf(page);
       const st = await state(page);
       await context.close();
       row(`starts paused${reduced ? ' (reduced motion)' : ''}`, y === 0 && st === 'paused', `scrollY ${Math.round(y)}, state ${st} after ${LIMITS.idleMs} ms`, 'scrollY 0, paused');
     }
 
+    const { context, page } = await openPage(ctx.browser, ctx.url, vp);
+
     // 3. Play from the top moves the page within the first stage's clock.
     {
-      const { context, page } = await openPage(ctx.browser, ctx.url, vp);
-      await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
+      await jump(page, 0);
       const limit = cfg.startHoldMs + LIMITS.startSlackMs;
       await page.click(cfg.button);
       const started = Date.now();
       let moved = null;
       while (Date.now() - started < limit + 2000) {
-        if (await page.evaluate(() => scrollY > 0)) { moved = Date.now() - started; break; }
+        if ((await scrollYOf(page)) > 0) { moved = Date.now() - started; break; }
         await sleep(50);
       }
-      await context.close();
       row('play moves the page', moved !== null && moved <= limit, moved === null ? 'did not move' : `moved after ${moved} ms`, `≤ ${limit} ms`);
     }
 
-    // 4. Wheel, touch (a click on desktop) and a key pause it.
-    for (const input of ['wheel', vp === 'mobile' ? 'touch' : 'click', 'key']) {
-      const { context, page } = await openPage(ctx.browser, ctx.url, vp);
-      await page.evaluate((sel) => document.querySelector(sel).scrollIntoView({ block: 'start', behavior: 'instant' }), cfg.movingAt);
-      await page.waitForTimeout(200);
-      await page.click(cfg.button);
-      const y0 = await page.evaluate(() => scrollY);
-      let moving = false;
-      for (let i = 0; i < 40 && !moving; i += 1) { await sleep(50); moving = await page.evaluate((y0) => scrollY > y0 + 2, y0); }
-      if (!moving) { await context.close(); row(`${input} pauses`, false, 'page did not start moving', `paused ≤ ${LIMITS.pauseMs} ms`); continue; }
-      const pt = await safePoint(page);
-      if (!pt) { await context.close(); row(`${input} pauses`, false, 'no free point to touch', '-'); continue; }
+    // 4. Inside the video, scrolling starts (or keeps) playback instead of moving the page.
+    const inputs = ['wheel down', 'wheel up', 'key ArrowDown', ...(vp === 'mobile' ? ['swipe up'] : [])];
+    for (const input of inputs) {
+      await ensure(page, 'paused');
+      const start = await topOf(page, cfg.movingAt);
+      await jump(page, start + 200);
+      await page.waitForTimeout(150);
+      const pt = await freePoint(page);
       await page.mouse.move(pt.x, pt.y);
-      if (input === 'wheel') await page.mouse.wheel(0, 1);
-      else if (input === 'touch') await page.touchscreen.tap(pt.x, pt.y);
-      else if (input === 'click') await page.mouse.click(pt.x, pt.y);
-      else await page.keyboard.press('x');
-      // The visitor's own input may move the page; after pauseMs it must hold still.
+      const y0 = await scrollYOf(page);
+      const t0 = Date.now();
+      if (input === 'wheel down') await page.mouse.wheel(0, LIMITS.scrollInputPx);
+      else if (input === 'wheel up') await page.mouse.wheel(0, -LIMITS.scrollInputPx);
+      else if (input === 'swipe up') await swipe(page, pt, LIMITS.scrollInputPx);
+      else await page.keyboard.press('ArrowDown');
+      await page.waitForTimeout(LIMITS.pauseMs);
+      const st = await state(page);
+      const y1 = await scrollYOf(page);
+      const t1 = Date.now();
+      await page.waitForTimeout(500);
+      const rate = ((await scrollYOf(page)) - y1) / (Date.now() - t1); // the video's own speed, px/ms
+      // What the input itself moved: the displacement minus the video's motion meanwhile
+      // (a simulated swipe takes a few hundred ms while the video already runs).
+      const jumpPx = Math.abs(y1 - y0 - rate * (t1 - t0));
+      await page.waitForTimeout(Math.max(0, 1000 - (Date.now() - t0)));
+      const advanced = (await scrollYOf(page)) - y0;
+      row(`${input} plays`, st === 'playing' && jumpPx <= LIMITS.scrollJumpPx && advanced >= LIMITS.playAdvancePx,
+        `state ${st} after ${LIMITS.pauseMs} ms, input moved the page ${Math.round(jumpPx)} px, ${Math.round(advanced)} px after 1 s`,
+        `playing, ≤ ${LIMITS.scrollJumpPx} px, ≥ ${LIMITS.playAdvancePx} px`);
+    }
+
+    // 4b. On touch screens a sideways swipe on a strip inside the video scrolls the strip, not the video.
+    if (vp === 'mobile' && cfg.sideStrip) {
+      await ensure(page, 'paused');
+      await jump(page, (await topOf(page, cfg.sideStripAt ?? cfg.movingAt)) + 200);
+      await page.waitForTimeout(900); // the strip may fade in
+      const strip = await page.evaluate((sel) => { const el = document.querySelector(sel); const r = el.getBoundingClientRect(); return { x: r.left + r.width * 0.8, y: r.top + r.height / 2, left: el.scrollLeft, room: el.scrollWidth - el.clientWidth }; }, cfg.sideStrip);
+      const y0 = await scrollYOf(page);
+      const cdp = await page.context().newCDPSession(page);
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: strip.x, y: strip.y }] });
+      for (let i = 1; i <= 8; i += 1) await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: strip.x - 25 * i, y: strip.y }] });
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+      await cdp.detach();
+      await page.waitForTimeout(600);
+      const left = await page.evaluate((sel) => document.querySelector(sel).scrollLeft, cfg.sideStrip);
+      const st = await state(page);
+      const moved = Math.abs((await scrollYOf(page)) - y0);
+      row('sideways swipe scrolls the strip', strip.room > 0 && left - strip.left >= 50 && st === 'paused' && moved <= 1,
+        strip.room > 0 ? `strip moved ${Math.round(left - strip.left)} px, page moved ${Math.round(moved)} px, state ${st}` : `${cfg.sideStrip} cannot scroll sideways`,
+        '≥ 50 px, page still, paused');
+    }
+
+    // 5. A click on a control pauses at once and the page holds still.
+    {
+      await ensure(page, 'paused');
+      const y = await page.evaluate((sel) => { const r = document.querySelector(sel).getBoundingClientRect(); return r.top + r.height / 2 + scrollY - innerHeight * 0.6; }, cfg.clickTarget);
+      await jump(page, y);
+      await page.waitForTimeout(150);
+      await page.click(cfg.button, { force: true });
+      await page.waitForTimeout(300);
+      const c = await page.evaluate((sel) => { const r = document.querySelector(sel).getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }, cfg.clickTarget);
+      const was = await state(page);
+      await page.mouse.click(c.x, c.y);
       await page.waitForTimeout(LIMITS.pauseMs);
       const st = await state(page);
       const ys = await watchScroll(page, LIMITS.stillMs);
       const drift = Math.max(...ys) - Math.min(...ys);
-      await context.close();
-      row(`${input} pauses`, st === 'paused' && drift <= 1, `state ${st} after ${LIMITS.pauseMs} ms, then moved ${Math.round(drift)} px in ${LIMITS.stillMs} ms`, `paused, ≤ 1 px`);
+      row('click on a control pauses', was === 'playing' && st === 'paused' && drift <= 1, `was ${was}; state ${st} after ${LIMITS.pauseMs} ms, then moved ${Math.round(drift)} px in ${LIMITS.stillMs} ms`, 'paused, ≤ 1 px');
     }
 
-    // 5. Clicking the middle of the bar seeks to the middle of the page.
+    // 6. The video clicks each demo button in order, each visibly pressed, while it is on screen.
     {
-      const { context, page } = await openPage(ctx.browser, ctx.url, vp);
+      await ensure(page, 'paused');
+      const first = await topOf(page, cfg.demoButtons);
+      await jump(page, Math.max(0, first - (await page.evaluate(() => innerHeight))));
+      await page.waitForTimeout(150);
+      await page.evaluate((sel) => {
+        window.__m13 = [];
+        document.querySelectorAll(sel).forEach((b, i) => b.addEventListener('click', () => {
+          const r = b.getBoundingClientRect();
+          window.__m13.push({ i, pressed: b.classList.contains('pressed'), onScreen: r.top >= 0 && r.bottom <= innerHeight });
+        }));
+      }, cfg.demoButtons);
+      const count = await page.evaluate((sel) => document.querySelectorAll(sel).length, cfg.demoButtons);
+      await page.click(cfg.button, { force: true });
+      const started = Date.now();
+      let clicks = [];
+      while (Date.now() - started < LIMITS.demoMs) {
+        clicks = await page.evaluate(() => window.__m13);
+        if (clicks.length >= count) break;
+        await sleep(200);
+      }
+      const inOrder = clicks.length === count && count > 0 && clicks.every((c, k) => c.i === k);
+      const ok = inOrder && clicks.every((c) => c.pressed && c.onScreen);
+      row('demo buttons clicked', ok, `${clicks.length}/${count} clicked${clicks.length ? ` (order ${clicks.map((c) => c.i).join(',')}, pressed ${clicks.filter((c) => c.pressed).length}, on screen ${clicks.filter((c) => c.onScreen).length})` : ''}`, `all ${count || 'demo'} in order, pressed, on screen, ≤ ${LIMITS.demoMs / 1000} s`);
+    }
+
+    // 7. The video stops with the free zone at the top, and stays there.
+    {
+      await ensure(page, 'paused');
+      const free = await topOf(page, cfg.freeFrom);
+      const h = await page.evaluate(() => innerHeight);
+      await jump(page, free - h * 0.5);
+      await page.waitForTimeout(150);
+      await page.click(cfg.button, { force: true });
+      for (let i = 0; i < 20 && (await state(page)) !== 'playing'; i += 1) await sleep(50); // the state shows on the next frame
+      const limit = 2500 + LIMITS.startSlackMs;
+      const started = Date.now();
+      let stopped = null;
+      while (Date.now() - started < limit + 4000) {
+        if ((await state(page)) === 'paused') { stopped = Date.now() - started; break; }
+        await sleep(50);
+      }
+      await page.waitForTimeout(200);
+      const top = await page.evaluate((sel) => document.querySelector(sel).getBoundingClientRect().top, cfg.freeFrom);
+      const ys = await watchScroll(page, LIMITS.stillMs);
+      const drift = Math.max(...ys) - Math.min(...ys);
+      row('video stops at the free zone', stopped !== null && stopped <= limit && Math.abs(top) <= 2 && drift <= 1,
+        stopped === null ? `still playing after ${limit + 4000} ms, ${cfg.freeFrom} top ${Math.round(top)} px` : `stopped after ${stopped} ms with ${cfg.freeFrom} top at ${Math.round(top)} px, then moved ${Math.round(drift)} px`,
+        `≤ ${limit} ms, ± 2 px, still`);
+    }
+
+    // 8. In the free zone the wheel scrolls the page natively.
+    {
+      await ensure(page, 'paused');
+      const free = await topOf(page, cfg.freeFrom);
+      const h = await page.evaluate(() => innerHeight);
+      await jump(page, free + h * 0.5);
+      await page.waitForTimeout(200);
+      const pt = await freePoint(page);
+      await page.mouse.move(pt.x, pt.y);
+      const y0 = await scrollYOf(page);
+      await page.mouse.wheel(0, 200);
+      await page.waitForTimeout(500);
+      const moved = (await scrollYOf(page)) - y0;
+      const st = await state(page);
+      row('free zone scrolls', moved >= 150 && st === 'paused', `a 200 px wheel moved the page ${Math.round(moved)} px, state ${st}`, '≥ 150 px, paused');
+    }
+
+    // 9. Clicking the middle of the bar seeks to the middle of the page.
+    {
+      await ensure(page, 'paused');
       const box = await page.locator(cfg.seek).boundingBox();
       await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
       await page.waitForTimeout(300);
       const frac = await page.evaluate(() => scrollY / (document.documentElement.scrollHeight - innerHeight));
-      await context.close();
       row('seek to 50%', Math.abs(frac - 0.5) <= LIMITS.seekTolerance, `landed at ${round(frac * 100)}%`, `50% ± ${LIMITS.seekTolerance * 100}%`);
     }
+    await context.close();
   }
   return rows;
 }
@@ -944,7 +1075,7 @@ async function main() {
   try {
     if (args.selfTest) {
       report = [];
-      for (const test of SELF_TESTS) {
+      for (const test of SELF_TESTS.filter((t) => t.only.some((c) => args.only.includes(c)))) {
         console.log(`\n# self-test ${test.page.path} expects ${test.expect.toUpperCase()} on ${test.only.join(',')}`);
         const own = test.root ? await startStaticServer(path.join(ROOT, test.root)) : null;
         const rows = await runPage(browser, own ? own.baseUrl : baseUrl, test.page, test.only, { ...args, lhRuns: 1 });

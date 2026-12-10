@@ -197,7 +197,8 @@ body.nav-on #nav{transform:translate(-50%,0)}
 .panel{background:#080b13;border:1px solid #182033;border-radius:20px;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.5)}
 .panel .top{display:flex;flex-wrap:wrap;gap:8px;padding:14px;border-bottom:1px solid #141b2b}
 .req{font:500 13px "JetBrains Mono",monospace;color:#cbd5e1;background:#0f1525;border:1px solid #1f2940;padding:8px 12px;border-radius:10px;cursor:pointer;transition:border-color .2s,background .2s}
-.req:hover{border-color:#3b82f6}
+.req:hover,.req.pressed{border-color:#3b82f6}
+.req.pressed{background:#1e3a8a;transform:scale(.96);box-shadow:0 0 0 4px rgba(59,130,246,.35)}
 .req[disabled]{opacity:.45;cursor:wait}
 .req .m{font-weight:600;margin-right:6px}.m.get{color:#22d3ee}.m.post{color:#a78bfa}
 .diagram{display:block;width:100%;height:auto;padding:10px 8px 0}
@@ -1178,42 +1179,83 @@ const win=(p,a,b,c,d)=>p<a?0:p<b?(p-a)/(b-a):p<=c?1:p<d?1-(p-c)/(d-c):0;
 const prog=s=>{const r=s.getBoundingClientRect();return clamp(-r.top/(r.height-innerHeight),0,1);};
 let lastChap='';
 const PLAY_MS={hero:7000,glitch:9000,mobile:10000,game:36000};
-stickies.forEach(s=>{s._pl={t:0,paused:s.id==='hero'};}); // nothing moves until the visitor plays or scrolls
+stickies.forEach(s=>{s._pl={t:0};});
 
-/* Player. Starts paused (owner decision 4A). Playing moves the page one screen
-   every SCREEN_MS and holds on each animated stage until its clock finishes. */
-const SCREEN_MS=5000, pp=$('#pp'), seek=$('#seek'), playerEl=$('#player');
+/* Player: the page up to #work is one video (owner 1A-4A). It starts paused;
+   Play or any scroll starts it, and inside the video scrolling always plays and
+   never moves the page itself. The video moves one screen every SCREEN_MS, holds
+   on each animated stage until its clock ends, clicks the back-end demo buttons
+   one by one, and stops with #work at the top. From #work down, scrolling is free.
+   Pause: the button, or a click on a link or control. Skip or go back: seek bar or nav. */
+const SCREEN_MS=5000, pp=$('#pp'), seek=$('#seek'), playerEl=$('#player'), work=$('#work');
+const demoBtns=$$('#backend .req'), demoEl=demoBtns[0]?.parentElement;
 const ICON={paused:'<path d="M7 4l13 8-13 8z"/>',playing:'<path d="M6 4h4v16H6zM14 4h4v16h-4z"/>'};
 const tour={on:false,y:0,dragging:false};
+const demo={i:0,running:false};
 const maxScroll=()=>document.documentElement.scrollHeight-innerHeight;
-const stageRunning=s=>{const r=s.getBoundingClientRect(),pl=s._pl;return !pl.paused&&pl.t<PLAY_MS[s.id]&&r.top<innerHeight*.5&&r.bottom>innerHeight*.5;};
+const videoEnd=()=>Math.min(maxScroll(),work.getBoundingClientRect().top+scrollY);
+const inVideo=()=>scrollY<videoEnd()-1;
+const demoTop=()=>demoEl?Math.max(0,Math.round(demoEl.getBoundingClientRect().top+scrollY-innerHeight*.18)):Infinity;
 function setTour(on){
   tour.on=on; tour.y=scrollY;
-  if(on){ if(scrollY>=maxScroll()-2){scrollTo({top:0,behavior:'instant'});tour.y=0;} stickies.forEach(s=>{s._pl.paused=false;}); }
-  else stickies.forEach(s=>{if(stageRunning(s))s._pl.paused=true;});
+  if(on&&!inVideo()){scrollTo({top:0,behavior:'instant'});tour.y=0;stickies.forEach(s=>{s._pl.t=0;});demo.i=0;}
 }
-function pauseTour(){ if(tour.on) setTour(false); }
-pp.addEventListener('click',()=>{const moving=tour.on||stickies.some(stageRunning); setTour(!moving);});
-addEventListener('wheel',pauseTour,{passive:true});
-addEventListener('touchstart',e=>{if(!playerEl.contains(e.target))pauseTour();},{passive:true});
-addEventListener('pointerdown',e=>{if(!playerEl.contains(e.target))pauseTour();});
-const OWN_KEYS={pp:[' ','Enter'],seek:['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home','End','PageUp','PageDown']}; // keys the focused control handles itself
-addEventListener('keydown',e=>{if(e.key==='Tab'||(OWN_KEYS[e.target.id]||[]).includes(e.key))return; pauseTour();});
+function playTour(){ if(!tour.on&&inVideo()) setTour(true); }
+pp.addEventListener('click',()=>setTour(!tour.on));
+const CONTROL='a[href],button,input,select,textarea,label,summary,[role="button"]';
+addEventListener('pointerdown',e=>{if(!playerEl.contains(e.target)&&e.target.closest?.(CONTROL))setTour(false);});
+// Inside the video, scrolling plays instead of moving the page; going back up
+// from the free zone into the video only works with the seek bar or nav.
+const capturesScroll=dy=>inVideo()||(dy<0&&scrollY+dy<videoEnd());
+// From the free zone, scrolling up stops at the start of #work instead of entering the video.
+const toVideoEnd=()=>{if(!inVideo())scrollTo({top:videoEnd(),behavior:'instant'});else playTour();};
+addEventListener('wheel',e=>{if(e.ctrlKey||e.shiftKey||Math.abs(e.deltaX)>Math.abs(e.deltaY))return; if(capturesScroll(e.deltaY)){e.preventDefault();toVideoEnd();}},{passive:false});
+// Only vertical swipes are captured: sideways ones still scroll the section nav.
+let touch=null;
+addEventListener('touchstart',e=>{touch=e.touches.length===1?{x:e.touches[0].clientX,y:e.touches[0].clientY,axis:null}:null;},{passive:true});
+addEventListener('touchmove',e=>{
+  if(!touch||e.touches.length!==1)return;
+  const dx=touch.x-e.touches[0].clientX, dy=touch.y-e.touches[0].clientY;
+  if(!touch.axis){if(Math.abs(dx)<4&&Math.abs(dy)<4)return; touch.axis=Math.abs(dy)>=Math.abs(dx)?'y':'x';}
+  if(touch.axis==='y'&&capturesScroll(dy)){e.preventDefault();toVideoEnd();}
+},{passive:false});
+const SCROLL_KEYS={ArrowDown:1,PageDown:1,' ':1,End:1,ArrowUp:-1,PageUp:-1,Home:-1};
+addEventListener('keydown',e=>{
+  const dir=SCROLL_KEYS[e.key]; if(!dir||e.altKey||e.ctrlKey||e.metaKey)return;
+  if(e.target.closest?.('input,textarea,select,[contenteditable]')||(e.key===' '&&e.target.closest?.('button,a')))return; // keys the focused control uses itself
+  if(capturesScroll(dir*innerHeight)){e.preventDefault();toVideoEnd();}
+});
 seek.addEventListener('input',()=>{tour.dragging=true;const y=maxScroll()*seek.value/1000;scrollTo({top:y,behavior:'instant'});tour.y=y;});
 seek.addEventListener('change',()=>{tour.dragging=false;});
+// Back-end demo: the video clicks each request button in turn, showing it is clickable.
+const wait=ms=>new Promise(r=>setTimeout(r,reduce?0:ms));
+async function playDemo(){
+  demo.running=true;
+  while(tour.on&&demo.i<demoBtns.length){
+    const b=demoBtns[demo.i];
+    b.classList.add('pressed'); await wait(350);
+    b.click(); b.classList.remove('pressed');
+    while(busy) await new Promise(r=>setTimeout(r,100));
+    await wait(700);
+    demo.i++;
+  }
+  demo.running=false;
+}
 function stepTour(dt){
   if(!tour.on) return;
+  if(Math.abs(scrollY-tour.y)>2) tour.y=scrollY; // moved by something else (Tab focus, find in page): continue from there
   for(const s of stickies){ // hold while an animated stage plays
-    const r=s.getBoundingClientRect();
-    if(Math.abs(r.top)<2&&s._pl.t<PLAY_MS[s.id]) return;
+    if(Math.abs(s.getBoundingClientRect().top)<2&&s._pl.t<PLAY_MS[s.id]) return;
   }
+  if(demo.i<demoBtns.length&&Math.abs(scrollY-demoTop())<2){ if(!demo.running) playDemo(); return; }
   let next=tour.y+innerHeight*dt/SCREEN_MS;
   for(const s of stickies){ // land exactly on the next stage
     const top=s.getBoundingClientRect().top+scrollY;
     if(top>tour.y+1&&top<=next&&s._pl.t<PLAY_MS[s.id]) next=top;
   }
-  const max=maxScroll();
-  if(next>=max){next=max;tour.on=false;}
+  const dTop=demoTop(); if(demo.i<demoBtns.length&&dTop>tour.y+1&&dTop<=next) next=dTop;
+  const end=videoEnd();
+  if(next>=end){next=end;tour.on=false;}
   tour.y=next; scrollTo({top:next,behavior:'instant'});
 }
 
@@ -1228,9 +1270,9 @@ function frame(time){
   const dt=Math.min(100,time-(frame.last??time)); frame.last=time;
   stepTour(dt);
   stickies.forEach(s=>{
-    const pl=s._pl||(s._pl={t:0,paused:false}), dur=PLAY_MS[s.id], r=s.getBoundingClientRect();
+    const pl=s._pl, dur=PLAY_MS[s.id], r=s.getBoundingClientRect();
     if(r.top>=innerHeight) pl.t=0;
-    else if(!pl.paused&&r.top<innerHeight*.5&&r.bottom>innerHeight*.5) pl.t=Math.min(dur,pl.t+dt);
+    else if(tour.on&&r.top<innerHeight*.5&&r.bottom>innerHeight*.5) pl.t=Math.min(dur,pl.t+dt);
     const p=reduce?1:pl.t/dur; s._p=p; s.style.setProperty('--p',p.toFixed(4));
     $$('[data-win]',s).forEach(el=>{
       const [a,b,c,d]=el.dataset.win.split(',').map(Number), o=win(p,a,b,c,d);
@@ -1294,7 +1336,8 @@ function frame(time){
   navLinks.forEach((a,k)=>a.classList.toggle('on',k===act));
   if(act!==navAct){navAct=act;centerNav(act);}
 
-  const state=tour.on||stickies.some(stageRunning)?'playing':'paused';
+  if(demoEl&&demoEl.getBoundingClientRect().top>=innerHeight) demo.i=0; // rewound above the demo
+  const state=tour.on?'playing':'paused';
   if(pp.dataset.state!==state){pp.dataset.state=state;pp.firstElementChild.innerHTML=ICON[state];pp.setAttribute('aria-label',state==='playing'?'Pause story':'Play story');}
 
   if(orb){const r=orb.parentElement.getBoundingClientRect();orb.style.setProperty('--oy',(r.top*-.25).toFixed(1));}
