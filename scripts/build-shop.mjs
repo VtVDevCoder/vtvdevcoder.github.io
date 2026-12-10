@@ -16,22 +16,27 @@ const ORIGIN = 'https://vtvdevcoder.github.io';
 const ASSETS = '/shop/'; // images, CSS and logo always come from the real shop
 let BASE = '/shop/'; // the shop's root; fixtures are built under another one
 const data = JSON.parse(fs.readFileSync(path.join(SHOP, 'data', 'products.json'), 'utf8'));
-const { brand, colors, categories } = data;
+const { brand, colors, categories, photos } = data;
 let { products } = data;
 const check = process.argv.includes('--check');
 
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const brl = (n) => n.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }).replace(/ /g, ' ');
 const catOf = (slug) => categories.find((c) => c.slug === slug);
-const imageOf = (p, color = p.colors[0]) => p.image ?? `${ASSETS}assets/img/${p.slug}-${color}.svg`;
+// Products with a photo show it for every colour (the photo shows the first colour);
+// products without one fall back to a generated drawing per colour.
+const photoUrl = (file, small) => `${ASSETS}assets/photos/${file}${small ? '-sm' : ''}.webp`;
+const imageOf = (p, color = p.colors[0], small = false) => (p.photo ? photoUrl(p.photo.file, small) : `${ASSETS}assets/img/${p.slug}-${color}.svg`);
+const srcset = (p) => (p.photo ? ` srcset="${photoUrl(p.photo.file, true)} 300w, ${photoUrl(p.photo.file)} 600w"` : '');
+const CARD_SIZES = ' sizes="(max-width: 600px) 50vw, (max-width: 900px) 33vw, 300px"';
 const productUrl = (p) => `${BASE}p/${p.slug}/`;
 const categoryUrl = (c) => `${BASE}c/${c.slug}/`;
 const json = (o) => JSON.stringify(o).replace(/</g, '\\u003c');
 
 // Compact catalogue for the pages that render from device storage (cart, favourites, search, account).
 const catalogData = () => products.map((p) => ({
-  s: p.slug, n: p.name, c: p.category, p: p.price, k: p.compareAt, cl: p.colors, z: p.sizes, i: imageOf(p),
-  im: Object.fromEntries(p.colors.map((c) => [c, imageOf(p, c)])),
+  s: p.slug, n: p.name, c: p.category, p: p.price, k: p.compareAt, cl: p.colors, z: p.sizes, i: imageOf(p), t: imageOf(p, undefined, true),
+  im: Object.fromEntries(p.colors.map((c) => [c, imageOf(p, c, true)])),
 }));
 const COLOR_NAMES = Object.fromEntries(Object.entries(colors).map(([k, v]) => [k, v.name]));
 
@@ -106,7 +111,7 @@ ${catalog ? `<script type="application/json" id="catalog">${json({ colors: COLOR
 
 const price = (p) => `<span class="price">${p.compareAt ? `<s>${brl(p.compareAt)}</s> ` : ''}<b>${brl(p.price)}</b></span>`;
 const card = (p, { lazy = true } = {}) => `<article class="card" data-slug="${p.slug}" data-price="${p.price}" data-sizes="${p.sizes.join(' ')}" data-colors="${p.colors.join(' ')}" data-best="${p.bestseller ? 1 : 0}" data-new="${p.new ? 1 : 0}">
-  <a href="${productUrl(p)}"><img src="${imageOf(p)}" alt="${esc(p.name)}, cor ${esc(colors[p.colors[0]].name)}" width="600" height="750"${lazy ? ' loading="lazy" decoding="async"' : ''}>
+  <a href="${productUrl(p)}"><img src="${imageOf(p)}"${srcset(p)}${CARD_SIZES} alt="${esc(p.name)}, cor ${esc(colors[p.colors[0]].name)}" width="600" height="750"${lazy ? ' loading="lazy" decoding="async"' : ''}>
   <h3>${esc(p.name)}</h3></a>
   ${price(p)}
   <p class="sw" aria-label="Cores: ${p.colors.map((c) => colors[c].name).join(', ')}">${p.colors.map((c) => `<i style="--c:${colors[c].hex}"></i>`).join('')}</p>
@@ -134,16 +139,16 @@ if (BASE === '/shop/') pages[''] = layout({
   ld: [orgLd, { '@context': 'https://schema.org', '@type': 'WebSite', name: brand, url: ORIGIN + BASE,
     potentialAction: { '@type': 'SearchAction', target: `${ORIGIN}${BASE}search/?q={q}`, 'query-input': 'required name=q' } }],
   body: `<section class="hero">
+  <picture>
+    <source media="(max-width: 700px)" srcset="${photoUrl('hero-tall', true)} 480w, ${photoUrl('hero-tall')} 800w" sizes="100vw" width="800" height="1000">
+    <img src="${photoUrl('hero-wide')}" srcset="${photoUrl('hero-wide', true)} 960w, ${photoUrl('hero-wide')} 1600w" sizes="100vw" alt="" width="1600" height="700" fetchpriority="high">
+  </picture>
   <div class="wrap hero-in">
     <div class="copy">
       <p class="eyebrow">Coleção Verão 2027</p>
       <h1>Linho que respira, feito para dias de sal.</h1>
       <p class="lead">Peças leves, cortadas e costuradas em pequenos lotes no litoral. Escolha, monte a sacola e finalize o pedido pelo WhatsApp.</p>
       <p class="ctas"><a class="btn" href="${categoryUrl(categories[0])}">Ver vestidos</a><a class="btn ghost" href="${BASE}c/camisas/">Ver camisas</a></p>
-    </div>
-    <div class="art" aria-hidden="true">
-      <img src="${imageOf(products[0], 'terracota')}" alt="" width="600" height="750" fetchpriority="high">
-      <img src="${imageOf(products[4], 'off-white')}" alt="" width="600" height="750">
     </div>
   </div>
 </section>
@@ -152,8 +157,8 @@ if (BASE === '/shop/') pages[''] = layout({
 </section>
 <section class="wrap block">
   <h2>Compre por categoria</h2>
-  <div class="tiles">${categories.map((c) => { const p = products.find((x) => x.category === c.slug);
-    return `<a class="tile" href="${categoryUrl(c)}"><img src="${imageOf(p)}" alt="" width="600" height="750" loading="lazy" decoding="async"><span>${esc(c.name)}</span></a>`; }).join('')}</div>
+  <div class="tiles">${categories.map((c) => {
+    return `<a class="tile" href="${categoryUrl(c)}"><img src="${photoUrl(c.photo.file)}" srcset="${photoUrl(c.photo.file, true)} 300w, ${photoUrl(c.photo.file)} 600w"${CARD_SIZES} alt="" width="600" height="750" loading="lazy" decoding="async"><span>${esc(c.name)}</span></a>`; }).join('')}</div>
 </section>
 <section class="wrap block">
   <div class="head"><h2>Mais vendidos</h2><a href="${BASE}search/?q=">Ver todos</a></div>
@@ -210,7 +215,7 @@ for (const p of products) {
     description: `${p.name} da ${brand}: ${p.description}`.slice(0, 155).replace(/\s+\S*$/, '') + '.',
     ld: [{
       '@context': 'https://schema.org', '@type': 'Product', name: p.name, sku: p.sku, description: p.description,
-      image: p.colors.map((k) => ORIGIN + imageOf(p, k)), brand: { '@type': 'Brand', name: brand }, category: c.name,
+      image: [...new Set(p.colors.map((k) => ORIGIN + imageOf(p, k)))], brand: { '@type': 'Brand', name: brand }, category: c.name,
       color: p.colors.map((k) => colors[k].name).join(', '), material: p.composition,
       offers: { '@type': 'Offer', url: ORIGIN + productUrl(p), priceCurrency: 'BRL', price: p.price.toFixed(2),
         availability: 'https://schema.org/InStock', itemCondition: 'https://schema.org/NewCondition', priceValidUntil: '2027-12-31' },
@@ -218,7 +223,8 @@ for (const p of products) {
     body: `${crumbs(trail)}
 <section class="wrap pdp" data-product="${p.slug}" data-price="${p.price}">
   <div class="gallery">
-    <img id="pdp-img" src="${imageOf(p)}" alt="${esc(p.name)}, cor ${esc(colors[p.colors[0]].name)}" width="600" height="750" fetchpriority="high">
+    <img id="pdp-img" src="${imageOf(p)}"${srcset(p)} sizes="(max-width: 900px) 100vw, 560px" alt="${esc(p.name)}, cor ${esc(colors[p.colors[0]].name)}" width="600" height="750" fetchpriority="high">
+    ${p.photo ? `<p class="credit">Na foto: cor ${esc(colors[p.colors[0]].name)} · <a href="${p.photo.credit}" rel="noopener">foto: Pexels</a></p>` : ''}
   </div>
   <div class="buy">
     <p class="eyebrow">${esc(c.name)} · Ref. ${p.sku}</p>
@@ -227,7 +233,7 @@ for (const p of products) {
     <p class="inst">ou 3× de ${brl(p.price / 3)} sem juros no cartão, na entrega</p>
     <form class="add" data-add-form novalidate>
       <fieldset class="opts"><legend>Cor: <span data-color-name>${esc(colors[p.colors[0]].name)}</span></legend>
-        ${p.colors.map((k, i) => `<label class="swatch" title="${esc(colors[k].name)}"><input type="radio" name="color" value="${k}" data-img="${imageOf(p, k)}" data-name="${esc(colors[k].name)}"${i === 0 ? ' checked' : ''}><span style="--c:${colors[k].hex}"><span class="sr">${esc(colors[k].name)}</span></span></label>`).join('')}
+        ${p.colors.map((k, i) => `<label class="swatch" title="${esc(colors[k].name)}"><input type="radio" name="color" value="${k}" data-img="${p.photo ? '' : imageOf(p, k)}" data-name="${esc(colors[k].name)}"${i === 0 ? ' checked' : ''}><span style="--c:${colors[k].hex}"><span class="sr">${esc(colors[k].name)}</span></span></label>`).join('')}
       </fieldset>
       <fieldset class="opts"><legend>Tamanho ${p.sizes.length > 1 ? `<a href="${BASE}size-guide/">Guia de medidas</a>` : ''}</legend>
         ${p.sizes.map((s) => `<label class="chip"><input type="radio" name="size" value="${s}"${p.sizes.length === 1 ? ' checked' : ''} required><span>${s}</span></label>`).join('')}
@@ -353,6 +359,7 @@ simple('favorites', 'Favoritos', 'Os produtos que você salvou na Sal & Linho.',
 simple('about', 'Nossa história', 'A história da Sal & Linho: um ateliê de linho no litoral, lotes pequenos e costura feita sem pressa.', `<article class="prose">
 <h1>Nossa história</h1>
 <p class="lead">A Sal &amp; Linho nasceu em 2019, num ateliê de 12 m² a duas quadras do mar, com duas máquinas de costura e um rolo de linho cru.</p>
+<figure class="photo"><img src="${photoUrl(photos.about.file)}" srcset="${photoUrl(photos.about.file, true)} 300w, ${photoUrl(photos.about.file)} 600w" sizes="(max-width: 700px) 100vw, 600px" alt="Costureira entre araras com vestidos e camisas de linho" width="600" height="750" loading="lazy" decoding="async"></figure>
 <p>A Marina costurava para a família e para as amigas. As peças de linho que ela fazia secavam no varal do quintal e, no verão, eram as primeiras a sair do armário de todo mundo. Quando os pedidos começaram a chegar pelo WhatsApp de gente que ela não conhecia, o quintal virou ateliê.</p>
 <h2>Lotes pequenos, de propósito</h2>
 <p>Cada modelo sai em lotes de no máximo 40 peças. Assim sobra pouco tecido, nada encalha no estoque e a gente consegue ajustar o corte com o que as clientes contam depois de usar.</p>
@@ -360,6 +367,10 @@ simple('about', 'Nossa história', 'A história da Sal & Linho: um ateliê de li
 <p>O linho é uma das fibras naturais que menos precisa de água e de defensivos para crescer. No corpo, deixa o ar passar e seca rápido. Amassa? Amassa. Faz parte.</p>
 <h2>Quem faz</h2>
 <p>Hoje são seis costureiras, duas bordadeiras parceiras e uma pessoa que só cuida das embalagens. Todo pedido sai com um bilhete escrito à mão.</p>
+<h2>Créditos das fotos</h2>
+<p>As fotos são do <a href="https://www.pexels.com/license/" rel="noopener">Pexels</a>, de uso livre. Elas ilustram a loja e não mostram produtos reais da marca.</p>
+<ul class="credits">${[...products.filter((p) => p.photo).map((p) => [p.name, p.photo.credit]), ...categories.map((c) => [`Categoria ${c.name}`, c.photo.credit]), ['Página inicial', photos.hero.credit], ['Nossa história', photos.about.credit]]
+  .map(([name, href]) => `<li><a href="${href}" rel="noopener">${esc(name)}</a></li>`).join('')}</ul>
 <p class="note">Esta é uma marca fictícia, criada para demonstrar uma loja virtual completa. <a href="/">Conheça o desenvolvedor</a>.</p>
 </article>`, { ld: [orgLd] });
 
@@ -420,7 +431,7 @@ return pages;
 const pages = generate();
 const files = {};
 for (const [rel, html] of Object.entries(pages)) files[path.join('shop', rel, 'index.html')] = html;
-for (const p of products) for (const k of p.colors) files[path.join('shop', 'assets', 'img', `${p.slug}-${k}.svg`)] = productSvg(p.kind, colors[k].hex);
+for (const p of products) if (!p.photo) for (const k of p.colors) files[path.join('shop', 'assets', 'img', `${p.slug}-${k}.svg`)] = productSvg(p.kind, colors[k].hex);
 const indexable = Object.entries(pages).filter(([, html]) => !html.includes('name="robots" content="noindex'));
 files[path.join('shop', 'sitemap.xml')] = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
