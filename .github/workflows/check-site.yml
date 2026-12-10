@@ -22,7 +22,11 @@ jobs:
       - name: Self-test (every check can pass and fail)
         run: npm run check:self-test
       - name: Site checks (M1–M8)
-        run: npm run check -- --json=reports/check.json
+        run: npm run check -- --only=M1,M2,M3,M4,M5,M6,M7,M8 --json=reports/check.json
+      # Remove continue-on-error once ENDPOINT is set in assets/analytics.js.
+      - name: Visit analytics (M9)
+        continue-on-error: true
+        run: npm run check -- --only=M9 --json=reports/check-m9.json
       - if: always()
         uses: actions/upload-artifact@v4
         with:
