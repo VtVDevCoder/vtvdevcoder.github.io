@@ -581,7 +581,10 @@ function frame(t){
   hdr.classList.toggle('solid',y>40);
   cx+=(mx-cx)*.18;cy+=(my-cy)*.18;cur.style.transform=`translate(${cx}px,${cy}px) translate(-50%,-50%)`;
 
-  const hp=reduce?1:heroStart===null?0:clamp((t-heroStart)/HERO_MS,0,1);window.__heroP=hp;hero.style.setProperty('--p',hp.toFixed(4));
+  // Desktop: the aperture opens as the hero scrolls away (the hero is not
+  // pinned). Phones stack the logo above the copy, so an unpinned scroll would
+  // carry the logo off screen before it opens: there it opens on a clock.
+  const hp=reduce?1:innerWidth<=900?(heroStart===null?0:clamp((t-heroStart)/HERO_MS,0,1)):clamp(scrollY/(innerHeight*.6),0,1);window.__heroP=hp;hero.style.setProperty('--p',hp.toFixed(4));
   hero.style.setProperty('--e',clamp(-hero.getBoundingClientRect().top/innerHeight,0,1).toFixed(4));
   if(innerWidth<=900){const bb=clamp((hp-.5)/.25,0,1),b2=clamp((hp-.56)/.25,0,1);hero.style.setProperty('--b',bb.toFixed(3));hero.style.setProperty('--b2',b2.toFixed(3));$('.hero-copy').classList.toggle('live',bb>.5);}
   $('#ap').textContent=Math.round(hp*100)+'%';
@@ -668,8 +671,12 @@ if(renderer){
   let tx=0,ty=0,rx=0,ry=0,hover=0,hoverT=0;
   addEventListener('pointermove',e=>{tx=(e.clientX/innerWidth-.5);ty=(e.clientY/innerHeight-.5);});
   const ray=new THREE.Raycaster(),mv=new THREE.Vector2();
-  canvas.parentElement.addEventListener('pointermove',e=>{mv.set(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);ray.setFromCamera(mv,camera);hoverT=ray.intersectObjects(blades).length?1:0;});
-  let spin=0;canvas.parentElement.addEventListener('click',()=>{if(hoverT)spin+=Math.PI*2/3;});
+  // Ray from the pointer through the canvas as it sits now (it scrolls with the hero).
+  const hits=e=>{const r=canvas.getBoundingClientRect();mv.set((e.clientX-r.left)/r.width*2-1,-((e.clientY-r.top)/r.height)*2+1);ray.setFromCamera(mv,camera);return ray.intersectObjects(blades).length>0;};
+  const host=canvas.parentElement;
+  host.addEventListener('pointermove',e=>{hoverT=hits(e)?1:0;host.style.cursor=hoverT?'pointer':'';});
+  // pointerdown, not click: touch screens send no hover before the tap.
+  let spin=0;host.addEventListener('pointerdown',e=>{if(!hits(e))return;spin+=Math.PI*2/3;hoverT=1;window.__logoSpins=(window.__logoSpins||0)+1;});
 
   function size(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();
     const mob=w<=900;group.position.x=mob?0:3.05;group.position.y=0;ring.position.copy(group.position);ring2.position.copy(group.position);group.userData.mob=mob;}
