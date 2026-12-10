@@ -341,7 +341,9 @@ async function checkHorizontalDrift(ctx) { // M6
     await page.addStyleTag({ content: '*,*::before,*::after{animation-play-state:paused!important;transition:none!important}' });
     await page.evaluate(() => {
       document.getAnimations().forEach((a) => a.pause());
-      window.__els = [...document.querySelectorAll('body *')];
+      // A section nav that scrolls itself to keep the current link centred is a
+      // position indicator, not content moved by the scroll: <nav data-follows-section>.
+      window.__els = [...document.querySelectorAll('body *')].filter((e) => !e.closest('nav[data-follows-section]'));
       window.__snap = () => window.__els.map((e) => {
         const r = e.getBoundingClientRect();
         return r.width > 0 && r.height > 0 && r.bottom > 0 && r.top < innerHeight ? [Math.round(r.left * 10) / 10, Math.round(r.right * 10) / 10] : null;
