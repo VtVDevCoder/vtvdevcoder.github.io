@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Measures the site against the acceptance metrics M1–M9 in docs/design.md.
+// Measures the site against the acceptance metrics M1–M10 in docs/design.md.
 // Exits 1 when any check fails. `--self-test` runs every check against the
 // fixtures in tests/fixtures/ and proves each one can both pass and fail.
 //
@@ -24,7 +24,7 @@ const { chromium, devices } = require('playwright');
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const LIGHTHOUSE_VERSION = '13.8.0';
-const ALL_CHECKS = ['M1', 'M2', 'M3', 'M4', 'M5', 'M6', 'M7', 'M8', 'M9'];
+const ALL_CHECKS = ['M1', 'M2', 'M3', 'M4', 'M5', 'M6', 'M7', 'M8', 'M9', 'M10'];
 const ANALYTICS_KEYS = ['v', 'type', 'path', 'src', 'seconds', 'target'];
 
 const VIEWPORTS = {
@@ -41,6 +41,8 @@ const LIMITS = {
   horizontalDriftPx: 24, // M6
   minTargetPx: 24, // M7: strip arrow size
   resumeMinBytes: 10_000, // M8
+  contrastNormal: 4.5, // M10: WCAG AA body text
+  contrastLarge: 3, // M10: WCAG AA text ≥ 24 px, or ≥ 18.66 px bold
 };
 
 const SITE_PAGES = [
@@ -53,6 +55,10 @@ const SITE_PAGES = [
     mustLinkTo: ['onigloo/', 'outcortex/', 'story/'],
     notFound: true,
     analyticsClick: { selector: 'a[href^="mailto:"]', target: 'email' },
+  },
+  {
+    path: '/404.html',
+    checks: ['M10'],
   },
   {
     path: '/story/',
@@ -98,9 +104,13 @@ function fixturePage(name, overrides = {}) {
   };
 }
 
-// Each negative fixture breaks exactly the check named; `good` must pass all.
+// Each negative fixture breaks exactly the check named; `good` must pass all
+// but M10, which `prefs` covers (it loads the real assets/i18n.js).
 const SELF_TESTS = [
-  { page: fixturePage('good'), only: ALL_CHECKS, expect: 'pass' },
+  { page: fixturePage('good'), only: ALL_CHECKS.filter((c) => c !== 'M10'), expect: 'pass' },
+  { page: fixturePage('prefs'), only: ['M10'], expect: 'pass' },
+  { page: fixturePage('prefs-missing-key'), only: ['M10'], expect: 'fail' },
+  { page: fixturePage('prefs-low-contrast'), only: ['M10'], expect: 'fail' },
   { page: fixturePage('tall'), only: ['M1'], expect: 'fail' },
   { page: fixturePage('late-project'), only: ['M2'], expect: 'fail' },
   { page: fixturePage('late-contact'), only: ['M3'], expect: 'fail' },
@@ -588,6 +598,100 @@ async function checkAnalytics(ctx) { // M9
   return rows;
 }
 
+// M10: language follows the browser (pt, es, else en), every key used on the
+// page exists in every language, choices survive a reload, the theme follows
+// the system, and all visible text meets WCAG AA contrast in both themes.
+const LOCALES = { en: ['en-US', 'en'], pt: ['pt-BR', 'pt-BR'], es: ['es-AR', 'es'], fr: ['fr-FR', 'en'] };
+
+async function prefsContext(ctx, options) {
+  const context = await ctx.browser.newContext({ ...VIEWPORTS.desktop, ...options });
+  const page = await context.newPage();
+  await page.goto(ctx.url, { waitUntil: 'load' });
+  await page.waitForTimeout(300);
+  return { context, page };
+}
+
+async function lowContrastTexts(page) {
+  return page.evaluate(({ normal, large }) => {
+    const parse = (c) => { const m = c.match(/[\d.]+/g)?.map(Number) ?? [0, 0, 0, 0]; return { r: m[0], g: m[1], b: m[2], a: m.length > 3 ? m[3] : 1 }; };
+    const lum = ({ r, g, b }) => [r, g, b].map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }).reduce((s, v, i) => s + v * [0.2126, 0.7152, 0.0722][i], 0);
+    const blend = (top, under) => ({ r: top.r * top.a + under.r * (1 - top.a), g: top.g * top.a + under.g * (1 - top.a), b: top.b * top.a + under.b * (1 - top.a), a: 1 });
+    const background = (el) => {
+      const layers = [];
+      for (let e = el; e; e = e.parentElement) {
+        const cs = getComputedStyle(e);
+        if (cs.backgroundImage !== 'none') return null; // image or gradient: cannot judge
+        const c = parse(cs.backgroundColor);
+        if (c.a > 0) { layers.push(c); if (c.a >= 1) break; }
+      }
+      return layers.reverse().reduce((acc, c) => blend(c, acc), { r: 255, g: 255, b: 255, a: 1 });
+    };
+    const bad = [];
+    for (const el of document.querySelectorAll('body *')) {
+      if (![...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())) continue;
+      const r = el.getBoundingClientRect();
+      if (!r.width || !r.height || r.right < 0 || !el.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue;
+      const cs = getComputedStyle(el);
+      const bg = background(el);
+      if (!bg) continue;
+      const fg = blend(parse(cs.color), bg);
+      const [hi, lo] = [lum(fg), lum(bg)].sort((a, b) => b - a);
+      const ratio = (hi + 0.05) / (lo + 0.05);
+      const size = parseFloat(cs.fontSize);
+      const need = size >= 24 || (size >= 18.66 && Number(cs.fontWeight) >= 700) ? large : normal;
+      if (ratio < need) bad.push(`"${el.textContent.trim().slice(0, 30)}" ${ratio.toFixed(2)}:1 (needs ${need})`);
+    }
+    return bad;
+  }, { normal: LIMITS.contrastNormal, large: LIMITS.contrastLarge });
+}
+
+async function checkPrefs(ctx) { // M10
+  const rows = [];
+  const row = (viewport, pass, value, limit, detail) => rows.push({ viewport, pass, value, limit, detail });
+
+  for (const [code, [locale, expected]] of Object.entries(LOCALES)) {
+    const { context, page } = await prefsContext(ctx, { locale });
+    const lang = await page.evaluate(() => document.documentElement.lang);
+    row(`browser ${locale}`, lang === expected, `page language ${lang}`, expected);
+    if (code === 'en') {
+      const missing = await page.evaluate(() => window.__i18n?.missing() ?? ['assets/i18n.js not loaded']);
+      row('all languages', missing.length === 0, `${missing.length} missing translations`, '0', missing.slice(0, 8));
+      const select = page.locator('#lang');
+      if (await select.count()) {
+        await select.selectOption('es');
+        await page.reload({ waitUntil: 'load' });
+        const kept = await page.evaluate(() => document.documentElement.lang);
+        row('language choice', kept === 'es', `after choosing ES and reloading: ${kept}`, 'es');
+      } else row('language choice', false, 'no #lang selector', 'present');
+    }
+    await context.close();
+  }
+
+  for (const scheme of ['light', 'dark']) {
+    const { context, page } = await prefsContext(ctx, { colorScheme: scheme });
+    const dark = () => page.evaluate(() => {
+      const m = getComputedStyle(document.body).backgroundColor.match(/[\d.]+/g).map(Number);
+      return (0.2126 * m[0] + 0.7152 * m[1] + 0.0722 * m[2]) / 255 < 0.5;
+    });
+    row(`system ${scheme}`, (await dark()) === (scheme === 'dark'), `page is ${(await dark()) ? 'dark' : 'light'}`, scheme);
+    const bad = await lowContrastTexts(page);
+    row(`${scheme} theme`, bad.length === 0, `${bad.length} texts below AA contrast`, '0', bad.slice(0, 8));
+    if (scheme === 'light') {
+      const btn = page.locator('#theme');
+      if (await btn.count()) {
+        await btn.click();
+        await page.reload({ waitUntil: 'load' });
+        const now = await dark();
+        row('theme choice', now, `after the toggle and a reload the page is ${now ? 'dark' : 'light'}`, 'dark');
+        const flipped = await lowContrastTexts(page);
+        row('toggled dark theme', flipped.length === 0, `${flipped.length} texts below AA contrast`, '0', flipped.slice(0, 8));
+      } else row('theme choice', false, 'no #theme button', 'present');
+    }
+    await context.close();
+  }
+  return rows;
+}
+
 const CHECKS = {
   M1: ['Page height', checkPageHeight],
   M2: ['First project position', checkFirstProject],
@@ -598,6 +702,7 @@ const CHECKS = {
   M7: ['Horizontal strips', checkStrips],
   M8: ['Regressions', checkRegressions],
   M9: ['Visit analytics', checkAnalytics],
+  M10: ['Theme and language', checkPrefs],
 };
 
 // ---------------------------------------------------------------- runner
