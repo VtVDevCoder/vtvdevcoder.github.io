@@ -311,7 +311,7 @@ body.menu-open .mmenu nav a:nth-child(1){transition-delay:.25s}body.menu-open .m
 <div id="loader"><img class="m" src="assets/mark.svg" alt=""><div class="bar"><i></i></div></div>
 <div class="cursor" id="cur"></div><div class="dot" id="dot"></div>
 <div id="prog"></div>
-<a class="credit" href="../#work" aria-label="Back to Vitor Olipia's portfolio"><span class="ar">←</span><span class="tx">Portfolio project by Vitor Olipia</span></a>
+<a class="credit" href="../#work" aria-label="Back to Aegon Strahlend's portfolio"><span class="ar">←</span><span class="tx">Portfolio project by Aegon Strahlend</span></a>
 
 <header id="hdr">
   <div class="wrap">
@@ -448,9 +448,9 @@ body.menu-open .mmenu nav a:nth-child(1){transition-delay:.25s}body.menu-open .m
     <div class="fgrid">
       <div><a class="logo" href="#hero"><img src="assets/mark.svg" alt="">OutCortex</a><p>OutCortex is a project dedicated to human development through education, technology, and self-awareness. Our mission is to nurture critical, creative minds aligned with the future.</p></div>
       <div><h5>Quick links</h5><a href="#about">About</a><a href="#mission">Our Mission</a><a href="#process">Process</a><a href="#services">Services</a><a href="#contact">Contact</a></div>
-      <div><h5>Get in touch</h5><a href="mailto:VtV.Dev@tuta.io?subject=OutCortex%20website%20%E2%80%94%20contact&body=Hello%2C%0A%0AI%27m%20reaching%20out%20through%20the%20OutCortex%20website%20%28a%20project%20from%20Vitor%20Olipia%27s%20portfolio%29.%0A%0APortfolio%3A%20https%3A//vtvdevcoder.github.io/%0AR%C3%A9sum%C3%A9%20%28PDF%29%3A%20https%3A//vtvdevcoder.github.io/Vitor-Olipia-Resume.pdf%0A%0A">Email us</a><a href="#contact">Contact form</a><a href="https://www.linkedin.com/in/vtvdev" target="_blank" rel="noopener">LinkedIn</a><a href="../">Developer portfolio</a></div>
+      <div><h5>Get in touch</h5><a href="mailto:VtV.Dev@tuta.io?subject=OutCortex%20website%20%E2%80%94%20contact&body=Hello%2C%0A%0AI%27m%20reaching%20out%20through%20the%20OutCortex%20website%20%28a%20project%20from%20Aegon%20Strahlend%27s%20portfolio%29.%0A%0APortfolio%3A%20https%3A//vtvdevcoder.github.io/%0AR%C3%A9sum%C3%A9%20%28PDF%29%3A%20https%3A//vtvdevcoder.github.io/Aegon-Strahlend-Resume.pdf%0A%0A">Email us</a><a href="#contact">Contact form</a><a href="https://www.linkedin.com/in/vtvdev" target="_blank" rel="noopener">LinkedIn</a><a href="../">Developer portfolio</a></div>
     </div>
-    <div class="fbottom"><span>© <span id="yr"></span> OutCortex LLC. All rights reserved.</span><span>Designed &amp; developed by <a href="../">Vitor Olipia</a></span></div>
+    <div class="fbottom"><span>© <span id="yr"></span> OutCortex LLC. All rights reserved.</span><span>Designed &amp; developed by <a href="../">Aegon Strahlend</a></span></div>
   </div>
 </footer>
 
@@ -532,8 +532,8 @@ form.addEventListener('submit',e=>{
   checks.forEach(([el,fn])=>{const f=el.closest('.field');f.classList.remove('err');void f.offsetWidth;if(!fn(el.value)){f.classList.add('err');ok=false;}});
   $('#formErr').textContent='';
   if(!ok)return;
-  /* Sends the reply email automatically (EmailJS, from Vitor's account), citing the portfolio and the résumé. */
-  const PORT='https://vtvdevcoder.github.io/',CV=PORT+'Vitor-Olipia-Resume.pdf';
+  /* Sends the reply email automatically (EmailJS, from Aegon's account), citing the portfolio and the résumé. */
+  const PORT='https://vtvdevcoder.github.io/',CV=PORT+'Aegon-Strahlend-Resume.pdf';
   const name=$('#f-name').value.trim(),email=$('#f-email').value.trim();
   const params={from_name:name,priority:'Website',subject:`Thanks for contacting OutCortex, ${name.split(' ')[0]}!`,to_name:name,to_email:email,phone:`${c.d} ${ph.value.trim()}`,project:ta.value.trim(),portfolio_url:PORT,resume_url:CV};
   const btn=form.querySelector('button'),label=btn.innerHTML;btn.disabled=true;btn.innerHTML='Sending…';
@@ -545,7 +545,7 @@ form.addEventListener('submit',e=>{
       .catch(()=>{btn.disabled=false;btn.innerHTML=label;$('#formErr').textContent='Sorry — the email could not be sent right now. Please try again in a moment.';});
   } else {
     /* not configured yet: open the visitor's email app instead */
-    const body=`Name: ${name}\nEmail: ${email}\nPhone: ${params.phone}\n\nProject:\n${params.project}\n\n—\nSent from the OutCortex website, a project in Vitor Olipia's portfolio.\nPortfolio: ${PORT}\nRésumé (PDF): ${CV}`;
+    const body=`Name: ${name}\nEmail: ${email}\nPhone: ${params.phone}\n\nProject:\n${params.project}\n\n—\nSent from the OutCortex website, a project in Aegon Strahlend's portfolio.\nPortfolio: ${PORT}\nRésumé (PDF): ${CV}`;
     location.href='mailto:VtV.Dev@tuta.io?subject='+encodeURIComponent('Project request — '+name)+'&body='+encodeURIComponent(body);
     setTimeout(()=>done('Almost there','Your email app opened with the message ready — just hit send.'),700);
   }

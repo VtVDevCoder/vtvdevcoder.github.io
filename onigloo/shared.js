@@ -71,7 +71,7 @@
         <div><h5>Platform</h5><a href="index.html#experts">Areas</a><a href="about.html">About</a><a href="signup.html?role=instructor">Become an instructor</a></div>
         <div><h5>Account</h5><a href="signup.html">Sign up</a><a href="login.html">Log in</a><a href="account.html">My account</a></div>
         <div><h5>Community</h5><a href="area.html?a=networking">Networking</a><a href="area.html?a=share">Connect &amp; share</a><a href="area.html?a=experts">Experts</a></div>
-      </div><div class="legal"><span>© ${new Date().getFullYear()} Onigloo</span><span>Designed &amp; developed by <a href="../" style="display:inline;color:var(--purple);font-weight:600">Vitor Olipia</a></span></div></div>`;
+      </div><div class="legal"><span>© ${new Date().getFullYear()} Onigloo</span><span>Designed &amp; developed by <a href="../" style="display:inline;color:var(--purple);font-weight:600">Aegon Strahlend</a></span></div></div>`;
     }
     const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: .12 });
     document.querySelectorAll('.r').forEach(el => io.observe(el));
