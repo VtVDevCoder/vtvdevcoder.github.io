@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Measures the site against the acceptance metrics M1–M12 in docs/design.md.
+// Measures the site against the acceptance metrics M1–M13 in docs/design.md.
 // Exits 1 when any check fails. `--self-test` runs every check against the
 // fixtures in tests/fixtures/ and proves each one can both pass and fail.
 //
@@ -25,7 +25,7 @@ const { chromium, devices } = require('playwright');
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const LIGHTHOUSE_VERSION = '13.8.0';
-const ALL_CHECKS = ['M1', 'M2', 'M3', 'M4', 'M5', 'M6', 'M7', 'M8', 'M9', 'M10', 'M11', 'M12'];
+const ALL_CHECKS = ['M1', 'M2', 'M3', 'M4', 'M5', 'M6', 'M7', 'M8', 'M9', 'M10', 'M11', 'M12', 'M13'];
 const ANALYTICS_KEYS = ['v', 'type', 'path', 'src', 'seconds', 'target'];
 
 const VIEWPORTS = {
@@ -44,12 +44,19 @@ const LIMITS = {
   resumeMinBytes: 10_000, // M8
   contrastNormal: 4.5, // M10: WCAG AA body text
   contrastLarge: 3, // M10: WCAG AA text ≥ 24 px, or ≥ 18.66 px bold
+  playerMinPx: 44, // M13: play button size
+  playerPositions: 11, // M13: scroll positions 0%, 10% … 100%
+  idleMs: 3000, // M13: the page must still be paused after this long
+  startSlackMs: 2000, // M13: Play moves the page within the first stage's clock + this
+  pauseMs: 100, // M13: wheel, touch or key pauses within this
+  stillMs: 500, // M13: and the page then stays put this long
+  seekTolerance: 0.05, // M13: clicking 50% of the bar lands at 50% ± this
 };
 
 const SITE_PAGES = [
   {
     path: '/',
-    checks: ALL_CHECKS,
+    checks: ALL_CHECKS.filter((c) => c !== 'M13'),
     lighthouse: { performance: 90, accessibility: 95 },
     projectSelector: '#work',
     resume: { file: '/Aegon-Strahlend-Resume.pdf', download: '.dlCv' },
@@ -64,11 +71,12 @@ const SITE_PAGES = [
   },
   {
     path: '/story/',
-    checks: ['M4', 'M5', 'M6', 'M7', 'M8', 'M9'],
+    checks: ['M4', 'M5', 'M6', 'M7', 'M8', 'M9', 'M13'],
     lighthouse: { performance: 70, accessibility: 95 },
     resume: { file: '/Aegon-Strahlend-Resume.pdf', download: '.dlCv' },
     mustLinkTo: ['onigloo/', 'outcortex/'],
     analyticsClick: { selector: 'a[href^="mailto:"]', target: 'email' },
+    player: { button: '#pp', seek: '#seek', startHoldMs: 7000, movingAt: '#journey' },
   },
   {
     path: '/onigloo/',
@@ -109,7 +117,7 @@ function fixturePage(name, overrides = {}) {
 // Each negative fixture breaks exactly the check named; `good` must pass all
 // but M10 and M11, which `prefs` covers (it loads the real site.css and i18n.js).
 const SELF_TESTS = [
-  { page: fixturePage('good'), only: ALL_CHECKS.filter((c) => !['M10', 'M11', 'M12'].includes(c)), expect: 'pass' },
+  { page: fixturePage('good'), only: ALL_CHECKS.filter((c) => !['M10', 'M11', 'M12', 'M13'].includes(c)), expect: 'pass' },
   { page: fixturePage('prefs'), only: ['M10', 'M11'], expect: 'pass' },
   { page: fixturePage('prefs-untagged-text'), only: ['M10'], expect: 'fail' },
   { page: fixturePage('prefs-accent'), only: ['M11'], expect: 'fail' },
@@ -135,6 +143,11 @@ const SELF_TESTS = [
   },
   // Served from a root without 404.html: only the custom-404 result can fail.
   { page: fixturePage('no-404', { path: '/', resume: null }), root: 'tests/fixtures/no-404', only: ['M8'], expect: 'fail' },
+  ...[['good', 'pass'], ['hidden', 'fail'], ['autoplay', 'fail'], ['no-pause', 'fail']].map(([name, expect]) => ({
+    page: fixturePage(`player/${name}`, { player: { button: '#pp', seek: '#seek', startHoldMs: 2000, movingAt: '#plain' } }),
+    only: ['M13'],
+    expect,
+  })),
   { page: fixturePage('no-analytics'), only: ['M9'], expect: 'fail' },
   { page: fixturePage('leaky-analytics'), only: ['M9'], expect: 'fail' },
 ];
@@ -756,6 +769,132 @@ async function checkAlignment(ctx) { // M12
   return rows;
 }
 
+// M13: the story player. The play button is always on screen and clickable,
+// the page starts paused, Play moves it, the visitor's wheel, touch or key
+// pauses it at once, and the bar seeks.
+async function checkPlayer(ctx) { // M13
+  const cfg = ctx.config.player;
+  if (!cfg) return [{ viewport: '-', pass: false, value: 'page has no player config', limit: 'config' }];
+  const rows = [];
+  const state = (page) => page.evaluate((sel) => document.querySelector(sel)?.dataset.state ?? 'missing', cfg.button);
+  const maxScroll = (page) => page.evaluate(() => document.documentElement.scrollHeight - innerHeight);
+  // A point the visitor could touch that is not a link, control or the player.
+  const safePoint = (page) => page.evaluate((btn) => {
+    const player = document.querySelector(btn).parentElement;
+    for (let y = innerHeight * 0.3; y < innerHeight * 0.7; y += 20) {
+      for (let x = 10; x < innerWidth - 10; x += 20) {
+        const el = document.elementFromPoint(x, y);
+        if (el && !player.contains(el) && !el.closest('a,button,input,select,textarea,label,summary,[onclick],[tabindex],canvas')) return { x, y };
+      }
+    }
+    return null;
+  }, cfg.button);
+  const watchScroll = (page, ms) => page.evaluate((ms) => new Promise((resolve) => {
+    const ys = []; const t0 = performance.now();
+    const tick = () => { ys.push(scrollY); if (performance.now() - t0 < ms) requestAnimationFrame(tick); else resolve(ys); };
+    tick();
+  }), ms);
+
+  for (const vp of Object.keys(VIEWPORTS)) {
+    const row = (name, pass, value, limit) => rows.push({ viewport: `${vp} ${name}`, pass, value, limit });
+
+    // 1. Always visible, uncovered and big enough, from the top to the end.
+    {
+      const { context, page } = await openPage(ctx.browser, ctx.url, vp);
+      const max = await maxScroll(page);
+      const bad = [];
+      let smallest = Infinity;
+      for (let i = 0; i < LIMITS.playerPositions; i += 1) {
+        const frac = i / (LIMITS.playerPositions - 1);
+        await page.evaluate((y) => scrollTo({ top: y, behavior: 'instant' }), Math.round(max * frac));
+        await page.waitForTimeout(250);
+        const r = await page.evaluate((sel) => {
+          const el = document.querySelector(sel);
+          if (!el) return { ok: false, why: 'missing' };
+          const b = el.getBoundingClientRect();
+          const size = Math.min(b.width, b.height);
+          if (!el.checkVisibility({ opacityProperty: true, visibilityProperty: true })) return { ok: false, why: 'hidden', size };
+          if (b.top < 0 || b.left < 0 || b.bottom > innerHeight || b.right > innerWidth) return { ok: false, why: 'off screen', size };
+          const hit = document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2);
+          if (!hit || !(hit === el || el.contains(hit))) return { ok: false, why: `covered by ${hit ? hit.tagName.toLowerCase() + (hit.id ? '#' + hit.id : '') : 'nothing'}`, size };
+          return { ok: true, size };
+        }, cfg.button);
+        if (r.size !== undefined) smallest = Math.min(smallest, r.size);
+        if (!r.ok) bad.push(`${Math.round(frac * 100)}%: ${r.why}`);
+      }
+      await context.close();
+      row('button visible', bad.length === 0, bad.length ? bad.join('; ') : `visible and on top at ${LIMITS.playerPositions} positions`, '0 failing positions');
+      row('button size', smallest >= LIMITS.playerMinPx, `${Number.isFinite(smallest) ? Math.round(smallest) : '-'} px`, `≥ ${LIMITS.playerMinPx} px`);
+    }
+
+    // 2. Starts paused, with and without reduced motion.
+    for (const reduced of [false, true]) {
+      const context = await ctx.browser.newContext({ ...VIEWPORTS[vp], reducedMotion: reduced ? 'reduce' : 'no-preference' });
+      const page = await context.newPage();
+      await page.goto(ctx.url, { waitUntil: 'load' });
+      await page.waitForTimeout(LIMITS.idleMs);
+      const y = await page.evaluate(() => scrollY);
+      const st = await state(page);
+      await context.close();
+      row(`starts paused${reduced ? ' (reduced motion)' : ''}`, y === 0 && st === 'paused', `scrollY ${Math.round(y)}, state ${st} after ${LIMITS.idleMs} ms`, 'scrollY 0, paused');
+    }
+
+    // 3. Play from the top moves the page within the first stage's clock.
+    {
+      const { context, page } = await openPage(ctx.browser, ctx.url, vp);
+      await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
+      const limit = cfg.startHoldMs + LIMITS.startSlackMs;
+      await page.click(cfg.button);
+      const started = Date.now();
+      let moved = null;
+      while (Date.now() - started < limit + 2000) {
+        if (await page.evaluate(() => scrollY > 0)) { moved = Date.now() - started; break; }
+        await sleep(50);
+      }
+      await context.close();
+      row('play moves the page', moved !== null && moved <= limit, moved === null ? 'did not move' : `moved after ${moved} ms`, `≤ ${limit} ms`);
+    }
+
+    // 4. Wheel, touch (a click on desktop) and a key pause it.
+    for (const input of ['wheel', vp === 'mobile' ? 'touch' : 'click', 'key']) {
+      const { context, page } = await openPage(ctx.browser, ctx.url, vp);
+      await page.evaluate((sel) => document.querySelector(sel).scrollIntoView({ block: 'start', behavior: 'instant' }), cfg.movingAt);
+      await page.waitForTimeout(200);
+      await page.click(cfg.button);
+      const y0 = await page.evaluate(() => scrollY);
+      let moving = false;
+      for (let i = 0; i < 40 && !moving; i += 1) { await sleep(50); moving = await page.evaluate((y0) => scrollY > y0 + 2, y0); }
+      if (!moving) { await context.close(); row(`${input} pauses`, false, 'page did not start moving', `paused ≤ ${LIMITS.pauseMs} ms`); continue; }
+      const pt = await safePoint(page);
+      if (!pt) { await context.close(); row(`${input} pauses`, false, 'no free point to touch', '-'); continue; }
+      await page.mouse.move(pt.x, pt.y);
+      if (input === 'wheel') await page.mouse.wheel(0, 1);
+      else if (input === 'touch') await page.touchscreen.tap(pt.x, pt.y);
+      else if (input === 'click') await page.mouse.click(pt.x, pt.y);
+      else await page.keyboard.press('x');
+      // The visitor's own input may move the page; after pauseMs it must hold still.
+      await page.waitForTimeout(LIMITS.pauseMs);
+      const st = await state(page);
+      const ys = await watchScroll(page, LIMITS.stillMs);
+      const drift = Math.max(...ys) - Math.min(...ys);
+      await context.close();
+      row(`${input} pauses`, st === 'paused' && drift <= 1, `state ${st} after ${LIMITS.pauseMs} ms, then moved ${Math.round(drift)} px in ${LIMITS.stillMs} ms`, `paused, ≤ 1 px`);
+    }
+
+    // 5. Clicking the middle of the bar seeks to the middle of the page.
+    {
+      const { context, page } = await openPage(ctx.browser, ctx.url, vp);
+      const box = await page.locator(cfg.seek).boundingBox();
+      await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+      await page.waitForTimeout(300);
+      const frac = await page.evaluate(() => scrollY / (document.documentElement.scrollHeight - innerHeight));
+      await context.close();
+      row('seek to 50%', Math.abs(frac - 0.5) <= LIMITS.seekTolerance, `landed at ${round(frac * 100)}%`, `50% ± ${LIMITS.seekTolerance * 100}%`);
+    }
+  }
+  return rows;
+}
+
 const CHECKS = {
   M1: ['Page height', checkPageHeight],
   M2: ['First project position', checkFirstProject],
@@ -769,6 +908,7 @@ const CHECKS = {
   M10: ['Theme and language', checkPrefs],
   M11: ['Tonal relief palette', checkRelief],
   M12: ['Hero alignment', checkAlignment],
+  M13: ['Story player', checkPlayer],
 };
 
 // ---------------------------------------------------------------- runner

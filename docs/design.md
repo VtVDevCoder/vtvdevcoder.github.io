@@ -90,6 +90,7 @@ Native horizontal strips already present: `/onigloo/area.html` `.orow`
 | M10 | Theme and language (`/`, 404) | page language follows the browser (pt → pt-BR, es → es, anything else → en); no missing translation; language and theme choices survive a reload; theme follows the system; 0 texts below WCAG AA contrast in light, dark and toggled-dark | `/`, 404 |
 | M11 | Tonal relief palette (`/`, 404) | no accent colour: decoration (`--relief`) is the page background moved 0.12–0.22 OKLCH lightness (lighter on dark, darker on light), extra chroma ≤ 0.04, hue within 10° of a hued background | `/`, 404 |
 | M12 | Hero alignment (`/`) | at 1100, 1366 and 1920 px the beam and the portrait (offset shadow included) end within ±1 px of the header's right edge | `/` |
+| M13 | Story player (`/story/`) | desktop 1366 and Pixel 7: play button visible, on top (hit test at its centre) and ≥ 44×44 px at 11 scroll positions 0–100%; scrollY 0 and paused 3 s after load, also with reduced motion; Play moves the page within the first stage's clock + 2 s (7 s + 2 s); wheel, touch (click on desktop) and a key pause within 100 ms and the page then moves ≤ 1 px for 500 ms; clicking the middle of the bar lands at 50% ± 5% | `/story/` |
 | M8 | Regressions | résumé PDF downloads (> 10 KB), `/onigloo/` and `/outcortex/` return 200 with no console errors | all |
 
 Each check gets a negative-control fixture that must make it fail.
@@ -116,12 +117,13 @@ M5 bans **every** pinned stage on every page, vertical-only animations included.
 | 2026-12-10 | Decoration is a tonal relief (owner 1A/2A/3A): light `#b5bbc9` (−0.18), dark `#36425e` (+0.18). Accent colours (amber, blue, ranked accents) rejected: they read as a separate colour or a highlighter. M11 measures the relief; M10 also fails on visible text with no key and no `translate="no"`. | Owner's taste, bounded by measurable criteria. |
 | 2026-12-10 | Desktop beam ends at the content edge under the portrait's relief instead of running to the screen edge (M12). | Owner: on a 1920 px screen the bar poked out past the photo and looked crooked. |
 | 2026-12-10 | OutCortex: on desktop the logo aperture follows the hero's scroll (not pinned); on phones it opens on a clock. Logo blades spin on click or tap. | Owner: the logo started open; phones stack logo above copy, so an unpinned scroll would carry it off screen before it opens. |
+| 2026-12-10 | Story plays like a video (owner 3A, 4A): a fixed player (play/pause + seek bar) is always on screen; Play moves one screen every 5 s and holds on each animated stage until its clock ends; the visitor's wheel, touch or any key except Tab (and keys the focused control uses) pauses it; it starts paused; Play at the end restarts from the top. The hero waits for Play; the other stages play by themselves when the visitor scrolls to them. Measured by M13. | Owner: watch the story without scrolling, links stay clickable. |
 | 2026-12-10 | Site served without Jekyll (`.nojekyll`). | A GitHub API 503 inside Jekyll failed a Pages build; the site is plain HTML. |
 | 2026-12-10 | Banner on Onigloo copy login/signup: "Portfolio demo — not the real Onigloo. Do not enter real passwords." | Owner (7A); avoids phishing flags. |
 
 ## Check script
 
-`scripts/check-site.mjs` (`npm run check`, `npm run check:self-test`) measures M1–M8.
+`scripts/check-site.mjs` (`npm run check`, `npm run check:self-test`) measures M1–M13.
 The self-test runs each check against `tests/fixtures/`: `good` must pass every
 check and each negative fixture must fail its own check. CI:
 `.github/workflows/check-site.yml`.

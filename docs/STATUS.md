@@ -1,6 +1,6 @@
 # Status
 
-Phase: **release** — 2.3.0 is live; next: owner publishes the portfolio carousel on Dec 11 and sends Insights 48 h after each post.
+Phase: **build** — story player (feature/story-player) measured by M13; next: owner confirms the hero/stage behaviour, merge into develop, owner tests live, release.
 
 ## Done
 - 2026-12-10: inventory, baseline, metrics M1–M8 approved (`docs/design.md`).
@@ -19,15 +19,17 @@ Phase: **release** — 2.3.0 is live; next: owner publishes the portfolio carous
 - 2026-12-10: Instagram moved to `VtVDevCoder/instagram-dev` (branch `develop`): original soundtrack in every video (-14 LUFS, silent videos fail the check), skill aims to engage and sell, `docs/for-projects.md`. This repo briefs content via `docs/instagram-brief.md`.
 - 2026-12-10: OutCortex Reel with soundtrack posted manually by the owner (decision 1A). Portfolio carousel scheduled for 2026-12-11 12:00 (decided: same slot as the Reel, so the two are comparable).
 
+- 2026-12-10: story player (owner 3A, 4A) built and measured: M13 18/18 on `/story/` (desktop and Pixel 7); fixtures `player/hidden`, `player/autoplay`, `player/no-pause` fail, `player/good` passes. M13 caught a real bug (keys did not pause once Play had focus) and the screenshots caught the hero hint drawn under the player (moved up, gap 14–15 px).
+
 ## Next
-1. Owner's manual tests (below).
-2. Story as a video: critique and questions before any build.
+1. Owner: confirm the hero waits for Play while other stages play when scrolled to; then merge `feature/story-player` into `develop`.
+2. Owner's manual tests (below), then release develop → main by PR.
 
 ## Waiting on the owner
 - Compare dark relief +0.18 (default) with +0.20 live (`?relevo=20`), then remove the TEMP switch in `index.html` and `404.html`.
 - Apps Script: paste the new `Code.gs`, run `setup()`, deploy a new version; the collector answered `error` on 2026-12-10.
 - Instagram: permalink of the OutCortex Reel; Insights export 48 h after it (reach, saves, shares, profile visits, follows, link taps, DMs); "ok" on the carousel preview.
-- Manual tests: one-notch Shift+wheel on strips in Firefox; live `/story/` after merge.
+- Manual tests: one-notch Shift+wheel on strips in Firefox; live `/story/` after merge (Play, pause by wheel/tap/key, seek bar, résumé modal).
 
 ## Settings
 - Quiet hours: off for this project (owner, 2026-12-10).
