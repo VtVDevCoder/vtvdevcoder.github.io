@@ -65,7 +65,7 @@ body.nav-on #nav{transform:translate(-50%,0)}
 #hero{height:auto}
 #hero .hw{font-family:"Times New Roman",Times,serif;font-weight:700;font-size:clamp(52px,11vw,168px);color:#000;line-height:1;letter-spacing:calc(var(--p,0)*.04em)}
 #hero .win{font-family:"Times New Roman",Times,serif;font-size:clamp(18px,2.2vw,26px);color:#000}
-.hint{position:absolute;bottom:28px;left:50%;transform:translateX(-50%);font:14px "Times New Roman",serif;color:#000;animation:bob 1.6s ease-in-out infinite}
+.hint{position:absolute;bottom:96px;left:50%;transform:translateX(-50%);font:14px "Times New Roman",serif;color:#000;animation:bob 1.6s ease-in-out infinite}
 @keyframes bob{50%{transform:translate(-50%,6px)}}
 
 /* ---------- 1 · beginning ---------- */
@@ -1197,7 +1197,8 @@ pp.addEventListener('click',()=>{const moving=tour.on||stickies.some(stageRunnin
 addEventListener('wheel',pauseTour,{passive:true});
 addEventListener('touchstart',e=>{if(!playerEl.contains(e.target))pauseTour();},{passive:true});
 addEventListener('pointerdown',e=>{if(!playerEl.contains(e.target))pauseTour();});
-addEventListener('keydown',e=>{if(e.key==='Tab'||playerEl.contains(e.target))return; pauseTour();});
+const OWN_KEYS={pp:[' ','Enter'],seek:['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home','End','PageUp','PageDown']}; // keys the focused control handles itself
+addEventListener('keydown',e=>{if(e.key==='Tab'||(OWN_KEYS[e.target.id]||[]).includes(e.key))return; pauseTour();});
 seek.addEventListener('input',()=>{tour.dragging=true;const y=maxScroll()*seek.value/1000;scrollTo({top:y,behavior:'instant'});tour.y=y;});
 seek.addEventListener('change',()=>{tour.dragging=false;});
 function stepTour(dt){
