@@ -1,6 +1,6 @@
 # Status
 
-Phase: **build** — story player v2 merged into `develop`; demo shop on `feature/demo-shop` (M14, M15). Next: owner reviews the shop decisions and tests both locally, then release.
+Phase: **build** — story player v2 and demo shop `/shop/` merged into `develop` (self-test 44 OK, 0 BAD). Next: owner reviews the shop decisions, tests locally, then release develop → main.
 
 ## Done
 - 2026-12-10: inventory, baseline, metrics M1–M8 approved (`docs/design.md`).
@@ -23,7 +23,7 @@ Phase: **build** — story player v2 merged into `develop`; demo shop on `featur
 
 - 2026-12-10: demo shop `/shop/` ("Sal & Linho", fictional linen clothing brand, pt-BR, WhatsApp checkout) built on `feature/demo-shop` while the owner was away; decisions in `docs/design.md` (Demo shop) wait for the owner's review. 33 static pages from `shop/data/products.json` (`node scripts/build-shop.mjs`; CI fails if out of date). M14 9/9, M15 24/24 (desktop and Pixel 7); self-test: M14 and M15 fixtures fail as they must. M15 caught a real bug: the price range hid the dearest product on the first filter change. Lighthouse mobile 100/96/100 (`/shop/`), 100/95/100 (category), 100/96/100 (product); M5–M9 pass.
 - 2026-12-10: analytics page depth (1 = landing page, +1 per page in the same tab): answers "browsed or left at once" without a visitor id; M9 checks 1, 2, 2 (reload), 1 (new tab), fixture `flat-depth` must fail. Sheet tabs `pages per visit` and `landing pages` (needs the new `Code.gs`).
-- 2026-12-10: shop card added to `/` Selected work (EN/PT/ES).
+- 2026-12-10: shop card added to `/` Selected work (EN/PT/ES); `/` M1 4.9/5.9 screens, M2 0.8, Lighthouse 100/100/100. Full site M1–M3, M5–M15: 205 PASS, 0 FAIL. Merged into `develop`.
 
 ## Next
 1. Owner: test `/story/` locally or after the release (list in the session summary): Play, scroll to start, pause by clicking, demo buttons, stop at Work, seek bar.
