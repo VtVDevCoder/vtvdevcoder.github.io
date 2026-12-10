@@ -42,6 +42,12 @@ body.hud-on #hud{opacity:1;transform:none}
 body.nav-on #nav{transform:translate(-50%,0)}
 #nav a{font:500 14px "Space Grotesk",sans-serif;color:#aab3c5;text-decoration:none;padding:8px 14px;border-radius:999px;white-space:nowrap;transition:color .2s,background .2s}
 #nav a:hover,#nav a.on{color:#fff;background:rgba(59,130,246,.22)}
+#navList{display:contents}
+#navBtn{display:none;align-items:center;gap:10px;font:500 14px "Space Grotesk",sans-serif;color:#fff;background:none;border:0;padding:8px 16px;min-height:40px;cursor:pointer;border-radius:999px}
+#navBtn:focus-visible,#nav a:focus-visible{outline:2px solid #60a5fa;outline-offset:2px}
+.burger,.burger::before,.burger::after{display:block;width:16px;height:2px;background:currentColor;border-radius:2px;transition:transform .25s,opacity .25s}
+.burger{position:relative}.burger::before,.burger::after{content:"";position:absolute;left:0}.burger::before{top:-5px}.burger::after{top:5px}
+#nav.open .burger{background:transparent}#nav.open .burger::before{transform:translateY(5px) rotate(45deg)}#nav.open .burger::after{transform:translateY(-5px) rotate(-45deg)}
 
 /* ---------- base ---------- */
 .wrap{width:min(1100px,100% - 48px);margin:0 auto}
@@ -373,7 +379,12 @@ footer code{color:#e2e8f0}
   .phone{width:220px;height:450px;border-radius:36px;padding:9px}.screen{border-radius:28px}
   .sl{padding:44px 12px 12px}.task{padding:10px;font-size:12px}.chart{height:120px}
   #sq{top:16px;right:16px}#hud{left:16px;bottom:16px}
-  #nav{top:12px;max-width:calc(100% - 80px)}
+  #nav{top:12px;max-width:calc(100% - 80px);flex-direction:column;align-items:center;border-radius:22px;overflow:visible}
+  #navBtn{display:inline-flex}
+  #navList{display:none;flex-direction:column;align-items:stretch;gap:2px;padding:4px 2px 2px;min-width:200px}
+  #nav.open{background:rgba(12,16,28,.97)}
+  #nav.open #navList{display:flex}
+  #navList a{padding:12px 16px;text-align:center}
   .idle{font-size:12.5px}
   .wrap,.mgrid{width:calc(100% - 32px)}
 }
@@ -393,8 +404,9 @@ footer code{color:#e2e8f0}
 <a id="sq" href="#top" aria-label="Back to top"></a>
 <div id="bar"><i></i></div>
 <div id="hud"><small>journey</small><b id="chap">01</b></div>
-<nav id="nav">
-  <a href="#journey">Journey</a><a href="#today">Stack</a><a href="#game">Games</a><a href="#backend">Back-end</a><a href="#mobile">Mobile</a><a href="#work">Work</a><a href="#cv">Résumé</a>
+<nav id="nav" aria-label="Sections">
+  <button type="button" id="navBtn" aria-expanded="false" aria-controls="navList"><span class="burger" aria-hidden="true"></span>Menu</button>
+  <div id="navList"><a href="#journey">Journey</a><a href="#today">Stack</a><a href="#game">Games</a><a href="#backend">Back-end</a><a href="#mobile">Mobile</a><a href="#work">Work</a><a href="#cv">Résumé</a></div>
 </nav>
 
 <main>
@@ -1160,6 +1172,11 @@ function lerpN(a,b,t){return a+(b-a)*t;}
 const stickies=$$('.sticky-wrap'), themed=$$('[data-theme]'), sq=$('#sq'), chap=$('#chap'), bar=$('#bar'), orb=$('#orb');
 const glitch=$('#glitch'), gl=$('.gl'), fallEls=$$('#falls .chip'), falls=fallEls.map(()=>Math.random());
 const mob=$('#mobile'), phone=$('#phone'), slides=$('#slides'), notif=$('#notif'), chart=$('#chart'), tabs=$$('.tabbar i'), tasks=$$('.task');
+(()=>{const nav=$('#nav'),btn=$('#navBtn');const set=o=>{nav.classList.toggle('open',o);btn.setAttribute('aria-expanded',String(o))};
+ btn.addEventListener('click',()=>set(!nav.classList.contains('open')));
+ nav.addEventListener('click',e=>{if(e.target.closest('#navList a'))set(false)});
+ addEventListener('keydown',e=>{if(e.key==='Escape'&&nav.classList.contains('open')){set(false);btn.focus()}});
+ document.addEventListener('click',e=>{if(!nav.contains(e.target))set(false)})})();
 const game=$('#game'), today=$('#today'), navLinks=$$('#nav a'), navT=navLinks.map(a=>$(a.getAttribute('href')));
 const win=(p,a,b,c,d)=>p<a?0:p<b?(p-a)/(b-a):p<=c?1:p<d?1-(p-c)/(d-c):0;
 const prog=s=>{const r=s.getBoundingClientRect();return clamp(-r.top/(r.height-innerHeight),0,1);};
