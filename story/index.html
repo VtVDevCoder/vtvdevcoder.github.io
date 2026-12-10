@@ -227,7 +227,7 @@ body.nav-on #nav{transform:translate(-50%,0)}
 .sl{flex:none;width:100%;height:100%;padding:52px 18px 18px;position:relative}
 .sl1{background:linear-gradient(160deg,#1d4ed8,#0891b2);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center}
 .sl1 .logo{width:74px;height:74px;border-radius:22px;background:rgba(255,255,255,.18);display:grid;place-items:center;font:700 30px "JetBrains Mono",monospace;backdrop-filter:blur(4px)}
-.sl1 h4{font-size:24px}.sl1 p{opacity:.8;font-size:14px}
+.sl1 h3{font-size:24px}.sl1 p{opacity:.8;font-size:14px}
 .sl h5{font-size:22px;margin-bottom:4px}.sl .sub{font-size:13px;color:#64748b;margin-bottom:16px}
 .task{display:flex;align-items:center;gap:12px;background:#fff;border-radius:16px;padding:13px 14px;margin-bottom:10px;box-shadow:0 2px 8px rgba(15,23,42,.06);font-size:14px}
 .task i{flex:none;width:20px;height:20px;border-radius:7px;border:2px solid #cbd5e1;display:grid;place-items:center;font-style:normal;font-size:12px;color:#fff;transition:background .3s,border-color .3s}
@@ -304,7 +304,7 @@ body.nav-on #nav{transform:translate(-50%,0)}
 @keyframes spin{to{--a:360deg}}
 #cv .lead{margin-bottom:10px}
 .cvb{border-top:1px solid #161e30;padding:22px 0;display:grid;grid-template-columns:150px 1fr;gap:20px}
-.cvb h4{font:600 12px "JetBrains Mono",monospace;letter-spacing:.14em;text-transform:uppercase;color:#60a5fa;padding-top:4px}
+.cvb h3{font:600 12px "JetBrains Mono",monospace;letter-spacing:.14em;text-transform:uppercase;color:#60a5fa;padding-top:4px}
 .cvb p,.cvb li{color:#c3cad8;font-size:16px;line-height:1.65}
 .cvb ul{list-style:none;display:grid;gap:6px}
 .cvb li b{color:#fff;font-weight:500}
@@ -327,8 +327,8 @@ body.nav-on #nav{transform:translate(-50%,0)}
 .btn:hover{border-color:#3b4a6b;background:#0e1424}
 .btn.main{background:#2563eb;border-color:#2563eb;color:#fff}
 .btn.main:hover{background:#3b82f6}
-footer{padding:48px 0 60px;font:14px "JetBrains Mono",monospace;color:var(--muted);text-align:center}
-footer code{color:var(--fg)}
+footer{padding:48px 0 60px;font:14px "JetBrains Mono",monospace;background:#0b0f19;color:#94a3b8;text-align:center}
+footer code{color:#e2e8f0}
 
 /* modal */
 .modal{position:fixed;inset:0;z-index:100;background:rgba(3,6,14,.86);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);display:flex;flex-direction:column;animation:fadein .3s ease}
@@ -397,6 +397,7 @@ footer code{color:var(--fg)}
   <a href="#journey">Journey</a><a href="#today">Stack</a><a href="#game">Games</a><a href="#backend">Back-end</a><a href="#mobile">Mobile</a><a href="#work">Work</a><a href="#cv">Résumé</a>
 </nav>
 
+<main>
 <!-- HERO -->
 <section id="hero" class="sticky-wrap" data-theme="raw" data-ch="">
   <div class="stage">
@@ -643,7 +644,7 @@ footer code{color:var(--fg)}
             <div class="notch"></div>
             <div class="notif" id="notif"><div class="ap"></div><div><b>Deploy complete ✓</b>New version live in production.</div></div>
             <div class="slides" id="slides">
-              <div class="sl sl1"><div class="logo">&lt;/&gt;</div><h4>Tasks</h4><p>organize. deliver.</p></div>
+              <div class="sl sl1"><div class="logo">&lt;/&gt;</div><h3>Tasks</h3><p>organize. deliver.</p></div>
               <div class="sl">
                 <h5>Today</h5><p class="sub">4 tasks</p>
                 <div class="task"><i>✓</i><span>Model the database</span></div>
@@ -711,12 +712,12 @@ footer code{color:var(--fg)}
       <p class="eyebrow r">résumé</p>
       <h2 class="mid r" id="cvName"></h2>
       <p class="lead r" id="cvTitle"></p>
-      <div class="cvb r"><h4>Summary</h4><p id="cvSummary"></p></div>
-      <div class="cvb r"><h4>Experience</h4><ul class="xp" id="cvXp"></ul></div>
-      <div class="cvb r"><h4>Education</h4><ul id="cvEdu"></ul></div>
-      <div class="cvb r"><h4>Certifications</h4><ul id="cvCert"></ul></div>
-      <div class="cvb r"><h4>Languages</h4><ul id="cvLang"></ul></div>
-      <div class="cvb r"><h4>Contact</h4><p><a href="mailto:VtV.Dev@tuta.io?subject=Contact%20from%20your%20portfolio&body=Hi%20Aegon%2C%0A%0AI%20saw%20your%20portfolio%20and%20I%27d%20like%20to%20talk%20with%20you.%0A%0APortfolio%3A%20https%3A//vtvdevcoder.github.io/%0AR%C3%A9sum%C3%A9%20%28PDF%29%3A%20https%3A//vtvdevcoder.github.io/Aegon-Strahlend-Resume.pdf%0A%0A">VtV.Dev@tuta.io</a> · <a href="https://www.linkedin.com/in/vtvdev" target="_blank" rel="noopener">linkedin.com/in/vtvdev</a></p></div>
+      <div class="cvb r"><h3>Summary</h3><p id="cvSummary"></p></div>
+      <div class="cvb r"><h3>Experience</h3><ul class="xp" id="cvXp"></ul></div>
+      <div class="cvb r"><h3>Education</h3><ul id="cvEdu"></ul></div>
+      <div class="cvb r"><h3>Certifications</h3><ul id="cvCert"></ul></div>
+      <div class="cvb r"><h3>Languages</h3><ul id="cvLang"></ul></div>
+      <div class="cvb r"><h3>Contact</h3><p><a href="mailto:VtV.Dev@tuta.io?subject=Contact%20from%20your%20portfolio&body=Hi%20Aegon%2C%0A%0AI%20saw%20your%20portfolio%20and%20I%27d%20like%20to%20talk%20with%20you.%0A%0APortfolio%3A%20https%3A//vtvdevcoder.github.io/%0AR%C3%A9sum%C3%A9%20%28PDF%29%3A%20https%3A//vtvdevcoder.github.io/Aegon-Strahlend-Resume.pdf%0A%0A">VtV.Dev@tuta.io</a> · <a href="https://www.linkedin.com/in/vtvdev" target="_blank" rel="noopener">linkedin.com/in/vtvdev</a></p></div>
       <div class="cta r">
         <button class="btn main mag" id="openCv">Preview résumé</button>
         <button class="btn mag dlCv">Download PDF ↓</button>
@@ -744,6 +745,7 @@ footer code{color:var(--fg)}
   <div class="mscroll"><article class="paper" id="paper"></article></div>
 </div>
 
+</main>
 <footer>
   <code><span style="color:#c084fc">print</span>(<span style="color:#86efac">"Hello World"</span>)</code> — where it all began. © <span id="yr"></span>
 </footer>
