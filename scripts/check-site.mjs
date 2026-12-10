@@ -65,14 +65,15 @@ const SITE_PAGES = [
     lighthouse: { performance: 90, accessibility: 95 },
     projectSelector: '#work',
     resume: { file: '/Aegon-Strahlend-Resume.pdf', download: '.dlCv' },
-    mustLinkTo: ['onigloo/', 'outcortex/', 'story/'],
+    mustLinkTo: ['onigloo/', 'outcortex/', 'story/', 'shop/'],
     notFound: true,
     analyticsClick: { selector: 'a[href^="mailto:"]', target: 'email' },
     align: { edge: '.top', items: ['.beam', '.portrait'] },
   },
   {
     path: '/404.html',
-    checks: ['M10', 'M11'],
+    checks: ['M8', 'M10', 'M11'],
+    mustLinkTo: ['story/', 'onigloo/', 'outcortex/', 'shop/'],
   },
   {
     path: '/story/',

@@ -109,6 +109,8 @@ M5 bans **every** pinned stage on every page, vertical-only animations included.
 | 2026-12-10 | Current `/` moves to `/story/`; new `/` sells (individuals, small businesses) and supports hiring. | Owner's call; the story is not a portfolio. |
 | 2026-12-10 | Contact in first viewport: email, LinkedIn, Instagram @aegon.dev. | Owner (1C). |
 | 2026-12-10 | Offer: websites, landing pages and mobile apps; price "on request" with a contact button. | Owner (2B, 3A). |
+| 2026-12-10 | `/story/` lists only real projects (client work and the owner's own). Demo work such as the shop is linked from `/` Selected work and the 404, never from the story. | Owner: "na história só projetos reais"; the owner will tell those stories in the Today section later. |
+| 2026-12-10 | 404: big "404", a short satirical loop (a man searches with a magnifying glass while the cat hides behind a box, tail showing; inline SVG + CSS, no extra request, still under reduced motion), links to every page including the shop. M8 now checks the shop link on `/` and on the 404. | Owner: the old 404 "nem está escrito 404". |
 | 2026-12-10 | Analytics: `assets/analytics.js` → Google Apps Script → Google Sheet (`apps-script/`). Counts visits, source, visible seconds per path and contact/résumé/share clicks. Any `?src=` value is accepted. | Owner (4A, 5A); zero cost, no cookies, no personal data. |
 | 2026-12-10 | Onigloo/OutCortex labeled "Client project · portfolio copy", no link (originals are offline; owner built them). | Owner (6B). |
 | 2026-12-10 | Story section nav on mobile stays inline (no hamburger) and scrolls itself to centre the current section; M6 ignores `nav[data-follows-section]`. | Owner; a position indicator, not content moved by the scroll. |
