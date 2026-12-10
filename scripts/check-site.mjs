@@ -1,0 +1,557 @@
+#!/usr/bin/env node
+// Measures the site against the acceptance metrics M1–M8 in docs/design.md.
+// Exits 1 when any check fails. `--self-test` runs every check against the
+// fixtures in tests/fixtures/ and proves each one can both pass and fail.
+//
+// Usage:
+//   node scripts/check-site.mjs                    # all checks, local copy of the repo
+//   node scripts/check-site.mjs --only=M5,M6       # some checks
+//   node scripts/check-site.mjs --pages=/,/onigloo/
+//   node scripts/check-site.mjs --base-url=https://vtvdevcoder.github.io
+//   node scripts/check-site.mjs --lh-runs=1 --json=reports/check.json
+//   node scripts/check-site.mjs --self-test
+
+import { createRequire } from 'node:module';
+import { spawn } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+import fs from 'node:fs';
+import http from 'node:http';
+import os from 'node:os';
+import path from 'node:path';
+
+const require = createRequire(import.meta.url);
+const { chromium, devices } = require('playwright');
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const LIGHTHOUSE_VERSION = '13.8.0';
+const ALL_CHECKS = ['M1', 'M2', 'M3', 'M4', 'M5', 'M6', 'M7', 'M8'];
+
+const VIEWPORTS = {
+  desktop: { viewport: { width: 1366, height: 768 } },
+  mobile: devices['Pixel 7'],
+};
+
+const LIMITS = {
+  maxScreens: { desktop: 8, mobile: 12 }, // M1
+  projectBeforeScreen: 2.0, // M2
+  contactVisibleMs: 1500, // M3
+  pinnedMinAreaRatio: 0.5, // M5: sticky elements covering less of the viewport are headers or sidebars
+  pinnedMaxScreens: 0.25, // M5
+  horizontalDriftPx: 24, // M6
+  minTargetPx: 24, // M7: strip arrow size
+  resumeMinBytes: 10_000, // M8
+};
+
+const SITE_PAGES = [
+  {
+    path: '/',
+    checks: ALL_CHECKS,
+    lighthouse: { performance: 90, accessibility: 95 },
+    projectSelector: '#work',
+    resume: { file: '/Aegon-Strahlend-Resume.pdf', download: '.dlCv' },
+    mustLinkTo: ['onigloo/', 'outcortex/'],
+  },
+  {
+    path: '/onigloo/',
+    checks: ['M4', 'M5', 'M6', 'M7', 'M8'],
+    lighthouse: { performance: 70, accessibility: 95 },
+  },
+  {
+    path: '/outcortex/',
+    checks: ['M4', 'M5', 'M6', 'M7', 'M8'],
+    lighthouse: { performance: 70, accessibility: 95 },
+  },
+];
+
+function fixturePage(name, overrides = {}) {
+  return {
+    path: `/tests/fixtures/${name}/`,
+    checks: ALL_CHECKS,
+    lighthouse: { performance: 90, accessibility: 95 },
+    projectSelector: '#work',
+    resume: { file: '/Aegon-Strahlend-Resume.pdf', download: '#dl' },
+    mustLinkTo: [],
+    ...overrides,
+  };
+}
+
+// Each negative fixture breaks exactly the check named; `good` must pass all.
+const SELF_TESTS = [
+  { page: fixturePage('good'), only: ALL_CHECKS, expect: 'pass' },
+  { page: fixturePage('tall'), only: ['M1'], expect: 'fail' },
+  { page: fixturePage('late-project'), only: ['M2'], expect: 'fail' },
+  { page: fixturePage('late-contact'), only: ['M3'], expect: 'fail' },
+  { page: fixturePage('heavy'), only: ['M4'], expect: 'fail' },
+  { page: fixturePage('pinned'), only: ['M5'], expect: 'fail' },
+  { page: fixturePage('drift'), only: ['M6'], expect: 'fail' },
+  { page: fixturePage('bad-strip'), only: ['M7'], expect: 'fail' },
+  {
+    page: fixturePage('broken', {
+      resume: { file: '/tests/fixtures/broken/missing.pdf', download: '#dl' },
+      mustLinkTo: ['onigloo/'],
+    }),
+    only: ['M8'],
+    expect: 'fail',
+  },
+];
+
+// ---------------------------------------------------------------- utilities
+
+function parseArgs(argv) {
+  const args = { only: ALL_CHECKS, pages: null, baseUrl: null, lhRuns: 3, json: null, selfTest: false };
+  for (const arg of argv) {
+    const [key, value] = arg.replace(/^--/, '').split('=');
+    if (key === 'only') args.only = value.split(',').map((s) => s.trim().toUpperCase());
+    else if (key === 'pages') args.pages = value.split(',');
+    else if (key === 'base-url') args.baseUrl = value.replace(/\/$/, '');
+    else if (key === 'lh-runs') args.lhRuns = Math.max(1, Number(value));
+    else if (key === 'json') args.json = value;
+    else if (key === 'self-test') args.selfTest = true;
+    else throw new Error(`Unknown argument: ${arg}`);
+  }
+  return args;
+}
+
+const MIME = {
+  '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.mjs': 'text/javascript',
+  '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png',
+  '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.pdf': 'application/pdf',
+  '.ico': 'image/x-icon', '.woff2': 'font/woff2', '.mp4': 'video/mp4', '.webm': 'video/webm',
+};
+
+function startStaticServer(root) {
+  const server = http.createServer((req, res) => {
+    const urlPath = decodeURIComponent(new URL(req.url, 'http://x').pathname);
+    let file = path.join(root, urlPath);
+    if (!file.startsWith(root)) { res.writeHead(403).end(); return; }
+    if (fs.existsSync(file) && fs.statSync(file).isDirectory()) {
+      if (!urlPath.endsWith('/')) { res.writeHead(301, { Location: `${urlPath}/` }).end(); return; }
+      file = path.join(file, 'index.html');
+    }
+    if (!fs.existsSync(file)) { res.writeHead(404).end('Not found'); return; }
+    res.writeHead(200, { 'Content-Type': MIME[path.extname(file)] ?? 'application/octet-stream' });
+    fs.createReadStream(file).pipe(res);
+  });
+  return new Promise((resolve) => {
+    server.listen(0, '127.0.0.1', () => resolve({ server, baseUrl: `http://127.0.0.1:${server.address().port}` }));
+  });
+}
+
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const round = (n, d = 1) => Math.round(n * 10 ** d) / 10 ** d;
+const median = (xs) => [...xs].sort((a, b) => a - b)[Math.floor(xs.length / 2)];
+
+async function openPage(browser, url, viewportName) {
+  const context = await browser.newContext({ ...VIEWPORTS[viewportName], acceptDownloads: true });
+  const page = await context.newPage();
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(`pageerror: ${e.message}`));
+  page.on('console', (m) => { if (m.type() === 'error') errors.push(`console: ${m.text()}`); });
+  const response = await page.goto(url, { waitUntil: 'load' });
+  await page.waitForTimeout(1500);
+  await page.addStyleTag({ content: 'html,body{scroll-behavior:auto!important}' });
+  return { context, page, errors, status: response?.status() ?? 0 };
+}
+
+// Short CSS path for reports, e.g. "section#game > div.stage".
+const DESCRIBE_FN = `(el) => {
+  const part = (e) => e.tagName.toLowerCase() + (e.id ? '#' + e.id : '') +
+    (typeof e.className === 'string' && e.className.trim() ? '.' + e.className.trim().split(/\\s+/).slice(0, 2).join('.') : '');
+  const parts = [];
+  for (let e = el; e && e !== document.body && parts.length < 3; e = e.parentElement) parts.unshift(part(e));
+  return parts.join(' > ');
+}`;
+
+// ---------------------------------------------------------------- checks
+
+async function checkPageHeight(ctx) { // M1
+  const results = [];
+  for (const vp of Object.keys(VIEWPORTS)) {
+    const { context, page } = await openPage(ctx.browser, ctx.url, vp);
+    const screens = await page.evaluate(() => document.documentElement.scrollHeight / innerHeight);
+    await context.close();
+    const limit = LIMITS.maxScreens[vp];
+    results.push({ viewport: vp, pass: screens <= limit, value: `${round(screens)} screens`, limit: `≤ ${limit}` });
+  }
+  return results;
+}
+
+async function checkFirstProject(ctx) { // M2
+  const results = [];
+  for (const vp of Object.keys(VIEWPORTS)) {
+    const { context, page } = await openPage(ctx.browser, ctx.url, vp);
+    const screen = await page.evaluate((sel) => {
+      const el = document.querySelector(sel);
+      return el ? (el.getBoundingClientRect().top + scrollY) / innerHeight : null;
+    }, ctx.config.projectSelector);
+    await context.close();
+    const limit = LIMITS.projectBeforeScreen;
+    results.push(screen === null
+      ? { viewport: vp, pass: false, value: `${ctx.config.projectSelector} not found`, limit: `< ${limit}` }
+      : { viewport: vp, pass: screen < limit, value: `starts at screen ${round(screen)}`, limit: `< ${limit}` });
+  }
+  return results;
+}
+
+// A link counts as visible when it is in the first viewport, rendered, mostly
+// opaque and not covered by another element at its centre.
+const CONTACT_PROBE = `() => {
+  const visible = (el) => {
+    if (!el.checkVisibility({ opacityProperty: true, visibilityProperty: true })) return false;
+    const r = el.getBoundingClientRect();
+    if (r.width < 1 || r.height < 1 || r.bottom <= 0 || r.right <= 0 || r.top >= innerHeight || r.left >= innerWidth) return false;
+    let opacity = 1;
+    for (let e = el; e; e = e.parentElement) opacity *= Number(getComputedStyle(e).opacity);
+    if (opacity < 0.5) return false;
+    const x = Math.min(Math.max(r.left + r.width / 2, 0), innerWidth - 1);
+    const y = Math.min(Math.max(r.top + r.height / 2, 0), innerHeight - 1);
+    const hit = document.elementFromPoint(x, y);
+    return !!hit && (hit === el || el.contains(hit));
+  };
+  const links = [...document.querySelectorAll('a[href]')];
+  const email = links.filter((a) => /^mailto:[^?]*@/.test(a.getAttribute('href'))).some(visible);
+  const other = links.filter((a) => /linkedin\\.com\\/in\\/|instagram\\.com\\/[\\w.]+|wa\\.me\\/\\d|api\\.whatsapp\\.com\\/send\\?phone=/.test(a.href)).some(visible);
+  return { t: performance.now(), email, other };
+}`;
+
+async function checkContactVisible(ctx) { // M3
+  const results = [];
+  const limit = LIMITS.contactVisibleMs;
+  for (const vp of Object.keys(VIEWPORTS)) {
+    const context = await ctx.browser.newContext(VIEWPORTS[vp]);
+    const page = await context.newPage();
+    await page.goto(ctx.url, { waitUntil: 'commit' });
+    let found = null;
+    let last = { email: false, other: false };
+    const started = Date.now();
+    while (Date.now() - started < limit + 3000) {
+      try {
+        const r = await page.evaluate(`(${CONTACT_PROBE})()`);
+        last = r;
+        if (r.email && r.other) { found = r.t; break; }
+      } catch { /* document not ready yet */ }
+      await sleep(50);
+    }
+    await context.close();
+    results.push(found === null
+      ? { viewport: vp, pass: false, value: `not visible in first viewport (email: ${last.email}, second channel: ${last.other})`, limit: `≤ ${limit} ms` }
+      : { viewport: vp, pass: found <= limit, value: `visible at ${Math.round(found)} ms`, limit: `≤ ${limit} ms` });
+  }
+  return results;
+}
+
+function runLighthouseOnce(url) {
+  const out = path.join(os.tmpdir(), `lh-${process.pid}-${Date.now()}.json`);
+  const local = path.join(ROOT, 'node_modules', '.bin', 'lighthouse');
+  const [cmd, pre] = fs.existsSync(local) ? [local, []] : ['npx', ['-y', `lighthouse@${LIGHTHOUSE_VERSION}`]];
+  const args = [...pre, url, '--quiet', '--only-categories=performance,accessibility', '--form-factor=mobile',
+    '--chrome-flags=--headless=new --no-sandbox', '--output=json', `--output-path=${out}`];
+  return new Promise((resolve, reject) => {
+    const child = spawn(cmd, args, { env: { ...process.env, CHROME_PATH: chromium.executablePath() }, stdio: ['ignore', 'ignore', 'pipe'] });
+    let stderr = '';
+    child.stderr.on('data', (d) => { stderr += d; });
+    child.on('close', (code) => {
+      if (code !== 0 || !fs.existsSync(out)) { reject(new Error(`lighthouse exited ${code}: ${stderr.slice(-300)}`)); return; }
+      const report = JSON.parse(fs.readFileSync(out, 'utf8'));
+      fs.rmSync(out);
+      resolve({
+        performance: Math.round(report.categories.performance.score * 100),
+        accessibility: Math.round(report.categories.accessibility.score * 100),
+      });
+    });
+  });
+}
+
+async function checkLighthouse(ctx) { // M4
+  const runs = [];
+  for (let i = 0; i < ctx.args.lhRuns; i += 1) runs.push(await runLighthouseOnce(ctx.url));
+  return ['performance', 'accessibility'].map((category) => {
+    const score = median(runs.map((r) => r[category]));
+    const limit = ctx.config.lighthouse[category];
+    return { viewport: `mobile ${category}`, pass: score >= limit, value: `${score} (runs: ${runs.map((r) => r[category]).join(', ')})`, limit: `≥ ${limit}` };
+  });
+}
+
+async function checkPinned(ctx) { // M5
+  const results = [];
+  for (const vp of Object.keys(VIEWPORTS)) {
+    const { context, page } = await openPage(ctx.browser, ctx.url, vp);
+    const pinned = await page.evaluate(({ minRatio, maxScreens, describe }) => {
+      const describeEl = eval(describe);
+      const out = [];
+      for (const el of document.querySelectorAll('body *')) {
+        if (getComputedStyle(el).position !== 'sticky') continue;
+        const { width, height } = el.getBoundingClientRect();
+        const area = (Math.min(width, innerWidth) * Math.min(height, innerHeight)) / (innerWidth * innerHeight);
+        if (area < minRatio || !el.parentElement) continue;
+        const travel = (el.parentElement.getBoundingClientRect().height - height) / innerHeight;
+        if (travel > maxScreens) out.push(`${describeEl(el)} pinned for ${Math.round(travel * 10) / 10} screens`);
+      }
+      return out;
+    }, { minRatio: LIMITS.pinnedMinAreaRatio, maxScreens: LIMITS.pinnedMaxScreens, describe: DESCRIBE_FN });
+    await context.close();
+    results.push({ viewport: vp, pass: pinned.length === 0, value: `${pinned.length} pinned`, limit: '0', detail: pinned });
+  }
+  return results;
+}
+
+// Scrolls the page down in small steps with CSS animations frozen. After each
+// step it waits until the layout stops moving; elements that keep moving with
+// no scroll at all are time-driven (marquees) and are ignored. Whatever moved
+// sideways between two settled states moved because of the vertical scroll.
+async function checkHorizontalDrift(ctx) { // M6
+  const results = [];
+  for (const vp of Object.keys(VIEWPORTS)) {
+    const { context, page } = await openPage(ctx.browser, ctx.url, vp);
+    await page.addStyleTag({ content: '*,*::before,*::after{animation-play-state:paused!important;transition:none!important}' });
+    await page.evaluate(() => {
+      document.getAnimations().forEach((a) => a.pause());
+      window.__els = [...document.querySelectorAll('body *')];
+      window.__snap = () => window.__els.map((e) => {
+        const r = e.getBoundingClientRect();
+        return r.width > 0 && r.height > 0 && r.bottom > 0 && r.top < innerHeight ? Math.round(r.left * 10) / 10 : null;
+      });
+      window.__frames = (n) => new Promise((res) => { const f = () => (n-- <= 0 ? res() : requestAnimationFrame(f)); f(); });
+    });
+    const snap = () => page.evaluate(() => window.__snap());
+    const timeDriven = new Set();
+    const changed = (a, b) => a.reduce((acc, v, i) => {
+      if (v !== null && b[i] !== null && v !== b[i] && !timeDriven.has(i)) acc.push(i);
+      return acc;
+    }, []);
+
+    const settle = async () => {
+      let prev = await snap();
+      for (let i = 0; i < 12; i += 1) {
+        await page.evaluate(() => window.__frames(3));
+        const next = await snap();
+        if (changed(prev, next).length === 0) return next;
+        prev = next;
+      }
+      // Give slow easing time to finish; whatever still moves with the page at
+      // rest is time-driven (marquees), not scroll-driven.
+      await sleep(1000);
+      const a = await snap();
+      await sleep(300);
+      const b = await snap();
+      changed(a, b).forEach((i) => timeDriven.add(i));
+      return b;
+    };
+
+    const { height, vh } = await page.evaluate(() => ({ height: document.documentElement.scrollHeight, vh: innerHeight }));
+    await page.evaluate(() => window.scrollTo(0, 0));
+    let before = await settle();
+    const drift = new Map();
+    for (let y = vh * 0.25; y <= height - vh + vh * 0.25; y += vh * 0.25) {
+      await page.evaluate((top) => window.scrollTo(0, top), Math.min(y, height - vh));
+      const after = await settle();
+      before.forEach((v, i) => {
+        if (v === null || after[i] === null || timeDriven.has(i)) return;
+        const dx = Math.abs(after[i] - v);
+        if (dx > 0.5) drift.set(i, (drift.get(i) ?? 0) + dx);
+      });
+      before = after;
+    }
+    const offenders = [...drift.entries()].filter(([i, dx]) => dx > LIMITS.horizontalDriftPx && !timeDriven.has(i));
+    const detail = await page.evaluate(({ ids, describe }) => {
+      const describeEl = eval(describe);
+      const set = new Set(ids.map(([i]) => window.__els[i]));
+      // Report only the outermost moving elements; their children move with them.
+      return ids.filter(([i]) => { for (let p = window.__els[i].parentElement; p; p = p.parentElement) if (set.has(p)) return false; return true; })
+        .sort((a, b) => b[1] - a[1]).slice(0, 8).map(([i, dx]) => `${describeEl(window.__els[i])} moved ${Math.round(dx)} px sideways`);
+    }, { ids: offenders, describe: DESCRIBE_FN });
+    await context.close();
+    results.push({ viewport: vp, pass: offenders.length === 0, value: `${detail.length} scroll-driven sideways movers`, limit: `0 over ${LIMITS.horizontalDriftPx} px`, detail });
+  }
+  return results;
+}
+
+// A strip is any element that scrolls sideways natively and holds 3+ items.
+// Contract: tabindex="0" (or focusable), scroll-snap on x, and two visible
+// buttons with aria-controls="<strip id>" and data-strip="prev" / "next".
+async function checkStrips(ctx) { // M7
+  const { context, page } = await openPage(ctx.browser, ctx.url, 'desktop');
+  const count = await page.evaluate(() => {
+    const strips = [...document.querySelectorAll('body *')].filter((el) => {
+      const cs = getComputedStyle(el);
+      return /auto|scroll/.test(cs.overflowX) && el.scrollWidth > el.clientWidth + 4 && el.children.length >= 3 && el.clientHeight > 40;
+    });
+    strips.forEach((el, i) => el.setAttribute('data-check-strip', String(i)));
+    return strips.length;
+  });
+  const results = [];
+  for (let i = 0; i < count; i += 1) {
+    const strip = page.locator(`[data-check-strip="${i}"]`);
+    await strip.scrollIntoViewIfNeeded();
+    const problems = [];
+    const info = await strip.evaluate((el, minPx) => {
+      const vis = (b) => {
+        if (!b || !b.checkVisibility({ opacityProperty: true, visibilityProperty: true })) return false;
+        const r = b.getBoundingClientRect();
+        return r.width >= minPx && r.height >= minPx;
+      };
+      const ctl = (dir) => (el.id ? document.querySelector(`[aria-controls="${el.id}"][data-strip="${dir}"]`) : null);
+      return {
+        name: el.id || el.className,
+        snap: /x|inline|both/.test(getComputedStyle(el).scrollSnapType),
+        focusable: el.tabIndex >= 0,
+        prev: vis(ctl('prev')),
+        next: vis(ctl('next')),
+      };
+    }, LIMITS.minTargetPx);
+    if (!info.snap) problems.push('no scroll-snap on x');
+    if (!info.prev || !info.next) problems.push('missing visible prev/next buttons');
+    const scrollLeft = () => strip.evaluate((el) => el.scrollLeft);
+    const reset = () => strip.evaluate((el) => { el.style.scrollBehavior = 'auto'; el.scrollLeft = 0; el.style.scrollBehavior = ''; });
+
+    if (info.next) {
+      await reset();
+      await page.locator(`[aria-controls="${info.name}"][data-strip="next"]`).click();
+      await sleep(700);
+      if (await scrollLeft() <= 0) problems.push('next button does not scroll');
+      else if (info.prev) {
+        const at = await scrollLeft();
+        await page.locator(`[aria-controls="${info.name}"][data-strip="prev"]`).click();
+        await sleep(700);
+        if (await scrollLeft() >= at) problems.push('prev button does not scroll');
+      }
+    }
+    if (!info.focusable) problems.push('not keyboard focusable');
+    else {
+      await reset();
+      await strip.focus();
+      await page.keyboard.press('ArrowRight');
+      await sleep(500);
+      if (await scrollLeft() <= 0) problems.push('ArrowRight does not scroll');
+    }
+    await reset();
+    const box = await strip.boundingBox();
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    await page.keyboard.down('Shift');
+    await page.mouse.wheel(0, 400);
+    await page.keyboard.up('Shift');
+    await sleep(500);
+    if (await scrollLeft() <= 0) problems.push('Shift + wheel does not scroll');
+
+    results.push({ viewport: `desktop strip "${info.name}"`, pass: problems.length === 0, value: problems.length ? problems.join('; ') : 'ok', limit: 'snap, arrows, keyboard, Shift+wheel' });
+  }
+  await context.close();
+  if (results.length === 0) results.push({ viewport: 'desktop', pass: true, value: 'no horizontal strips', limit: 'contract per strip' });
+  return results;
+}
+
+async function checkRegressions(ctx) { // M8
+  const results = [];
+  const { context, page, errors, status } = await openPage(ctx.browser, ctx.url, 'desktop');
+  results.push({ viewport: 'load', pass: status === 200 && errors.length === 0, value: `HTTP ${status}, ${errors.length} console errors`, limit: '200, 0 errors', detail: errors.slice(0, 5) });
+
+  for (const target of ctx.config.mustLinkTo ?? []) {
+    const linked = await page.evaluate((t) => [...document.querySelectorAll('a[href]')].some((a) => a.getAttribute('href').replace(/^\.?\//, '').startsWith(t)), target);
+    results.push({ viewport: `links to ${target}`, pass: linked, value: linked ? 'linked' : 'no link', limit: 'linked' });
+  }
+
+  const resume = ctx.config.resume;
+  if (resume?.file) {
+    const r = await page.request.get(new URL(resume.file, ctx.url).href);
+    const body = r.ok() ? await r.body() : Buffer.alloc(0);
+    const ok = r.status() === 200 && body.length >= LIMITS.resumeMinBytes && body.subarray(0, 4).toString() === '%PDF';
+    results.push({ viewport: `resume file ${resume.file}`, pass: ok, value: `HTTP ${r.status()}, ${body.length} bytes`, limit: `200, PDF ≥ ${LIMITS.resumeMinBytes} bytes` });
+  }
+  if (resume?.download) {
+    let value;
+    let ok = false;
+    try {
+      if (resume.open) await page.locator(resume.open).first().click({ timeout: 5000 });
+      const [download] = await Promise.all([
+        page.waitForEvent('download', { timeout: 10000 }),
+        page.locator(resume.download).first().click({ timeout: 5000 }),
+      ]);
+      const file = await download.path();
+      const bytes = fs.readFileSync(file);
+      ok = bytes.length >= LIMITS.resumeMinBytes && bytes.subarray(0, 4).toString() === '%PDF';
+      value = `${download.suggestedFilename()}, ${bytes.length} bytes`;
+    } catch (e) {
+      value = `download failed: ${e.message.split('\n')[0]}`;
+    }
+    results.push({ viewport: 'resume download button', pass: ok, value, limit: `PDF ≥ ${LIMITS.resumeMinBytes} bytes` });
+  }
+  await context.close();
+  return results;
+}
+
+const CHECKS = {
+  M1: ['Page height', checkPageHeight],
+  M2: ['First project position', checkFirstProject],
+  M3: ['Contact visible in first viewport', checkContactVisible],
+  M4: ['Lighthouse (mobile)', checkLighthouse],
+  M5: ['Pinned stages', checkPinned],
+  M6: ['Scroll-driven sideways motion', checkHorizontalDrift],
+  M7: ['Horizontal strips', checkStrips],
+  M8: ['Regressions', checkRegressions],
+};
+
+// ---------------------------------------------------------------- runner
+
+async function runPage(browser, baseUrl, config, only, args) {
+  const url = baseUrl + config.path;
+  const out = [];
+  for (const id of config.checks.filter((c) => only.includes(c))) {
+    const [name, fn] = CHECKS[id];
+    let rows;
+    try {
+      rows = await fn({ browser, url, config, args });
+    } catch (e) {
+      rows = [{ viewport: '-', pass: false, value: `check crashed: ${e.message.split('\n')[0]}`, limit: '-' }];
+    }
+    for (const row of rows) {
+      const line = `${row.pass ? 'PASS' : 'FAIL'}  ${id} ${name} · ${config.path} · ${row.viewport}: ${row.value} (limit ${row.limit})`;
+      console.log(line);
+      for (const d of row.detail ?? []) console.log(`        - ${d}`);
+      out.push({ check: id, name, page: config.path, ...row });
+    }
+  }
+  return out;
+}
+
+async function main() {
+  const args = parseArgs(process.argv.slice(2));
+  const local = args.baseUrl && !args.selfTest ? null : await startStaticServer(ROOT);
+  const baseUrl = local ? local.baseUrl : args.baseUrl;
+  const browser = await chromium.launch();
+  let failed = false;
+  let report;
+  try {
+    if (args.selfTest) {
+      report = [];
+      for (const test of SELF_TESTS) {
+        console.log(`\n# self-test ${test.page.path} expects ${test.expect.toUpperCase()} on ${test.only.join(',')}`);
+        const rows = await runPage(browser, baseUrl, test.page, test.only, { ...args, lhRuns: 1 });
+        for (const id of test.only) {
+          const own = rows.filter((r) => r.check === id);
+          const ok = test.expect === 'pass' ? own.length > 0 && own.every((r) => r.pass) : own.some((r) => !r.pass);
+          if (!ok) failed = true;
+          console.log(`${ok ? 'OK ' : 'BAD'}  ${id} on ${test.page.path}: expected ${test.expect}`);
+          report.push({ check: id, fixture: test.page.path, expect: test.expect, ok });
+        }
+      }
+    } else {
+      report = [];
+      const pages = args.pages ? SITE_PAGES.filter((p) => args.pages.includes(p.path)) : SITE_PAGES;
+      for (const config of pages) report.push(...await runPage(browser, baseUrl, config, args.only, args));
+      failed = report.some((r) => !r.pass);
+      const failures = report.filter((r) => !r.pass).length;
+      console.log(`\n${failures === 0 ? 'ALL CHECKS PASSED' : `${failures} of ${report.length} results FAILED`}`);
+    }
+  } finally {
+    await browser.close();
+    local?.server.close();
+  }
+  if (args.json) {
+    fs.mkdirSync(path.dirname(path.resolve(args.json)), { recursive: true });
+    fs.writeFileSync(args.json, JSON.stringify({ date: new Date().toISOString(), selfTest: args.selfTest, results: report }, null, 2));
+  }
+  if (args.selfTest) console.log(failed ? '\nSELF-TEST FAILED: some check cannot fail or cannot pass' : '\nSELF-TEST PASSED: every check can pass and can fail');
+  process.exit(failed ? 1 : 0);
+}
+
+main().catch((e) => { console.error(e); process.exit(2); });
