@@ -1,6 +1,6 @@
 # Status
 
-Phase: **build** — story player v2 and demo shop `/shop/` merged into `develop` (self-test 44 OK, 0 BAD). Next: owner reviews the shop decisions, tests locally, then release develop → main.
+Phase: **build** — release 2.5.0 live (story soundtrack, confirmation e-mails, shop motion). Next: owner tests on Pages, EmailJS template `{{{message}}}`, then the shop as a reusable client template.
 
 ## Done
 - 2026-12-10: inventory, baseline, metrics M1–M8 approved (`docs/design.md`).
@@ -40,6 +40,8 @@ Phase: **build** — story player v2 and demo shop `/shop/` merged into `develop
 - 2026-12-10: confirmation e-mails (`feature/portfolio-email`): shop orders and the OutCortex form share `assets/portfolio-email.js` and the owner's generic EmailJS template. M17 2/2 on `/outcortex/`, M15 e-mail row passes (desktop and Pixel 7); self-test: `email/no-footer`, `email/silent-error`, `shop/flow-no-email` fail as they must. Bugs caught by the checks: a variable clash that stopped the OutCortex form from sending, and "Sal &amp;amp; Linho" escaped twice in the shop e-mail.
 
 - 2026-12-10: shop motion (`feature/shop-motion`): hover/press/zoom/add-to-bag/reveal. M18 9/9 on `/shop/` (add to bag answers in 21–26 ms; hold-to-zoom moves the page 0 px); self-test: 4 motion fixtures fail as they must, card hover rule removed by hand fails. Lighthouse mobile `/shop/` 100/96/100, product 100/96/100, category performance 92 with and without the motion (same check, same machine; was 100 before the category photos). Bugs caught by M18: on phones the filters folded after the reveal measured the page, leaving 2 cards hidden on screen; the first version of the check could not fail an instant zoom nor a stuck reveal (fixed: tap measured during the touch, reveal measured on the home page).
+
+- 2026-12-10: release 2.4.1 live (PR #10, new 404) and 2.5.0 live (PR #11). M16–M18 pass against the live site; CI now runs M16–M18.
 
 ## Waiting on the owner
 - EmailJS template: Content must be `{{{message}}}` (three braces) or the e-mail arrives as raw HTML; then place one real test order and one OutCortex message.
