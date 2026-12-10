@@ -25,6 +25,8 @@ Phase: **build** — story player (feature/story-player) measured by M13; next: 
 1. Owner changed the model (2026-12-10): the whole page up to the projects/résumé is one automatic video, started by Play or by scrolling; from there the visitor scrolls. Open: what scroll does during the video, where the free zone starts (`#work` or `#cv`), whether the seek bar/nav still jump, and the back-end demo controls. Measured: the video would run ~123 s (desktop) / ~130 s (Pixel 7) before `#work`. No build until answered; `feature/story-player` is not merged.
 2. Owner's manual tests (below), then release develop → main by PR.
 
+- Next stage after the story player: demo niche online shop with WhatsApp checkout (`docs/future-ideas.md`).
+
 ## Waiting on the owner
 - Compare dark relief +0.18 (default) with +0.20 live (`?relevo=20`), then remove the TEMP switch in `index.html` and `404.html`.
 - Apps Script: paste the new `Code.gs`, run `setup()`, deploy a new version; the collector answered `error` on 2026-12-10.
