@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Measures the site against the acceptance metrics M1–M11 in docs/design.md.
+// Measures the site against the acceptance metrics M1–M12 in docs/design.md.
 // Exits 1 when any check fails. `--self-test` runs every check against the
 // fixtures in tests/fixtures/ and proves each one can both pass and fail.
 //
@@ -25,7 +25,7 @@ const { chromium, devices } = require('playwright');
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const LIGHTHOUSE_VERSION = '13.8.0';
-const ALL_CHECKS = ['M1', 'M2', 'M3', 'M4', 'M5', 'M6', 'M7', 'M8', 'M9', 'M10', 'M11'];
+const ALL_CHECKS = ['M1', 'M2', 'M3', 'M4', 'M5', 'M6', 'M7', 'M8', 'M9', 'M10', 'M11', 'M12'];
 const ANALYTICS_KEYS = ['v', 'type', 'path', 'src', 'seconds', 'target'];
 
 const VIEWPORTS = {
@@ -56,6 +56,7 @@ const SITE_PAGES = [
     mustLinkTo: ['onigloo/', 'outcortex/', 'story/'],
     notFound: true,
     analyticsClick: { selector: 'a[href^="mailto:"]', target: 'email' },
+    align: { edge: '.top', items: ['.beam', '.portrait'] },
   },
   {
     path: '/404.html',
@@ -108,10 +109,12 @@ function fixturePage(name, overrides = {}) {
 // Each negative fixture breaks exactly the check named; `good` must pass all
 // but M10 and M11, which `prefs` covers (it loads the real site.css and i18n.js).
 const SELF_TESTS = [
-  { page: fixturePage('good'), only: ALL_CHECKS.filter((c) => !['M10', 'M11'].includes(c)), expect: 'pass' },
+  { page: fixturePage('good'), only: ALL_CHECKS.filter((c) => !['M10', 'M11', 'M12'].includes(c)), expect: 'pass' },
   { page: fixturePage('prefs'), only: ['M10', 'M11'], expect: 'pass' },
   { page: fixturePage('prefs-untagged-text'), only: ['M10'], expect: 'fail' },
   { page: fixturePage('prefs-accent'), only: ['M11'], expect: 'fail' },
+  { page: fixturePage('align', { align: { edge: '.top', items: ['.beam', '.portrait'] } }), only: ['M12'], expect: 'pass' },
+  { page: fixturePage('misaligned', { align: { edge: '.top', items: ['.beam', '.portrait'] } }), only: ['M12'], expect: 'fail' },
   { page: fixturePage('prefs-missing-key'), only: ['M10'], expect: 'fail' },
   { page: fixturePage('prefs-low-contrast'), only: ['M10'], expect: 'fail' },
   { page: fixturePage('tall'), only: ['M1'], expect: 'fail' },
@@ -723,6 +726,36 @@ async function checkRelief(ctx) { // M11
   return rows;
 }
 
+// M12: on wide screens the hero's decoration ends on the content's right
+// edge (the header's), shadows included: nothing pokes out past the column.
+async function checkAlignment(ctx) { // M12
+  const { edge, items } = ctx.config.align ?? {};
+  if (!edge) return [{ viewport: '-', pass: false, value: 'page has no align config', limit: 'config' }];
+  const rows = [];
+  for (const width of [1100, 1366, 1920]) {
+    const context = await ctx.browser.newContext({ viewport: { width, height: 900 } });
+    const page = await context.newPage();
+    await page.goto(ctx.url, { waitUntil: 'load' });
+    const found = await page.evaluate(({ edge, items }) => {
+      const rightOf = (el) => {
+        const r = el.getBoundingClientRect();
+        // Solid offset shadows paint outside the box: add the largest x offset.
+        const shadow = getComputedStyle(el).boxShadow;
+        const offsets = shadow === 'none' ? [0] : [...shadow.matchAll(/(-?[\d.]+)px\s+(-?[\d.]+)px/g)].map((m) => Number(m[1]));
+        return r.right + Math.max(0, ...offsets);
+      };
+      const limit = document.querySelector(edge).getBoundingClientRect().right;
+      return { limit, items: items.map((sel) => ({ sel, right: rightOf(document.querySelector(sel)) })) };
+    }, { edge, items });
+    await context.close();
+    for (const it of found.items) {
+      const gap = it.right - found.limit;
+      rows.push({ viewport: `${width}px ${it.sel}`, pass: Math.abs(gap) <= 1, value: `right edge ${gap >= 0 ? '+' : ''}${Math.round(gap)} px from the content edge`, limit: '±1 px' });
+    }
+  }
+  return rows;
+}
+
 const CHECKS = {
   M1: ['Page height', checkPageHeight],
   M2: ['First project position', checkFirstProject],
@@ -735,6 +768,7 @@ const CHECKS = {
   M9: ['Visit analytics', checkAnalytics],
   M10: ['Theme and language', checkPrefs],
   M11: ['Tonal relief palette', checkRelief],
+  M12: ['Hero alignment', checkAlignment],
 };
 
 // ---------------------------------------------------------------- runner
