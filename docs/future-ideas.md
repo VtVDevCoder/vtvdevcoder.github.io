@@ -16,6 +16,13 @@ WhatsApp" is a common request from them.
 **Screens wanted by the owner:** hero/home, categories, product listing, product page, cart, and every other screen a
 real niche store has (to be listed and approved in the design pass).
 
+**Added by the owner (2026-12-10, second message):**
+- More screens: About (the shop's story: a fictional one, or one tied to the owner's own story), product page, checkout
+  ("sale") screen, login, and the other usual store screens.
+- Front-end only, no back-end: login, cart and orders live on the visitor's device.
+- The only data collected: visit metrics (time on site, pages per visit, whether the visitor browsed or left at once).
+- The owner supplies images or anything else on request.
+
 **Constraints already known:** static (GitHub Pages), zero cost, fast and light, strong SEO as if it were real; the
 same measured approach as the rest of the site (Lighthouse, M5–M8, analytics M9) plus SEO checks with negative controls.
 
@@ -25,4 +32,10 @@ same measured approach as the rest of the site (Lighthouse, M5–M8, analytics M
 - Product images: owner-supplied; they must be the owner's own or free to use, with no real brand shown.
 - WhatsApp number for the order message: a fake demo number or the owner's, and a demo banner like the Onigloo copy
   so nobody places a real order.
+- "Saved in cookies but not in the browser's memory" is contradictory (cookies are browser storage): choose
+  localStorage (survives closing), sessionStorage (cleared when the tab closes) or cookies.
+- Demo login: store only a display name/email on the device, never a password; demo banner on the login screen.
+- Pages per visit and bounce need a per-visit random id in the analytics (today: v,type,path,src,seconds,target);
+  a change to M9, no personal data.
+- About story: fictional brand or tied to the owner's story.
 - SEO metrics and thresholds (e.g. Lighthouse SEO score, structured data per product, sitemap, one URL per product).
