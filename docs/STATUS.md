@@ -1,6 +1,6 @@
 # Status
 
-Phase: **release** — build done; next: owner reviews PR #2 (release/2.0.0) and runs the manual tests.
+Phase: **release** — 2.0.0 is live; next: owner tests theme/language and the story nav live.
 
 ## Done
 - 2026-12-10: inventory, baseline, metrics M1–M8 approved (`docs/design.md`).
@@ -11,9 +11,11 @@ Phase: **release** — build done; next: owner reviews PR #2 (release/2.0.0) and
 - 2026-12-10: `/onigloo/` (M4 77/96) and `/outcortex/` (M4 79/97) unpinned, native strips, proximity snap, demo banner. M1–M8 pass on every page.
 - 3D falls back to a static image only on software WebGL (SwiftShader, llvmpipe); real GPUs keep the 3D.
 
+- 2026-12-10: 2.0.0 merged to `main` and live (PR #2, hotfix PR #3 with `.nojekyll`). Checks M1–M8 pass against the live site.
+- 2026-12-10: story nav centres the current section on mobile; light/dark theme and EN/PT/ES on `/` and 404 (M10, Lighthouse `/` 100/100).
+
 ## Next
-1. Owner merges PR #2 to `main` (direct push is blocked); PR #1 is superseded.
-2. Proposed: light/dark mode and EN/PT-BR on `/` and 404 (waiting on owner answers).
+1. Owner's manual tests (below).
 
 ## Waiting on the owner
 - Manual tests: one-notch Shift+wheel on strips in Firefox; live `/story/` after merge.
