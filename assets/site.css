@@ -101,3 +101,26 @@ footer ul{list-style:none;display:flex;flex-wrap:wrap;gap:8px 20px}
 .nf{width:var(--wrap);margin:0 auto;padding:40px 0 80px}
 .nf h1{font-size:clamp(40px,7vw,84px);font-weight:800;letter-spacing:-.03em;line-height:.95}
 .nf ul{list-style:none;margin-top:18px;display:grid;gap:10px;font-weight:600}
+
+/* 404: "404" big, and a small loop: a man searches with a magnifying glass while
+   the cat he is looking for hides behind a box (its tail gives it away). */
+.nf-top{display:grid;grid-template-columns:1fr minmax(240px,440px);gap:24px;align-items:center}
+.nf-code{display:block;font-size:clamp(96px,18vw,200px);line-height:.85;letter-spacing:-.06em;color:var(--ink)}
+.nf-h{display:block;margin-top:14px;font-size:clamp(26px,3.6vw,44px);line-height:1.05}
+.nf-scene{width:100%;height:auto;overflow:visible}
+.nf-scene *{fill:none;stroke:var(--ink);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.nf-scene .ground{stroke:var(--line)}
+.nf-scene .eye{fill:var(--ink);stroke:none}
+.nf-scene .box rect{fill:var(--paper)}
+.nf-scene .cat path{fill:var(--relief)}
+.nf-scene .huh{fill:var(--ink-soft);stroke:none;font:800 26px var(--display)}
+.nf-scene .man{transform-box:view-box;transform-origin:80px 100px;animation:nf-look 6s infinite steps(1,end)}
+.nf-scene .cat{animation:nf-peek 6s infinite ease-in-out}
+.nf-scene .tail{transform-box:view-box;transform-origin:282px 128px;animation:nf-tail 1.2s infinite ease-in-out alternate}
+.nf-scene .huh{animation:nf-huh 6s infinite}
+@keyframes nf-look{0%,42%{transform:none}43%,88%{transform:scaleX(-1)}89%,100%{transform:none}}
+@keyframes nf-peek{0%,50%{transform:translateY(30px)}58%,78%{transform:translateY(-12px)}84%,100%{transform:translateY(30px)}}
+@keyframes nf-tail{from{transform:rotate(-8deg)}to{transform:rotate(10deg)}}
+@keyframes nf-huh{0%,8%{opacity:0}14%,36%{opacity:1}42%,100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.nf-scene *{animation:none!important}.nf-scene .cat{transform:translateY(30px)}.nf-scene .huh{opacity:1}}
+@media (max-width:700px){.nf-top{grid-template-columns:1fr}.nf-scene{max-width:340px}}
