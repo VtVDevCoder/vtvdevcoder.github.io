@@ -177,7 +177,7 @@ for (const c of categories) {
   if (!list.length) continue;
   const sizes = [...new Set(list.flatMap((p) => p.sizes))];
   const cs = [...new Set(list.flatMap((p) => p.colors))];
-  const max = Math.max(...list.map((p) => p.price));
+  const max = Math.ceil(Math.max(...list.map((p) => p.price)) / 10) * 10; // on the range's step, or the browser rounds it down and hides the dearest product
   pages[`c/${c.slug}/`] = layout({
     url: categoryUrl(c), title: c.title, description: c.description,
     ld: [crumbsLd([['Início', BASE], [c.name, categoryUrl(c)]]), { '@context': 'https://schema.org', '@type': 'ItemList', name: c.title,

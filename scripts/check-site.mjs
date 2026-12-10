@@ -104,7 +104,7 @@ const SITE_PAGES = [
     lighthouse: { performance: 90, accessibility: 95, seo: 95 },
     demoBanner: { selector: '.demo', pattern: 'demonstração' },
     seo: { origin: 'https://vtvdevcoder.github.io', sitemap: '/shop/sitemap.xml', productPath: '^/shop/p/', noindex: ['/shop/cart/', '/shop/checkout/', '/shop/order/', '/shop/login/', '/shop/account/', '/shop/favorites/', '/shop/search/'] },
-    flow: { data: '/shop/data/products.json', login: 'login/', product: 'p/vestido-midi-mare/', cart: 'cart/', checkout: 'checkout/', account: 'account/', category: 'c/vestidos/', size: 'M', filterSize: 'PP' },
+    flow: { data: '/shop/data/products.json', login: 'login/', product: 'p/vestido-midi-mare/', cart: 'cart/', checkout: 'checkout/', account: 'account/', category: 'c/vestidos/', size: 'M', filterSizes: ['PP', 'M'] },
   },
   {
     path: '/shop/c/vestidos/',
@@ -172,7 +172,7 @@ const SELF_TESTS = [
     expect,
   })),
   ...[['flow-good', 'pass'], ['flow-no-persist', 'fail'], ['flow-bad-total', 'fail'], ['flow-no-items', 'fail'], ['flow-bad-filter', 'fail']].map(([name, expect]) => ({
-    page: fixturePage(`shop/${name}`, { flow: { data: '/shop/data/products.json', login: 'login/', product: 'p/vestido-midi-mare/', cart: 'cart/', checkout: 'checkout/', account: 'account/', category: 'c/vestidos/', size: 'M', filterSize: 'PP' } }),
+    page: fixturePage(`shop/${name}`, { flow: { data: '/shop/data/products.json', login: 'login/', product: 'p/vestido-midi-mare/', cart: 'cart/', checkout: 'checkout/', account: 'account/', category: 'c/vestidos/', size: 'M', filterSizes: ['PP', 'M'] } }),
     only: ['M15'],
     expect,
   })),
@@ -1179,7 +1179,7 @@ async function checkShopFlow(ctx) { // M15
   for (const vp of Object.keys(VIEWPORTS)) {
     const row = (name, pass, value, limit) => rows.push({ viewport: `${vp} ${name}`, pass, value, limit });
     const context = await ctx.browser.newContext(VIEWPORTS[vp]);
-    await context.addInitScript(() => { window.open = (url) => { window.__opened = url; return null; }; });
+    await context.addInitScript(() => { window.open = (url) => { sessionStorage.setItem('__m15_opened', url); return null; }; }); // survives the move to the order page
     const page = await context.newPage();
     const errors = [];
     page.on('pageerror', (e) => errors.push(e.message));
@@ -1231,7 +1231,7 @@ async function checkShopFlow(ctx) { // M15
       const color = await page.evaluate(() => JSON.parse(localStorage.getItem('sl_cart'))?.[0]?.color);
       await Promise.all([page.waitForURL(/order/), page.click('[data-checkout] [type=submit]')]);
       const href = await page.getAttribute('[data-wa-link]', 'href');
-      const opened = await page.evaluate(() => window.__opened ?? null);
+      const opened = await page.evaluate(() => sessionStorage.getItem('__m15_opened'));
       const text = href ? decodeURIComponent(new URL(href).searchParams.get('text') ?? '') : '';
       const sub = price * 2;
       const ship = sub >= 299 ? 0 : 19.9;
@@ -1253,16 +1253,17 @@ async function checkShopFlow(ctx) { // M15
       const profile = await page.evaluate(() => localStorage.getItem('sl_profile'));
       row('log out clears the profile', profile === null && await page.locator('[data-signed-out]').isVisible(), `profile ${profile === null ? 'removed' : 'kept'}`, 'removed, signed-out view');
 
-      // Category size filter shows exactly the products that have the size.
-      await page.goto(at(cfg.category));
+      // Category size filters show exactly the products that have the size.
       const catSlug = cfg.category.match(/c\/([^/]+)\//)[1];
-      const filterSize = cfg.filterSize;
-      const expected = data.products.filter((p) => p.category === catSlug && p.sizes.includes(filterSize)).map((p) => p.slug).sort();
-      if (await page.locator('[data-filter-box]:not([open]) > summary').isVisible().catch(() => false)) await page.click('[data-filter-box] > summary'); // phones: open the filters first
-      await page.click(`.filters label.chip:has(input[name=size][value="${filterSize}"])`);
-      await page.waitForTimeout(150);
-      const shown = (await page.$$eval('[data-list] .card', (cs) => cs.filter((c) => !c.hidden).map((c) => c.dataset.slug))).sort();
-      row(`size filter ${filterSize}`, JSON.stringify(shown) === JSON.stringify(expected), `${shown.length} shown: ${shown.join(', ')}`, `${expected.length}: ${expected.join(', ')}`);
+      for (const filterSize of cfg.filterSizes) {
+        await page.goto(at(cfg.category));
+        const expected = data.products.filter((p) => p.category === catSlug && p.sizes.includes(filterSize)).map((p) => p.slug).sort();
+        if (await page.locator('[data-filter-box]:not([open]) > summary').isVisible().catch(() => false)) await page.click('[data-filter-box] > summary'); // phones: open the filters first
+        await page.click(`.filters label.chip:has(input[name=size][value="${filterSize}"])`);
+        await page.waitForTimeout(150);
+        const shown = (await page.$$eval('[data-list] .card', (cs) => cs.filter((c) => !c.hidden).map((c) => c.dataset.slug))).sort();
+        row(`size filter ${filterSize}`, JSON.stringify(shown) === JSON.stringify(expected), `${shown.length} shown: ${shown.join(', ')}`, `${expected.length}: ${expected.join(', ')}`);
+      }
     } catch (e) {
       row('flow', false, `stopped: ${e.message.split('\n')[0]}`, 'completes');
     }
