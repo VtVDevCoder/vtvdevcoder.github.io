@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Aegon Strahlend — Full-Stack Developer</title>
+<title>Aegon Strahlend — My story</title>
 <meta name="description" content="From Hello World to senior: back end, front end, mobile and games.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -49,16 +49,18 @@ body.nav-on #nav{transform:translate(-50%,0)}
 .r{opacity:0;transform:translateY(30px);transition:opacity .9s cubic-bezier(.2,.7,.2,1),transform .9s cubic-bezier(.2,.7,.2,1);transition-delay:var(--d,0s)}
 .r.in{opacity:1;transform:none}
 .sticky-wrap{position:relative}
-.stage{position:sticky;top:0;height:100vh;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.play-ctl{position:absolute;right:18px;bottom:18px;z-index:6;min-width:44px;min-height:44px;padding:0 14px;border-radius:999px;border:1px solid rgba(128,128,128,.5);background:rgba(10,14,24,.72);color:#fff;font:600 13px system-ui,sans-serif;cursor:pointer}
+.play-ctl:focus-visible{outline:2px solid #60a5fa;outline-offset:2px}
+.stage{position:relative;height:100vh;overflow:hidden;display:flex;align-items:center;justify-content:center}
 .win{position:absolute;left:0;right:0;text-align:center;padding:0 24px;opacity:0;will-change:opacity,transform}
 .eyebrow{font-size:13px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);margin-bottom:18px}
 .grad{background:linear-gradient(100deg,#60a5fa,#22d3ee);-webkit-background-clip:text;background-clip:text;color:transparent}
 
 /* ---------- HERO ---------- */
-#hero{height:260vh}
+#hero{height:auto}
 #hero .hw{font-family:"Times New Roman",Times,serif;font-weight:700;font-size:clamp(52px,11vw,168px);color:#000;line-height:1;letter-spacing:calc(var(--p,0)*.04em)}
 #hero .win{font-family:"Times New Roman",Times,serif;font-size:clamp(18px,2.2vw,26px);color:#000}
-.hint{position:absolute;bottom:28px;left:50%;transform:translateX(-50%);font:14px "Times New Roman",serif;color:#000;opacity:calc(1 - var(--p,0)*12);animation:bob 1.6s ease-in-out infinite}
+.hint{position:absolute;bottom:28px;left:50%;transform:translateX(-50%);font:14px "Times New Roman",serif;color:#000;animation:bob 1.6s ease-in-out infinite}
 @keyframes bob{50%{transform:translate(-50%,6px)}}
 
 /* ---------- 1 · beginning ---------- */
@@ -123,7 +125,7 @@ body.nav-on #nav{transform:translate(-50%,0)}
 .cocky .chip::after{content:" ✓";color:#16a34a}
 
 /* ---------- glitch ---------- */
-#glitch{height:340vh}
+#glitch{height:auto}
 #glitch .stage{font-family:"Space Grotesk",sans-serif}
 .bubble{position:absolute;top:22vh;left:50%;display:flex;gap:14px;align-items:flex-start;max-width:min(560px,92vw);background:#fff;color:#111;padding:18px 22px;border-radius:20px 20px 20px 4px;box-shadow:0 20px 60px rgba(15,30,80,.18);text-align:left}
 .bubble .av{flex:none;width:42px;height:42px;border-radius:50%;background:#0f1d45;color:#fff;display:grid;place-items:center;font-weight:700;font-size:14px}
@@ -207,7 +209,7 @@ body.nav-on #nav{transform:translate(-50%,0)}
 .json{color:#cbd5e1}.json .jk{color:#93c5fd}.json .js{color:#86efac}.json .jn{color:#fbbf24}
 
 /* ---------- MOBILE demo ---------- */
-#mobile{height:360vh;font-family:"Space Grotesk",system-ui,sans-serif}
+#mobile{height:auto;font-family:"Space Grotesk",system-ui,sans-serif}
 #mobile h2.mid{font-size:clamp(34px,5vw,64px);line-height:1;letter-spacing:-.035em;font-weight:700;margin-bottom:18px}
 #mobile .lead{font-size:clamp(17px,1.6vw,20px);color:var(--muted);max-width:640px;line-height:1.6}
 #mobile .stage{display:block}
@@ -244,7 +246,7 @@ body.nav-on #nav{transform:translate(-50%,0)}
 .notif b{display:block;font-size:13px}
 
 /* ---------- GAME ---------- */
-#game{height:1400vh}
+#game{height:auto}
 #game .win,#game .toast,#game .quest,#game .ghud{z-index:3}
 #g3d{position:absolute;inset:0;width:100%;height:100%;opacity:0;pointer-events:none}
 .fade-black{position:absolute;inset:0;background:#02050d;opacity:0;pointer-events:none}
@@ -568,7 +570,7 @@ footer code{color:var(--fg)}
     <canvas id="g3d" aria-hidden="true"></canvas>
     <div class="fade-black" id="gfade"></div>
     <div class="ghud" id="ghud"><span class="gm">◆ <b id="hg">0</b></span><span class="gc">■ CHALLENGES <b id="hc">0/8</b></span><span class="gp" id="hp">0%</span></div>
-    <div class="win gtitle" data-win="0,.004,.02,.035">LEVEL 1-1: THE JOURNEY<small>every bug defeated is a challenge I overcame. keep scrolling ↓</small></div>
+    <div class="win gtitle" data-win="0,.004,.02,.035">LEVEL 1-1: THE JOURNEY<small>every bug defeated is a challenge I overcame.</small></div>
     <div class="toast" id="toast"><small><i>✓</i> challenge overcome · <span id="tn">1/8</span></small><b id="tt"></b><p id="td"></p></div>
     <div class="quest" id="quest"><h6>CHALLENGES</h6><ul id="qlist"></ul></div>
     <div class="win gmsg" data-win=".35,.362,.44,.465">But along the way,<br>I also made <span>mistakes.</span></div>
@@ -669,16 +671,16 @@ footer code{color:var(--fg)}
     <p class="eyebrow r">selected work</p>
     <h2 class="mid r">Real projects, <span class="grad">brought to life.</span></h2>
     <div class="proj">
-      <a class="shot r" href="onigloo/" aria-label="Open the Onigloo landing page">
+      <a class="shot r" href="../onigloo/" aria-label="Open the Onigloo landing page">
         <div class="bar"><i></i><i></i><i></i><span>onigloo / landing page</span></div>
-        <img src="onigloo/assets/preview.jpg" alt="Onigloo landing page preview" loading="lazy">
+        <img src="../onigloo/assets/preview.jpg" alt="Onigloo landing page preview" loading="lazy">
       </a>
       <div>
         <span class="ic r">landing page · Onigloo</span>
         <h3 class="r">Onigloo</h3>
         <p class="r" style="--d:.08s">Landing page for Onigloo, the first social network focused on human and professional development. Rebuilt in English with scroll-driven storytelling: a 3D igloo built block by block in three.js (drag it, click it), the official video, an interactive expert menu, looping showcase rows, a sticky step-by-step mentor journey and an igloo finale.</p>
         <div class="tags r" style="--d:.12s"><span>three.js</span><span>HTML</span><span>CSS</span><span>JavaScript</span><span>Scroll animation</span><span>Responsive</span></div>
-        <a class="btn main mag r" href="onigloo/" style="--d:.16s">View live project →</a>
+        <a class="btn main mag r" href="../onigloo/" style="--d:.16s">View live project →</a>
       </div>
     </div>
     <div class="proj rev">
@@ -687,11 +689,11 @@ footer code{color:var(--fg)}
         <h3 class="r">OutCortex</h3>
         <p class="r" style="--d:.08s">Website for OutCortex LLC, a studio that builds custom websites and apps. The brand's aperture mark becomes a real-time 3D object in three.js that reacts to the mouse and opens as you scroll, with code streaming across the page, a pinned horizontal services gallery, a process timeline that draws itself and a validated contact form.</p>
         <div class="tags r" style="--d:.12s"><span>three.js</span><span>WebGL</span><span>JavaScript</span><span>Scroll animation</span><span>Responsive</span></div>
-        <a class="btn main mag r" href="outcortex/" style="--d:.16s">View live project →</a>
+        <a class="btn main mag r" href="../outcortex/" style="--d:.16s">View live project →</a>
       </div>
-      <a class="shot r" href="outcortex/" aria-label="Open the OutCortex website" style="--ry:6deg">
+      <a class="shot r" href="../outcortex/" aria-label="Open the OutCortex website" style="--ry:6deg">
         <div class="bar"><i></i><i></i><i></i><span>outcortex / website</span></div>
-        <img src="outcortex/assets/preview.jpg" alt="OutCortex website preview" loading="lazy">
+        <img src="../outcortex/assets/preview.jpg" alt="OutCortex website preview" loading="lazy">
       </a>
     </div>
   </div>
@@ -702,7 +704,7 @@ footer code{color:var(--fg)}
   <div class="wrap grid">
     <div class="photo r">
       <!-- PHOTO: uncomment and set the path -->
-      <!-- <img src="photo.jpg" alt="Aegon Strahlend"> -->
+      <!-- <img src="../photo.jpg" alt="Aegon Strahlend"> -->
       <div class="ph"><i></i>photo</div>
     </div>
     <div>
@@ -720,17 +722,17 @@ footer code{color:var(--fg)}
         <button class="btn mag dlCv">Download PDF ↓</button>
         <a class="btn mag" href="mailto:VtV.Dev@tuta.io?subject=Contact%20from%20your%20portfolio&body=Hi%20Aegon%2C%0A%0AI%20saw%20your%20portfolio%20and%20I%27d%20like%20to%20talk%20with%20you.%0A%0APortfolio%3A%20https%3A//vtvdevcoder.github.io/%0AR%C3%A9sum%C3%A9%20%28PDF%29%3A%20https%3A//vtvdevcoder.github.io/Aegon-Strahlend-Resume.pdf%0A%0A">Email</a>
         <a class="btn mag" href="https://www.linkedin.com/in/vtvdev" target="_blank" rel="noopener">LinkedIn</a>
-        <button class="btn mag" id="shareBtn" aria-haspopup="dialog">Share</button>
+        <button class="btn mag" id="shareBtn" data-track="share-open" aria-haspopup="dialog">Share</button>
       </div>
       <div class="share" id="sharePanel" hidden>
         <p class="share-msg" id="shareMsg"></p>
         <div class="share-row">
-          <a id="shWa" target="_blank" rel="noopener">WhatsApp</a>
-          <a id="shLi" target="_blank" rel="noopener">LinkedIn</a>
-          <a id="shX" target="_blank" rel="noopener">X</a>
-          <a id="shTg" target="_blank" rel="noopener">Telegram</a>
-          <a id="shMail">Email</a>
-          <button type="button" id="shCopy">Copy link</button>
+          <a id="shWa" data-track="share-wa" target="_blank" rel="noopener">WhatsApp</a>
+          <a id="shLi" data-track="share-li" target="_blank" rel="noopener">LinkedIn</a>
+          <a id="shX" data-track="share-x" target="_blank" rel="noopener">X</a>
+          <a id="shTg" data-track="share-tg" target="_blank" rel="noopener">Telegram</a>
+          <a id="shMail" data-track="share-email">Email</a>
+          <button type="button" id="shCopy" data-track="share-copy">Copy link</button>
         </div>
       </div>
     </div>
@@ -746,7 +748,7 @@ footer code{color:var(--fg)}
   <code><span style="color:#c084fc">print</span>(<span style="color:#86efac">"Hello World"</span>)</code> — where it all began. © <span id="yr"></span>
 </footer>
 
-<script src="vendor/jspdf.umd.min.js" defer></script>
+<script src="../vendor/jspdf.umd.min.js" defer></script>
 <script>addEventListener("load",()=>{if(!window.jspdf){const s=document.createElement("script");s.src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js";document.head.appendChild(s);}});</script>
 <script>
 /* ================= RÉSUMÉ DATA (English) ================= */
@@ -873,18 +875,20 @@ function buildPDF(){
 }
 window.__buildResumePDF=buildPDF;
 /* share */
-const SHARE_URL='https://vtvdevcoder.github.io/';
+const SHARE_URL='https://vtvdevcoder.github.io/story/';
+/* each share channel gets its own ?src= tag for the visit counter */
+const tagged=t=>SHARE_URL+'?src=share-'+t;
 const SHARE_TEXT="This portfolio starts as a blank page with a Hello World and turns into a 3D game as you scroll. Worth 2 minutes:";
 $('#shareMsg').textContent=SHARE_TEXT+' '+SHARE_URL;
-const enc=encodeURIComponent, full=SHARE_TEXT+' '+SHARE_URL;
-$('#shWa').href='https://wa.me/?text='+enc(full);
-$('#shLi').href='https://www.linkedin.com/sharing/share-offsite/?url='+enc(SHARE_URL);
-$('#shX').href='https://twitter.com/intent/tweet?text='+enc(SHARE_TEXT)+'&url='+enc(SHARE_URL);
-$('#shTg').href='https://t.me/share/url?url='+enc(SHARE_URL)+'&text='+enc(SHARE_TEXT);
-$('#shMail').href='mailto:?subject='+enc("Aegon Strahlend's portfolio")+'&body='+enc(full);
-$('#shCopy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(full);$('#shCopy').textContent='Copied!';}catch(e){$('#shCopy').textContent='Copy failed — select the text above';}setTimeout(()=>$('#shCopy').textContent='Copy link',2200);});
+const enc=encodeURIComponent, full=t=>SHARE_TEXT+' '+tagged(t);
+$('#shWa').href='https://wa.me/?text='+enc(full('wa'));
+$('#shLi').href='https://www.linkedin.com/sharing/share-offsite/?url='+enc(tagged('li'));
+$('#shX').href='https://twitter.com/intent/tweet?text='+enc(SHARE_TEXT)+'&url='+enc(tagged('x'));
+$('#shTg').href='https://t.me/share/url?url='+enc(tagged('tg'))+'&text='+enc(SHARE_TEXT);
+$('#shMail').href='mailto:?subject='+enc("Aegon Strahlend's portfolio")+'&body='+enc(full('email'));
+$('#shCopy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(full('copy'));$('#shCopy').textContent='Copied!';}catch(e){$('#shCopy').textContent='Copy failed — select the text above';}setTimeout(()=>$('#shCopy').textContent='Copy link',2200);});
 $('#shareBtn').addEventListener('click',async()=>{
-  if(navigator.share&&matchMedia('(pointer:coarse)').matches){try{await navigator.share({title:"Aegon Strahlend — Portfolio",text:SHARE_TEXT,url:SHARE_URL});return;}catch(e){if(e.name==='AbortError')return;}}
+  if(navigator.share&&matchMedia('(pointer:coarse)').matches){try{await navigator.share({title:"Aegon Strahlend — Portfolio",text:SHARE_TEXT,url:tagged('native')});return;}catch(e){if(e.name==='AbortError')return;}}
   const p=$('#sharePanel');p.hidden=!p.hidden;
 });
 document.querySelectorAll('.dlCv').forEach(b=>b.addEventListener('click',()=>{
@@ -1158,13 +1162,29 @@ const game=$('#game'), today=$('#today'), navLinks=$$('#nav a'), navT=navLinks.m
 const win=(p,a,b,c,d)=>p<a?0:p<b?(p-a)/(b-a):p<=c?1:p<d?1-(p-c)/(d-c):0;
 const prog=s=>{const r=s.getBoundingClientRect();return clamp(-r.top/(r.height-innerHeight),0,1);};
 let lastChap='';
+const PLAY_MS={hero:7000,glitch:9000,mobile:10000,game:36000};
+stickies.forEach(s=>{
+  const pl=s._pl={t:0,paused:false}, b=document.createElement('button');
+  b.type='button'; b.className='play-ctl'; pl.btn=b;
+  b.addEventListener('click',()=>{ if(pl.t>=PLAY_MS[s.id]){pl.t=0;pl.paused=false;} else pl.paused=!pl.paused; });
+  $('.stage',s).appendChild(b);
+});
 
 function frame(time){
   const sy=scrollY, max=document.documentElement.scrollHeight-innerHeight;
   bar.style.setProperty('--sp',max>0?sy/max:0);
 
+  /* Former pinned sections play like a video: the clock runs while the section
+     fills most of the screen, pauses when it leaves, and restarts when the
+     visitor scrolls back above it. Scrolling never drives the animation. */
+  const dt=Math.min(100,time-(frame.last??time)); frame.last=time;
   stickies.forEach(s=>{
-    const p=prog(s); s._p=p; s.style.setProperty('--p',p.toFixed(4));
+    const pl=s._pl||(s._pl={t:0,paused:false}), dur=PLAY_MS[s.id], r=s.getBoundingClientRect();
+    if(r.top>=innerHeight) pl.t=0;
+    else if(!pl.paused&&r.top<innerHeight*.5&&r.bottom>innerHeight*.5) pl.t=Math.min(dur,pl.t+dt);
+    const p=reduce?1:pl.t/dur; s._p=p; s.style.setProperty('--p',p.toFixed(4));
+    if(pl.btn){const done=p>=1, label=done?'Replay':pl.paused?'Play':'Pause';
+      if(pl.btn.dataset.state!==label){pl.btn.dataset.state=label;pl.btn.textContent=done?'↺ Replay':pl.paused?'▶ Play':'❚❚ Pause';pl.btn.setAttribute('aria-label',label+' animation');}}
     $$('[data-win]',s).forEach(el=>{
       const [a,b,c,d]=el.dataset.win.split(',').map(Number), o=win(p,a,b,c,d);
       el.style.opacity=o; el.style.visibility=o>0?'visible':'hidden';
@@ -1232,7 +1252,7 @@ function frame(time){
 requestAnimationFrame(frame);
 })();
 </script>
-<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
+<script type="importmap">{"imports":{"three":"../vendor/three.module.min.js"}}</script>
 <script type="module">
 import {createRunner} from './game3d.js';
 const boot=()=>{ if(window.__initRunner) window.__initRunner(createRunner); else setTimeout(boot,100); };

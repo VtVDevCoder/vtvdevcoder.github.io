@@ -54,6 +54,14 @@ const SITE_PAGES = [
     analyticsClick: { selector: 'a[href^="mailto:"]', target: 'email' },
   },
   {
+    path: '/story/',
+    checks: ['M4', 'M5', 'M6', 'M7', 'M8', 'M9'],
+    lighthouse: { performance: 70, accessibility: 95 },
+    resume: { file: '/Aegon-Strahlend-Resume.pdf', download: '.dlCv' },
+    mustLinkTo: ['onigloo/', 'outcortex/'],
+    analyticsClick: { selector: 'a[href^="mailto:"]', target: 'email' },
+  },
+  {
     path: '/onigloo/',
     checks: ['M4', 'M5', 'M6', 'M7', 'M8', 'M9'],
     lighthouse: { performance: 70, accessibility: 95 },
@@ -314,14 +322,14 @@ async function checkHorizontalDrift(ctx) { // M6
       window.__els = [...document.querySelectorAll('body *')];
       window.__snap = () => window.__els.map((e) => {
         const r = e.getBoundingClientRect();
-        return r.width > 0 && r.height > 0 && r.bottom > 0 && r.top < innerHeight ? Math.round(r.left * 10) / 10 : null;
+        return r.width > 0 && r.height > 0 && r.bottom > 0 && r.top < innerHeight ? [Math.round(r.left * 10) / 10, Math.round(r.right * 10) / 10] : null;
       });
       window.__frames = (n) => new Promise((res) => { const f = () => (n-- <= 0 ? res() : requestAnimationFrame(f)); f(); });
     });
     const snap = () => page.evaluate(() => window.__snap());
     const timeDriven = new Set();
     const changed = (a, b) => a.reduce((acc, v, i) => {
-      if (v !== null && b[i] !== null && v !== b[i] && !timeDriven.has(i)) acc.push(i);
+      if (v !== null && b[i] !== null && (v[0] !== b[i][0] || v[1] !== b[i][1]) && !timeDriven.has(i)) acc.push(i);
       return acc;
     }, []);
 
@@ -330,7 +338,14 @@ async function checkHorizontalDrift(ctx) { // M6
       for (let i = 0; i < 12; i += 1) {
         await page.evaluate(() => window.__frames(3));
         const next = await snap();
-        if (changed(prev, next).length === 0) return next;
+        if (changed(prev, next).length === 0) {
+          // Slow time-driven motion (e.g. a gentle sway) looks settled frame to
+          // frame; a second look a moment later exposes it.
+          await sleep(250);
+          const later = await snap();
+          changed(next, later).forEach((k) => timeDriven.add(k));
+          return later;
+        }
         prev = next;
       }
       // Give slow easing time to finish; whatever still moves with the page at
@@ -352,7 +367,11 @@ async function checkHorizontalDrift(ctx) { // M6
       const after = await settle();
       before.forEach((v, i) => {
         if (v === null || after[i] === null || timeDriven.has(i)) return;
-        const dx = Math.abs(after[i] - v);
+        // Sideways motion = both edges shift the same way. Rotation, scaling and
+        // bars growing from one edge move the edges apart or only one of them.
+        const dl = after[i][0] - v[0];
+        const dr = after[i][1] - v[1];
+        const dx = Math.sign(dl) === Math.sign(dr) ? Math.min(Math.abs(dl), Math.abs(dr)) : 0;
         if (dx > 0.5) drift.set(i, (drift.get(i) ?? 0) + dx);
       });
       before = after;
@@ -451,7 +470,7 @@ async function checkRegressions(ctx) { // M8
   results.push({ viewport: 'load', pass: status === 200 && errors.length === 0, value: `HTTP ${status}, ${errors.length} console errors`, limit: '200, 0 errors', detail: errors.slice(0, 5) });
 
   for (const target of ctx.config.mustLinkTo ?? []) {
-    const linked = await page.evaluate((t) => [...document.querySelectorAll('a[href]')].some((a) => a.getAttribute('href').replace(/^\.?\//, '').startsWith(t)), target);
+    const linked = await page.evaluate((t) => [...document.querySelectorAll('a[href]')].some((a) => new URL(a.href).pathname.startsWith(`/${t}`)), target);
     results.push({ viewport: `links to ${target}`, pass: linked, value: linked ? 'linked' : 'no link', limit: 'linked' });
   }
 
