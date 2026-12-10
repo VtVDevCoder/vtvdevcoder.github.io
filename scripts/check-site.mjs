@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Measures the site against the acceptance metrics M1–M13 in docs/design.md.
+// Measures the site against the acceptance metrics M1–M15 in docs/design.md.
 // Exits 1 when any check fails. `--self-test` runs every check against the
 // fixtures in tests/fixtures/ and proves each one can both pass and fail.
 //
@@ -26,7 +26,7 @@ const { chromium, devices } = require('playwright');
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const LIGHTHOUSE_VERSION = '13.8.0';
-const ALL_CHECKS = ['M1', 'M2', 'M3', 'M4', 'M5', 'M6', 'M7', 'M8', 'M9', 'M10', 'M11', 'M12', 'M13'];
+const ALL_CHECKS = ['M1', 'M2', 'M3', 'M4', 'M5', 'M6', 'M7', 'M8', 'M9', 'M10', 'M11', 'M12', 'M13', 'M14', 'M15'];
 const ANALYTICS_KEYS = ['v', 'type', 'path', 'src', 'seconds', 'target'];
 
 const VIEWPORTS = {
@@ -61,7 +61,7 @@ const LIMITS = {
 const SITE_PAGES = [
   {
     path: '/',
-    checks: ALL_CHECKS.filter((c) => c !== 'M13'),
+    checks: ALL_CHECKS.filter((c) => !['M13', 'M14', 'M15'].includes(c)),
     lighthouse: { performance: 90, accessibility: 95 },
     projectSelector: '#work',
     resume: { file: '/Aegon-Strahlend-Resume.pdf', download: '.dlCv' },
@@ -99,6 +99,24 @@ const SITE_PAGES = [
     demoBanner: true,
   },
   {
+    path: '/shop/',
+    checks: ['M4', 'M5', 'M6', 'M7', 'M8', 'M9', 'M14', 'M15'],
+    lighthouse: { performance: 90, accessibility: 95, seo: 95 },
+    demoBanner: { selector: '.demo', pattern: 'demonstração' },
+    seo: { origin: 'https://vtvdevcoder.github.io', sitemap: '/shop/sitemap.xml', productPath: '^/shop/p/', noindex: ['/shop/cart/', '/shop/checkout/', '/shop/order/', '/shop/login/', '/shop/account/', '/shop/favorites/', '/shop/search/'] },
+    flow: { data: '/shop/data/products.json', login: 'login/', product: 'p/vestido-midi-mare/', cart: 'cart/', checkout: 'checkout/', account: 'account/', category: 'c/vestidos/', size: 'M', filterSize: 'PP' },
+  },
+  {
+    path: '/shop/c/vestidos/',
+    checks: ['M4', 'M5', 'M6', 'M7', 'M8'],
+    lighthouse: { performance: 90, accessibility: 95, seo: 95 },
+  },
+  {
+    path: '/shop/p/vestido-midi-mare/',
+    checks: ['M4', 'M5', 'M6', 'M7', 'M8'],
+    lighthouse: { performance: 90, accessibility: 95, seo: 95 },
+  },
+  {
     path: '/outcortex/',
     checks: ['M4', 'M5', 'M6', 'M7', 'M8', 'M9'],
     lighthouse: { performance: 70, accessibility: 95 },
@@ -109,7 +127,7 @@ function fixturePage(name, overrides = {}) {
   return {
     path: `/tests/fixtures/${name}/`,
     checks: ALL_CHECKS,
-    lighthouse: { performance: 90, accessibility: 95 },
+    lighthouse: { performance: 90, accessibility: 95, seo: 90 },
     projectSelector: '#work',
     resume: { file: '/Aegon-Strahlend-Resume.pdf', download: '#dl' },
     mustLinkTo: [],
@@ -122,7 +140,7 @@ function fixturePage(name, overrides = {}) {
 // Each negative fixture breaks exactly the check named; `good` must pass all
 // but M10 and M11, which `prefs` covers (it loads the real site.css and i18n.js).
 const SELF_TESTS = [
-  { page: fixturePage('good'), only: ALL_CHECKS.filter((c) => !['M10', 'M11', 'M12', 'M13'].includes(c)), expect: 'pass' },
+  { page: fixturePage('good'), only: ALL_CHECKS.filter((c) => !['M10', 'M11', 'M12', 'M13', 'M14', 'M15'].includes(c)), expect: 'pass' },
   { page: fixturePage('prefs'), only: ['M10', 'M11'], expect: 'pass' },
   { page: fixturePage('prefs-untagged-text'), only: ['M10'], expect: 'fail' },
   { page: fixturePage('prefs-accent'), only: ['M11'], expect: 'fail' },
@@ -153,6 +171,17 @@ const SELF_TESTS = [
     only: ['M13'],
     expect,
   })),
+  ...[['flow-good', 'pass'], ['flow-no-persist', 'fail'], ['flow-bad-total', 'fail'], ['flow-no-items', 'fail'], ['flow-bad-filter', 'fail']].map(([name, expect]) => ({
+    page: fixturePage(`shop/${name}`, { flow: { data: '/shop/data/products.json', login: 'login/', product: 'p/vestido-midi-mare/', cart: 'cart/', checkout: 'checkout/', account: 'account/', category: 'c/vestidos/', size: 'M', filterSize: 'PP' } }),
+    only: ['M15'],
+    expect,
+  })),
+  ...[['seo-good', 'pass'], ['seo-bad', 'fail']].map(([name, expect]) => ({
+    page: fixturePage(`shop/${name}`, { seo: { origin: 'https://vtvdevcoder.github.io', sitemap: `/tests/fixtures/shop/${name}/sitemap.xml`, productPath: '/p/', noindex: [`/tests/fixtures/shop/${name}/cart/`] } }),
+    only: ['M14'],
+    expect,
+  })),
+  { page: fixturePage('no-seo', { lighthouse: { performance: 0, accessibility: 0, seo: 95 } }), only: ['M4'], expect: 'fail' },
   { page: fixturePage('no-analytics'), only: ['M9'], expect: 'fail' },
   { page: fixturePage('leaky-analytics'), only: ['M9'], expect: 'fail' },
 ];
@@ -313,7 +342,7 @@ function runLighthouseOnce(url) {
   const out = path.join(os.tmpdir(), `lh-${process.pid}-${Date.now()}.json`);
   const local = path.join(ROOT, 'node_modules', '.bin', 'lighthouse');
   const [cmd, pre] = fs.existsSync(local) ? [local, []] : ['npx', ['-y', `lighthouse@${LIGHTHOUSE_VERSION}`]];
-  const args = [...pre, url, '--quiet', '--only-categories=performance,accessibility', '--form-factor=mobile',
+  const args = [...pre, url, '--quiet', '--only-categories=performance,accessibility,seo', '--form-factor=mobile',
     '--chrome-flags=--headless=new --no-sandbox', '--output=json', `--output-path=${out}`];
   return new Promise((resolve, reject) => {
     const child = spawn(cmd, args, { env: { ...process.env, CHROME_PATH: chromium.executablePath() }, stdio: ['ignore', 'ignore', 'pipe'] });
@@ -326,6 +355,7 @@ function runLighthouseOnce(url) {
       resolve({
         performance: Math.round(report.categories.performance.score * 100),
         accessibility: Math.round(report.categories.accessibility.score * 100),
+        seo: Math.round(report.categories.seo.score * 100),
       });
     });
   });
@@ -334,7 +364,7 @@ function runLighthouseOnce(url) {
 async function checkLighthouse(ctx) { // M4
   const runs = [];
   for (let i = 0; i < ctx.args.lhRuns; i += 1) runs.push(await runLighthouseOnce(ctx.url));
-  return ['performance', 'accessibility'].map((category) => {
+  return ['performance', 'accessibility', 'seo'].filter((c) => ctx.config.lighthouse[c] !== undefined).map((category) => {
     const score = median(runs.map((r) => r[category]));
     const limit = ctx.config.lighthouse[category];
     return { viewport: `mobile ${category}`, pass: score >= limit, value: `${score} (runs: ${runs.map((r) => r[category]).join(', ')})`, limit: `≥ ${limit}` };
@@ -535,8 +565,9 @@ async function checkRegressions(ctx) { // M8
   }
 
   if (ctx.config.demoBanner) {
-    const text = await page.locator('.demo-banner').first().textContent({ timeout: 2000 }).catch(() => '');
-    results.push({ viewport: 'demo banner', pass: /not the real onigloo/i.test(text), value: text ? `"${text.trim()}"` : 'missing', limit: 'visible warning' });
+    const banner = ctx.config.demoBanner === true ? { selector: '.demo-banner', pattern: 'not the real onigloo' } : ctx.config.demoBanner;
+    const text = await page.locator(banner.selector).first().textContent({ timeout: 2000 }).catch(() => '');
+    results.push({ viewport: 'demo banner', pass: new RegExp(banner.pattern, 'i').test(text), value: text ? `"${text.trim()}"` : 'missing', limit: 'visible warning' });
   }
 
   if (ctx.config.notFound) {
@@ -1026,6 +1057,221 @@ async function checkPlayer(ctx) { // M13
   return rows;
 }
 
+// ---------------------------------------------------------------- shop checks
+
+function fetchText(url) {
+  return new Promise((resolve) => {
+    http.get(url, (res) => {
+      let body = '';
+      res.setEncoding('utf8');
+      res.on('data', (d) => { body += d; });
+      res.on('end', () => resolve({ status: res.statusCode, body, location: res.headers.location }));
+    }).on('error', () => resolve({ status: 0, body: '' }));
+  });
+}
+const attr = (tag, name) => (tag.match(new RegExp(`\\s${name}="([^"]*)"`, 'i')) ?? [])[1];
+const decodeHtml = (s) => s.replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
+
+// M14: the shop is built to be indexed. Crawls every internal link under the
+// shop's root from the static HTML (what a crawler sees, no JavaScript).
+async function checkShopSeo(ctx) { // M14
+  const cfg = ctx.config.seo;
+  if (!cfg) return [{ viewport: '-', pass: false, value: 'page has no seo config', limit: 'config' }];
+  const base = new URL(ctx.url).origin;
+  const root = new URL(ctx.url).pathname;
+  const seen = new Map();
+  const queue = [root];
+  while (queue.length && seen.size < 400) {
+    const p = queue.shift();
+    if (seen.has(p)) continue;
+    let res = await fetchText(base + p);
+    if (res.status === 301 && res.location) res = await fetchText(base + res.location);
+    const page = { status: res.status, html: res.body };
+    seen.set(p, page);
+    if (res.status !== 200 || !/<html/i.test(res.body)) continue;
+    for (const [, href] of res.body.matchAll(/<a\s[^>]*href="([^"#]*)(?:#[^"]*)?"/gi)) {
+      if (!href) continue;
+      const u = new URL(decodeHtml(href), base + p);
+      if (u.origin !== base || !u.pathname.startsWith(root) || u.search) continue;
+      if (!seen.has(u.pathname)) queue.push(u.pathname);
+    }
+  }
+  const rows = [];
+  const row = (name, bad, limit, detail = bad) => rows.push({ viewport: name, pass: bad.length === 0, value: bad.length ? `${bad.length} problems` : 'ok', limit, detail: detail.slice(0, 10) });
+
+  const broken = [...seen].filter(([, v]) => v.status !== 200).map(([p, v]) => `${p} → ${v.status}`);
+  row('internal links answer 200', broken, `0 of ${seen.size} links broken`);
+
+  const pages = [...seen].filter(([, v]) => v.status === 200 && /<html/i.test(v.html)).map(([p, v]) => {
+    const h = v.html;
+    const head = h.slice(0, h.indexOf('</head>') + 1 || undefined);
+    const metaDesc = head.match(/<meta\s+name="description"[^>]*>/i)?.[0];
+    const robots = head.match(/<meta\s+name="robots"[^>]*>/i)?.[0];
+    const canon = head.match(/<link\s+rel="canonical"[^>]*>/i)?.[0];
+    const ld = [...h.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) => { try { return JSON.parse(m[1]); } catch { return { invalid: true }; } });
+    return {
+      p, h,
+      title: decodeHtml(head.match(/<title>([^<]*)<\/title>/i)?.[1] ?? ''),
+      desc: metaDesc ? decodeHtml(attr(metaDesc, 'content') ?? '') : '',
+      noindex: !!robots && /noindex/i.test(attr(robots, 'content') ?? ''),
+      canonical: canon ? attr(canon, 'href') : null,
+      h1: (h.match(/<h1[\s>]/gi) ?? []).length,
+      lang: /<html[^>]*\slang="[a-z]{2}/i.test(h),
+      ld,
+      imgsWithoutAlt: (h.match(/<img\b(?![^>]*\salt=)[^>]*>/gi) ?? []).length,
+    };
+  });
+  const indexable = pages.filter((x) => !x.noindex);
+  const count = (key) => indexable.reduce((m, x) => m.set(x[key], (m.get(x[key]) ?? 0) + 1), new Map());
+  const titles = count('title');
+  const descs = count('desc');
+  row('titles: present, ≤ 60 chars, unique', indexable.filter((x) => !x.title || x.title.length > 60 || titles.get(x.title) > 1).map((x) => `${x.p}: "${x.title}" (${x.title.length})`), 'every indexable page');
+  row('descriptions: 50–160 chars, unique', indexable.filter((x) => x.desc.length < 50 || x.desc.length > 160 || descs.get(x.desc) > 1).map((x) => `${x.p}: ${x.desc.length} chars`), 'every indexable page');
+  row('canonical is the page itself', indexable.filter((x) => !x.canonical || new URL(x.canonical).pathname !== x.p || (cfg.origin && !x.canonical.startsWith(cfg.origin))).map((x) => `${x.p}: ${x.canonical}`), `absolute ${cfg.origin ?? ''} URL`);
+  row('one h1 and a lang', indexable.filter((x) => x.h1 !== 1 || !x.lang).map((x) => `${x.p}: ${x.h1} h1, lang ${x.lang}`), 'every indexable page');
+  row('images have alt', pages.filter((x) => x.imgsWithoutAlt).map((x) => `${x.p}: ${x.imgsWithoutAlt} without alt`), '0 images without alt');
+
+  const productPages = indexable.filter((x) => new RegExp(cfg.productPath).test(x.p));
+  const ldProblems = [];
+  for (const x of productPages) {
+    const prod = x.ld.find((o) => o['@type'] === 'Product');
+    const crumbs = x.ld.find((o) => o['@type'] === 'BreadcrumbList');
+    const missing = !prod ? ['Product'] : ['name', 'image', 'description', 'sku', 'brand'].filter((k) => !prod[k]);
+    const offer = prod?.offers;
+    if (prod && !(offer && Number(offer.price) > 0 && offer.priceCurrency && /schema\.org\/(InStock|OutOfStock|PreOrder)/.test(offer.availability ?? ''))) missing.push('offers (price, currency, availability)');
+    if (!crumbs) missing.push('BreadcrumbList');
+    if (missing.length) ldProblems.push(`${x.p}: missing ${missing.join(', ')}`);
+  }
+  if (!productPages.length) ldProblems.push(`no page matches ${cfg.productPath}`);
+  row(`product structured data (${productPages.length} pages)`, ldProblems, 'Product with offers + BreadcrumbList');
+
+  const sm = await fetchText(base + cfg.sitemap);
+  const listed = sm.status === 200 ? [...sm.body.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => new URL(m[1]).pathname) : [];
+  const sitemapBad = [];
+  if (sm.status !== 200) sitemapBad.push(`${cfg.sitemap} → ${sm.status}`);
+  for (const x of indexable) if (!listed.includes(x.p)) sitemapBad.push(`indexable but not listed: ${x.p}`);
+  for (const p of listed) {
+    const page = pages.find((x) => x.p === p);
+    if (!page) { const r = await fetchText(base + p); sitemapBad.push(`listed but ${r.status === 200 ? 'not linked from the shop' : `answers ${r.status}`}: ${p}`); } else if (page.noindex) sitemapBad.push(`listed but noindex: ${p}`);
+  }
+  row(`sitemap lists exactly the indexable pages (${listed.length})`, sitemapBad, `${indexable.length} indexable pages`);
+
+  const mustHide = [];
+  for (const p of cfg.noindex ?? []) { // pages reached only by forms or scripts are fetched directly
+    const x = pages.find((y) => y.p === p);
+    const html = x ? x.h : (await fetchText(base + p)).body;
+    const robots = html.slice(0, html.indexOf('</head>')).match(/<meta\s+name="robots"[^>]*>/i)?.[0];
+    if (!robots || !/noindex/i.test(attr(robots, 'content') ?? '')) mustHide.push(p);
+  }
+  row('private pages are noindex', mustHide.map((p) => `${p} is indexable or missing`), (cfg.noindex ?? []).join(', '));
+  return rows;
+}
+
+// M15: the shopping flow works on the visitor's device, end to end.
+async function checkShopFlow(ctx) { // M15
+  const cfg = ctx.config.flow;
+  if (!cfg) return [{ viewport: '-', pass: false, value: 'page has no flow config', limit: 'config' }];
+  const base = new URL(ctx.url);
+  const at = (p) => new URL(p, base).href;
+  const brl = (n) => n.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+  const data = JSON.parse((await fetchText(new URL(cfg.data, base).href)).body);
+  const rows = [];
+  for (const vp of Object.keys(VIEWPORTS)) {
+    const row = (name, pass, value, limit) => rows.push({ viewport: `${vp} ${name}`, pass, value, limit });
+    const context = await ctx.browser.newContext(VIEWPORTS[vp]);
+    await context.addInitScript(() => { window.open = (url) => { window.__opened = url; return null; }; });
+    const page = await context.newPage();
+    const errors = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+    const badge = () => page.evaluate(() => { const b = document.querySelector('[data-cart-count]'); return b && !b.hidden ? Number(b.textContent) : 0; });
+    try {
+      // Log in: name and e-mail, no password anywhere.
+      await page.goto(at(cfg.login));
+      const passwordFields = await page.locator('input[type=password]').count();
+      await page.fill('[data-login] [name=name]', 'Ana Teste');
+      await page.fill('[data-login] [name=email]', 'ana@example.com');
+      await Promise.all([page.waitForURL(/account/), page.click('[data-login] [type=submit]')]);
+      row('login shows the name', (await page.locator('[data-profile-name]').innerText()) === 'Ana Teste' && passwordFields === 0, `name shown, ${passwordFields} password fields`, 'name shown, 0 password fields');
+
+      // Add to cart from the product page.
+      await page.goto(at(cfg.product));
+      const price = Number(await page.getAttribute('[data-product]', 'data-price'));
+      const name = (await page.locator('h1').innerText()).trim();
+      await page.click(`label.chip:has(input[name=size][value="${cfg.size}"])`);
+      const t0 = Date.now();
+      await page.click('[data-add]');
+      let n = 0;
+      while (Date.now() - t0 < 2000 && (n = await badge()) !== 1) await sleep(20);
+      const ms = Date.now() - t0;
+      row('add to cart updates the count', n === 1 && ms <= 300, `count ${n} after ${ms} ms`, '1 within 300 ms');
+      await page.reload();
+      row('cart survives a reload', (await badge()) === 1, `count ${await badge()} after reload`, '1');
+
+      // Cart totals.
+      await page.goto(at(cfg.cart));
+      const sub1 = await page.locator('[data-subtotal]').innerText();
+      await page.click('[data-line-step="1"]');
+      await page.waitForTimeout(150);
+      const sub2 = await page.locator('[data-subtotal]').innerText();
+      const qty = Number(await page.inputValue('[data-line-qty]'));
+      const norm = (s) => s.replace(/\s/g, ' ');
+      row('cart total = price × qty', norm(sub1) === norm(brl(price)) && norm(sub2) === norm(brl(price * 2)) && qty === 2,
+        `qty 1: ${norm(sub1)}, qty ${qty}: ${norm(sub2)}`, `${brl(price)}, then ${brl(price * 2)}`);
+
+      // Checkout: empty required fields are refused; then the WhatsApp message carries everything.
+      await page.goto(at(cfg.checkout));
+      for (const f of ['name', 'phone', 'cep', 'street', 'number', 'district', 'city']) await page.fill(`[data-checkout] [name=${f}]`, '');
+      await page.click('[data-checkout] [type=submit]');
+      await page.waitForTimeout(300);
+      const stayed = page.url().includes('/checkout/');
+      const invalid = await page.locator('[data-checkout] [aria-invalid=true]').count();
+      row('checkout refuses empty fields', stayed && invalid >= 5, `stayed: ${stayed}, ${invalid} fields marked`, 'stays, ≥ 5 marked');
+      const fill = { name: 'Ana Teste', phone: '(48) 99999-0000', cep: '88000-000', street: 'Rua das Flores', number: '10', district: 'Centro', city: 'Florianópolis / SC' };
+      for (const [k, v] of Object.entries(fill)) await page.fill(`[data-checkout] [name=${k}]`, v);
+      const color = await page.evaluate(() => JSON.parse(localStorage.getItem('sl_cart'))?.[0]?.color);
+      await Promise.all([page.waitForURL(/order/), page.click('[data-checkout] [type=submit]')]);
+      const href = await page.getAttribute('[data-wa-link]', 'href');
+      const opened = await page.evaluate(() => window.__opened ?? null);
+      const text = href ? decodeURIComponent(new URL(href).searchParams.get('text') ?? '') : '';
+      const sub = price * 2;
+      const ship = sub >= 299 ? 0 : 19.9;
+      const want = [name, `tam. ${cfg.size}`, `cor ${data.colors[color]?.name}`, '2×', `Total: ${brl(sub + ship)}`];
+      const missing = want.filter((w) => !norm(text).includes(norm(w)));
+      row('WhatsApp message has every item and the total', !!href && /^https:\/\/wa\.me\//.test(href) && missing.length === 0,
+        href ? (missing.length ? `missing: ${missing.join(' | ')}` : `wa.me link with ${want.length} expected parts`) : 'no WhatsApp link', want.join(' | '));
+      row('WhatsApp opens on submit', opened === href, opened ? 'opened the same link' : 'nothing opened', 'window.open(link)');
+
+      // The order is in the account; device storage holds no password; log out clears the profile.
+      const orderId = new URL(page.url()).searchParams.get('id');
+      await page.goto(at(cfg.account));
+      const listed = await page.locator(`[data-order-row="${orderId}"]`).count();
+      row('order listed in the account', listed === 1, `${listed} rows for ${orderId}`, '1');
+      const stored = await page.evaluate(() => JSON.stringify({ local: { ...localStorage }, session: { ...sessionStorage }, cookie: document.cookie }));
+      row('no password stored', !/pass(word)?|senha/i.test(stored), /pass(word)?|senha/i.test(stored) ? 'found' : `${stored.length} bytes checked`, 'none');
+      await page.click('[data-logout]');
+      await page.waitForLoadState('load');
+      const profile = await page.evaluate(() => localStorage.getItem('sl_profile'));
+      row('log out clears the profile', profile === null && await page.locator('[data-signed-out]').isVisible(), `profile ${profile === null ? 'removed' : 'kept'}`, 'removed, signed-out view');
+
+      // Category size filter shows exactly the products that have the size.
+      await page.goto(at(cfg.category));
+      const catSlug = cfg.category.match(/c\/([^/]+)\//)[1];
+      const filterSize = cfg.filterSize;
+      const expected = data.products.filter((p) => p.category === catSlug && p.sizes.includes(filterSize)).map((p) => p.slug).sort();
+      if (await page.locator('[data-filter-box]:not([open]) > summary').isVisible().catch(() => false)) await page.click('[data-filter-box] > summary'); // phones: open the filters first
+      await page.click(`.filters label.chip:has(input[name=size][value="${filterSize}"])`);
+      await page.waitForTimeout(150);
+      const shown = (await page.$$eval('[data-list] .card', (cs) => cs.filter((c) => !c.hidden).map((c) => c.dataset.slug))).sort();
+      row(`size filter ${filterSize}`, JSON.stringify(shown) === JSON.stringify(expected), `${shown.length} shown: ${shown.join(', ')}`, `${expected.length}: ${expected.join(', ')}`);
+    } catch (e) {
+      row('flow', false, `stopped: ${e.message.split('\n')[0]}`, 'completes');
+    }
+    row('no page errors', errors.length === 0, errors.length ? errors.slice(0, 3).join(' | ') : '0', '0');
+    await context.close();
+  }
+  return rows;
+}
+
 const CHECKS = {
   M1: ['Page height', checkPageHeight],
   M2: ['First project position', checkFirstProject],
@@ -1040,6 +1286,8 @@ const CHECKS = {
   M11: ['Tonal relief palette', checkRelief],
   M12: ['Hero alignment', checkAlignment],
   M13: ['Story player', checkPlayer],
+  M14: ['Shop SEO structure', checkShopSeo],
+  M15: ['Shop flow', checkShopFlow],
 };
 
 // ---------------------------------------------------------------- runner
