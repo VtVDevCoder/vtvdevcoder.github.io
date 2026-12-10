@@ -474,6 +474,8 @@ async function checkStrips(ctx) { // M7
     const box = await strip.boundingBox();
     await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
     await page.keyboard.down('Shift');
+    // A short flick (a few wheel notches). Single-notch behaviour with snapping
+    // depends on the browser's wheel heuristics: it is in the owner's manual tests.
     await page.mouse.wheel(0, 400);
     await page.keyboard.up('Shift');
     await sleep(500);
