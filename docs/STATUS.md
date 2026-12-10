@@ -21,8 +21,7 @@ Phase: **release** — 2.3.0 is live; next: owner publishes the portfolio carous
 
 ## Next
 1. Owner's manual tests (below).
-2. Add M12 to the CI `--only` list.
-3. Story as a video: critique and questions before any build.
+2. Story as a video: critique and questions before any build.
 
 ## Waiting on the owner
 - Compare dark relief +0.18 (default) with +0.20 live (`?relevo=20`), then remove the TEMP switch in `index.html` and `404.html`.
