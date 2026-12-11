@@ -66,7 +66,8 @@ const LIMITS = {
 };
 
 // M19: what the check types into the brand preview panel.
-const BRAND_CHECK = { home: './', niche: 'semijoias', name: 'Ateliê Teste', palette: 'rose', other: 'Velas aromáticas' };
+const BRAND_CHECK = { home: './', niche: 'semijoias', name: 'Ateliê Teste', palette: 'rose', other: 'Velas aromáticas',
+  contact: { fill: { '#bc-name': 'Ana Teste', '#bc-email': 'ana@example.com', '#bc-msg': 'Quero uma loja assim' }, submit: '[data-bc-send]', done: '[data-bc-done]', error: '[data-bc-fail]', visitor: 'ana@example.com', message: 'Quero uma loja assim' } };
 
 const SITE_PAGES = [
   {
@@ -206,7 +207,7 @@ const SELF_TESTS = [
     expect,
   })),
   // Copies of the shop with one brand-preview fault each (scripts/build-shop.mjs).
-  ...[['flow-good', 'pass'], ['brand-not-kept', 'fail'], ['brand-logo-upload', 'fail'], ['brand-low-contrast', 'fail']].map(([name, expect]) => ({
+  ...[['flow-good', 'pass'], ['brand-not-kept', 'fail'], ['brand-logo-upload', 'fail'], ['brand-low-contrast', 'fail'], ['brand-contact-no-choices', 'fail']].map(([name, expect]) => ({
     page: fixturePage(`shop/${name}`, { brand: { ...BRAND_CHECK, pages: ['./', 'c/vestidos/', 'p/vestido-midi-mare/', 'cart/', 'account/'] } }),
     only: ['M19'],
     expect,
@@ -1722,12 +1723,24 @@ async function checkBrandPreview(ctx) { // M19
       await page.waitForTimeout(1500);
       const toOwner = emails.filter((e) => e?.to_email === OWNER_EMAIL);
       const toVisitor = emails.filter((e) => e?.to_email === cfg.contact.visitor);
-      const text = toOwner.map((e) => `${e.subject}\n${e.message}`).join('\n');
+      const text = toOwner.map((e) => e.message).join('\n'); // the body: a subject line alone is not enough
       const missing = [cfg.name, cfg.niche, cfg.palette, cfg.contact.message].filter((w) => !text.toLowerCase().includes(w.toLowerCase()));
       const shown = await page.locator(cfg.contact.done).isVisible();
+      const after = [];
+      for (const pal of SHOP_PALETTES) {
+        await page.evaluate((p) => { document.documentElement.dataset.pal = p; }, pal);
+        await page.waitForTimeout(60);
+        for (const bad of await lowContrastTexts(page)) after.push(`${pal}: ${bad}`);
+      }
+      await page.evaluate((p) => { document.documentElement.dataset.pal = p; }, cfg.palette);
+      row('contact contrast', after.length === 0, `${after.length} texts below AA once sent`, '0', after.slice(0, 6));
       row('contact e-mail', toOwner.length === 1 && toVisitor.length === 1 && missing.length === 0 && shown,
         `${toOwner.length} to the owner, ${toVisitor.length} to the visitor${missing.length ? `, missing: ${missing.join(' | ')}` : ', choices present'}${shown ? ', confirmed on the page' : ', no confirmation'}`, '1 + 1, niche, palette, name, message');
     }
+
+    // panel, logo and contact texts shown at run time all exist on the page (read before leaving it)
+    const untranslated = await page.evaluate(() => window.__i18n?.missing() ?? ['no window.__i18n']);
+    row('texts after the flow', untranslated.length === 0, `${untranslated.length} keys without text`, '0', untranslated.slice(0, 6));
 
     // 6. kept after a reload and on the other pages
     await page.keyboard.press('Escape');
@@ -1741,6 +1754,24 @@ async function checkBrandPreview(ctx) { // M19
     row('kept on every page', lost.length === 0, `${cfg.pages.length - lost.length} of ${cfg.pages.length} pages keep name, palette and logo`, 'all', lost);
     row('page errors', errors.length === 0, `${errors.length} errors`, '0', errors.slice(0, 4));
     await context.close();
+
+    // 7. when EmailJS refuses, the visitor is told and nothing says "sent"
+    if (cfg.contact) {
+      const failing = await ctx.browser.newContext({ ...VIEWPORTS[vp], locale: 'pt-BR', reducedMotion: 'reduce' });
+      await catchEmails(failing, 400);
+      const fp = await failing.newPage();
+      await fp.goto(new URL(cfg.home, base).href, { waitUntil: 'load' });
+      await fp.click('[data-bp-open]');
+      await fp.click('[data-bp-talk]');
+      for (const [sel, value] of Object.entries(cfg.contact.fill)) await fp.fill(sel, value);
+      await fp.click(cfg.contact.submit);
+      await fp.waitForTimeout(1500);
+      const told = await fp.locator(cfg.contact.error).isVisible(), claimed = await fp.locator(cfg.contact.done).isVisible();
+      const wa = await fp.evaluate(() => [...document.querySelectorAll('#bp a[href], #bp [data-href]')].map((a) => a.getAttribute('href') ?? a.dataset.href).filter((h) => /wa\.me|whatsapp/i.test(h)));
+      row('no WhatsApp in the panel', wa.length === 0, `${wa.length} WhatsApp links`, '0 (the owner is reached by e-mail only)', wa);
+      row('contact failure', told && !claimed, `${told ? 'error shown' : 'no error'}${claimed ? ', says sent' : ''}`, 'error shown, not "sent"');
+      await failing.close();
+    }
   }
   return rows;
 }

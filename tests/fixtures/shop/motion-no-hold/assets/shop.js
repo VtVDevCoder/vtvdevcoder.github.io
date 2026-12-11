@@ -34,7 +34,8 @@
   const niche = () => root.dataset.niche || 'roupas';
   const brandName = () => brandPreview()?.name?.trim() || I18N.brands[niche()] || 'Sal & Linho';
   const fmt = (s, vars = {}) => s.replace(/\{(\w+)\}/g, (m, k) => (k === 'brand' ? brandName() : vars[k] ?? m));
-  const t = (key, vars) => { const v = I18N.t[key]; return v ? fmt(v[L] ?? v[0], vars) : key; };
+  const unknown = new Set(); // keys asked for at run time that the page does not carry (read by M10/M19)
+  const t = (key, vars) => { const v = I18N.t[key]; if (!v) unknown.add(key); return v ? fmt(v[L] ?? v[0], vars) : key; };
 
   function applyTexts(scope = document, onlyBrand = false) {
     const pick = (k) => !onlyBrand || I18N.t[k]?.[L]?.includes('{brand}');
@@ -73,7 +74,7 @@
       $$('[data-i18n]').forEach((el) => keys.add(el.dataset.i18n));
       $$('[data-i18n-html]').forEach((el) => keys.add(el.dataset.i18nHtml));
       $$('[data-i18n-attr]').forEach((el) => el.dataset.i18nAttr.split(';').forEach((p) => keys.add(p.slice(p.indexOf(':') + 1))));
-      return [...keys].flatMap((k) => LANGS.filter((l, i) => !I18N.t[k]?.[i]).map((l) => `${l}:${k}`));
+      return [...keys].flatMap((k) => LANGS.filter((l, i) => !I18N.t[k]?.[i]).map((l) => `${l}:${k}`)).concat([...unknown].map((k) => `run time:${k}`));
     },
   };
 
@@ -458,6 +459,7 @@ ${sum(e(t('cart.subtotal')), brl(sub))}${sum(`${e(t('cart.shipping'))} (${e(t(`j
     applyTexts(document, true);
     $$('[data-brand]').forEach((el) => { el.textContent = brandName(); });
     applyOwnTexts();
+    applyLogo(); // the niche's own logo, or the visitor's
   }
   if (brandPreview()?.logo) applyLogo();
 
@@ -510,6 +512,40 @@ ${sum(e(t('cart.subtotal')), brl(sub))}${sum(`${e(t('cart.shipping'))} (${e(t(`j
       await files('readwrite', (st) => st.delete('logo')).catch(() => {});
       write('brand', { ...(brandPreview() ?? {}), logo: false });
       applyLogo();
+    });
+    // "Talk to Aegon": the owner gets the visitor's shop (niche, palette, name, texts)
+    // and message, the visitor a copy. Only e-mail: no WhatsApp link to the owner.
+    const talk = $('[data-bp-talk]'), box = $('[data-bc]');
+    talk.addEventListener('click', () => { box.hidden = false; talk.setAttribute('aria-expanded', 'true'); $('#bc-name').focus(); });
+    $('[data-bc-send]').addEventListener('click', async () => {
+      const mail = window.portfolioEmail;
+      const name = els.bcName.value.trim(), email = els.bcEmail.value.trim(), msg = els.bcMsg.value.trim();
+      const bad = [els.bcName, els.bcEmail].filter((i) => !i.value.trim() || !i.checkValidity());
+      [els.bcName, els.bcEmail].forEach((i) => i.toggleAttribute('aria-invalid', bad.includes(i)));
+      $('[data-bc-fix]').hidden = !bad.length;
+      if (bad.length) { bad[0].focus(); return; }
+      if (!mail) return;
+      save();
+      const b = brandPreview(), e = mail.esc, send = $('[data-bc-send]');
+      const nicheLabel = `${t(`bp.n.${b.niche}`)}${b.niche === 'outro' && b.other ? `: ${b.other}` : ''}`;
+      const rows = [['bc.rowNiche', `${nicheLabel} (${b.niche})`], ['bc.rowName', b.name || brandName()], ['bc.rowPal', `${t(`pal.${b.pal}`)} (${b.pal})`],
+        ['bc.rowHeadline', b.headline || '—'], ['bc.rowAbout', b.about || '—'], ['bc.rowLogo', b.logo ? t('bc.logoYes') : '—']];
+      const table = (list) => `<table style="width:100%;border-collapse:collapse;font-size:15px;margin:12px 0">${list.map(([k, v]) => `<tr><td style="padding:6px 12px 6px 0;color:#666;white-space:nowrap;vertical-align:top">${e(t(k))}</td><td style="padding:6px 0">${e(v)}</td></tr>`).join('')}</table>`;
+      send.disabled = true; send.textContent = t('bc.sending');
+      $('[data-bc-done]').hidden = true; $('[data-bc-fail]').hidden = true;
+      const toOwner = mail.send({
+        to: mail.owner.email, fromName: `${name} · ${t('bp.title')}`, lang: 'pt', project: t('bc.project'), color: '#7a5a12', replyTo: email, bcc: '',
+        subject: `Prévia de loja: ${b.name || brandName()} (${b.niche}, ${b.pal}) · ${name}`,
+        body: `<p><b>${e(name)}</b> &lt;${e(email)}&gt; (${lang}) montou uma loja na prévia e quer conversar.</p>${table([...rows, ['bc.rowMsg', msg || '—']])}<p style="font-size:13px;color:#666">${e(location.href)}</p>`,
+      });
+      const toVisitor = mail.send({
+        to: email, fromName: mail.owner.name, lang, project: t('bc.project'), color: '#7a5a12', bcc: '',
+        subject: t('bc.copySubject'),
+        body: `<p>${e(t('bc.copyHello', { name: name.split(' ')[0] }))}</p>${table([...rows, ['bc.rowMsg', msg || '—']])}<p>${e(t('bc.copyReply'))}</p>`,
+      });
+      const ok = await Promise.all([toOwner, toVisitor]).then(() => true, () => false);
+      send.disabled = false; send.textContent = t('bc.send');
+      $(ok ? '[data-bc-done]' : '[data-bc-fail]').hidden = false;
     });
     $('[data-bp-reset]').addEventListener('click', async () => {
       drop('brand');

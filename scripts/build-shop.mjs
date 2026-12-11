@@ -160,7 +160,18 @@ function brandPanel() {
       <label>${span('bp.about')}<input name="about" maxlength="140"${at({ placeholder: 'bp.aboutPh' })} autocomplete="off"></label>
     </fieldset>
     <p class="bp-saved muted small" role="status" data-bp-saved></p>
-    <div class="bp-cta" data-bp-cta hidden>${el('p', 'bp.want')}<button class="btn wide" type="button" data-bp-talk>${span('bp.talk')}</button></div>
+    <div class="bp-cta" data-bp-cta>${el('p', 'bp.want')}<button class="btn wide" type="button" data-bp-talk aria-expanded="false" aria-controls="bc">${span('bp.talk')}</button>
+      <div class="bc" id="bc" data-bc hidden>
+        ${el('p', 'bc.lead', ' class="small"')}
+        <label>${span('bc.name')}<input id="bc-name" name="bcName" maxlength="60" autocomplete="name"></label>
+        <label>${span('bc.email')}<input id="bc-email" name="bcEmail" type="email" maxlength="80" autocomplete="email"></label>
+        <label>${span('bc.msg')}<textarea id="bc-msg" name="bcMsg" rows="3" maxlength="600"${at({ placeholder: 'bc.msgPh' })}></textarea></label>
+        ${el('p', 'bc.fix', ' class="err" data-bc-fix role="alert" hidden')}
+        ${el('button', 'bc.send', ' class="btn wide" type="button" data-bc-send data-track="brand-contact"')}
+        ${el('p', 'bc.done', ' class="ok" data-bc-done role="status" hidden')}
+        ${el('p', 'bc.fail', ' class="err" data-bc-fail role="alert" hidden')}
+      </div>
+    </div>
     ${el('button', 'bp.reset', ' class="link" type="button" data-bp-reset')}
   </form>
 </dialog>`;
@@ -199,7 +210,7 @@ function layout({ url, title, description, h1Hidden = false, noindex = false, ld
 </footer>`;
   const skip = el('a', 'skip', ' class="skip" href="#main"');
   const panel = brandPanel();
-  for (const k of Object.keys(DICT)) if (k.startsWith('js.')) use(k);
+  for (const k of Object.keys(DICT)) if (/^(js|ui|bp|bc|pal)\./.test(k)) use(k); // texts shop.js builds at run time (bag, panel, contact)
   for (const n of NICHE_IDS) use(`${n}:n.tagline`);
   if (!home) use(title);
   if (catalog) catalogKeys();
@@ -228,7 +239,8 @@ ${noindex ? '<meta name="robots" content="noindex,follow">\n' : ''}<meta name="t
 <link rel="icon" href="${logoUrl(niche)}" type="image/svg+xml">
 <link rel="stylesheet" href="${ASSETS}assets/shop.css">
 ${ld.map((o) => `<script type="application/ld+json">${json(o)}</script>`).join('\n')}
-${email ? '<script src="/assets/portfolio-email.js" defer></script>\n' : ''}<script src="${BASE}assets/shop.js" defer></script>
+<script src="/assets/portfolio-email.js" defer></script>
+<script src="${BASE}assets/shop.js" defer></script>
 <script src="/assets/analytics.js" defer></script>
 </head>
 <body class="${bodyClass}">
@@ -609,6 +621,7 @@ const FAULTS = {
   'motion-stuck-reveal': (js) => js.replace("if (e.isIntersecting) { e.target.classList.add('in');", "if (e.isIntersecting) { /* FAULT: never revealed */"),
   'brand-not-kept': (js) => js.replace("const brandPreview = () => read('brand', null);", "const brandPreview = () => window.__bp ?? null; // FAULT: the preview lives in this page only").replace("write('brand', { niche: n,", "window.__bp = ({ niche: n,").replace("save(); write('brand', { ...brandPreview(), logo: true });", "save(); window.__bp = { ...brandPreview(), logo: true };"),
   'brand-logo-upload': (js) => js.replace("try { await files('readwrite', (st) => st.put(file, 'logo')); } catch { return; }", "try { await files('readwrite', (st) => st.put(file, 'logo')); fetch('https://upload.example.com/logo', { method: 'POST', body: file }).catch(() => {}); } catch { return; } // FAULT: the logo leaves the device"),
+  'brand-contact-no-choices': (js) => js.replace("body: `<p><b>${e(name)}</b> &lt;${e(email)}&gt; (${lang}) montou uma loja na prévia e quer conversar.</p>${table([...rows, ['bc.rowMsg', msg || '—']])}", "body: `<p><b>${e(name)}</b> quer conversar.</p>${table([['bc.rowMsg', msg || '—']])}"),
   'brand-low-contrast': (js) => `${js}\n/* FAULT: the CSS below gives one palette muted text far below AA in dark */`,
   'motion-silent-add': (js) => js.replace('      flyToBag(img); popBadges(\'[data-cart-count]\');', '      /* FAULT: no feedback */'),
 };
