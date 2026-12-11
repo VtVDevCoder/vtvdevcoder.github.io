@@ -52,12 +52,13 @@
 <p style="margin:0">${t.want}</p></div>`;
   }
 
-  /* send({to, fromName, subject, lang, project, color, header, body}) → Promise.
-     header and body are HTML the caller already escaped. */
-  function send({ to, fromName, subject, lang = 'en', project, color = '#222', header = '', body }) {
+  /* send({to, fromName, subject, lang, project, color, header, body, replyTo, bcc}) → Promise.
+     header and body are HTML the caller already escaped. replyTo and bcc default to the
+     owner (a mail to the owner sets replyTo to the visitor and bcc to ''). */
+  function send({ to, fromName, subject, lang = 'en', project, color = '#222', header = '', body, replyTo = CONFIG.replyTo, bcc = CONFIG.bcc }) {
     const message = `<div style="font-family:Arial,Helvetica,sans-serif;max-width:600px;margin:0 auto;color:#1a1a1a">${header}
 <div style="background:#fff;border:1px solid #eee;padding:28px 32px;border-radius:${header ? '0 0 16px 16px' : '16px'}">${body}${footer(lang, project, color)}</div></div>`;
-    const template_params = { to_email: to, name: fromName, reply_to: CONFIG.replyTo, bcc: CONFIG.bcc, cc: '', subject, message };
+    const template_params = { to_email: to, name: fromName, reply_to: replyTo, bcc, cc: '', subject, message };
     return fetch('https://api.emailjs.com/api/v1.0/email/send', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
