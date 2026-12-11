@@ -116,7 +116,7 @@ const ICONS = {
 // rest of the portfolio) and the visitor's brand preview (niche, palette). When
 // the page will be translated or renamed, it stays hidden until shop.js has done
 // it (at most 2.5 s), so nobody sees the Portuguese text flash.
-const HEAD_SCRIPT = `(function(){var d=document.documentElement,s=localStorage,b=null,l=null;try{var t=s.getItem('theme');if(t==='dark'||t==='light')d.dataset.theme=t;b=JSON.parse(s.getItem('sl_brand')||'null');l=s.getItem('lang')}catch(e){}if(b&&b.niche){d.dataset.niche=b.niche==='semijoias'?'semijoias':'roupas';d.dataset.pal=b.pal||${json(Object.fromEntries(NICHE_IDS.map((n) => [n, NICHES[n].palette])))}[d.dataset.niche]}if(!/^(pt|en|es)$/.test(l||'')){l='en';var n=navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language];for(var i=0;i<n.length;i++){var c=String(n[i]||'').slice(0,2).toLowerCase();if(/^(pt|en|es)$/.test(c)){l=c;break}}}d.dataset.lang=l;if(l!=='pt'||(b&&(b.name||b.headline||b.about||b.logo))){d.classList.add('i18n-wait');setTimeout(function(){d.classList.remove('i18n-wait')},2500)}})();`;
+const HEAD_SCRIPT = `(function(){var d=document.documentElement,s=localStorage,b=null,l=null;try{var t=s.getItem('theme');if(t==='dark'||t==='light')d.dataset.theme=t;b=JSON.parse(s.getItem('sl_brand')||'null');l=s.getItem('lang')}catch(e){}var P=${json(Object.fromEntries(NICHE_IDS.map((n) => [n, NICHES[n].palette])))};if(b&&b.niche){d.dataset.niche=b.niche==='semijoias'?'semijoias':'roupas';d.dataset.pal=b.pal||P[d.dataset.niche]}else{try{if(d.dataset.fixedNiche)sessionStorage.setItem('sl_niche',d.dataset.niche);else{var v=sessionStorage.getItem('sl_niche');if(P[v]){d.dataset.niche=v;d.dataset.pal=P[v]}}}catch(e){}}if(!/^(pt|en|es)$/.test(l||'')){l='en';var n=navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language];for(var i=0;i<n.length;i++){var c=String(n[i]||'').slice(0,2).toLowerCase();if(/^(pt|en|es)$/.test(c)){l=c;break}}}d.dataset.lang=l;if(l!=='pt'||d.dataset.niche!==d.dataset.pageNiche||(b&&(b.name||b.headline||b.about||b.logo))){d.classList.add('i18n-wait');setTimeout(function(){d.classList.remove('i18n-wait')},2500)}})();`;
 
 // Palette tokens for shop.css: light by default, dark from the toggle or the system.
 const TOKEN_NAMES = { bg: '--bg', surface: '--surface', sand: '--sand', ink: '--ink', muted: '--muted', line: '--line', accent: '--accent', onAccent: '--on-accent' };
@@ -166,7 +166,7 @@ function brandPanel() {
 </dialog>`;
 }
 
-function layout({ url, title, description, h1Hidden = false, noindex = false, ld = [], body, catalog = false, bodyClass = '', email = false, niche = MAIN }) {
+function layout({ url, title, description, h1Hidden = false, noindex = false, ld = [], body, catalog = false, bodyClass = '', email = false, niche = MAIN, fixedNiche = false }) {
   const canonical = ORIGIN + url;
   const home = url === BASE;
   const fullTitle = home ? `${brandOf(niche)} · ${pt(`${niche}:n.tagline`, niche)}` : `${pt(title, niche)} | ${brandOf(niche)}`;
@@ -210,7 +210,7 @@ function layout({ url, title, description, h1Hidden = false, noindex = false, ld
     title: home ? null : title,
   };
   return `<!DOCTYPE html>
-<html lang="pt-BR" data-niche="${niche}" data-pal="${NICHES[niche].palette}">
+<html lang="pt-BR" data-niche="${niche}" data-page-niche="${niche}"${fixedNiche ? ' data-fixed-niche' : ''} data-pal="${NICHES[niche].palette}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -291,7 +291,7 @@ page('', MAIN, () => ({
   <div class="wrap hero-in">
     <div class="copy">
       ${el('p', `${n}:n.eyebrow`, ' class="eyebrow"', n)}
-      ${el('h1', `${n}:n.headline`, ' data-headline', n)}
+      ${first ? el('h1', `${n}:n.headline`, ' data-headline', n) : el('p', `${n}:n.headline`, ' class="h1" role="heading" aria-level="1" data-headline', n) /* one <h1> per page for crawlers */}
       ${el('p', `${n}:n.lead`, ' class="lead"', n)}
       <p class="ctas">${NICHES[n].ctas.map((slug, i) => el('a', `${n}:n.cta${i + 1}`, ` class="btn${i ? ' ghost' : ''}" href="${categoryUrl(catOf(slug))}"`, n)).join('')}</p>
     </div>
@@ -329,6 +329,7 @@ for (const c of categories) {
   const cs = [...new Set(list.flatMap((p) => p.colors))];
   const max = Math.ceil(Math.max(...list.map((p) => p.price)) / 10) * 10; // on the range's step, or the browser rounds it down and hides the dearest product
   page(`c/${c.slug}/`, c.niche, () => ({
+    fixedNiche: true,
     url: categoryUrl(c), title: `c:${c.slug}:title`, description: c.description,
     ld: [crumbsLd([['Início', BASE], [c.name, categoryUrl(c)]]), { '@context': 'https://schema.org', '@type': 'ItemList', name: c.title,
       itemListElement: list.map((p, i) => ({ '@type': 'ListItem', position: i + 1, url: ORIGIN + productUrl(p) })) }],
@@ -356,6 +357,7 @@ for (const p of products) {
   const related = products.filter((x) => x.category === p.category && x.slug !== p.slug).slice(0, 4);
   const brand = brandOf(p.niche);
   page(`p/${p.slug}/`, p.niche, () => ({
+    fixedNiche: true,
     url: productUrl(p), title: `p:${p.slug}:name`,
     description: `${p.name} da ${brand}: ${p.description}`.slice(0, 155).replace(/\s+\S*$/, '') + '.',
     ld: [{
