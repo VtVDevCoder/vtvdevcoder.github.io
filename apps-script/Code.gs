@@ -3,14 +3,15 @@
  * a Google Sheet (Extensions > Apps Script), run setup() once, then deploy as a
  * web app (Execute as: Me, Who has access: Anyone). See apps-script/README.md.
  *
- * Stores only: time received, event type, path, source, seconds, click target and
- * page depth (position of the page in the visit; no visitor id).
+ * Stores only: time received, event type, path, source, seconds, target (the link
+ * clicked, or the niche chosen or typed in a demo's brand preview) and page depth
+ * (position of the page in the visit; no visitor id).
  * Apps Script does not expose the sender's IP to this code, so none is stored.
  */
 
 const EVENTS_SHEET = 'events';
 const HEADERS = ['received_at', 'type', 'path', 'src', 'seconds', 'target', 'depth'];
-const TYPES = ['view', 'time', 'click'];
+const TYPES = ['view', 'time', 'click', 'niche'];
 const MAX_SECONDS = 4 * 60 * 60;
 const MAX_DEPTH = 99;
 
@@ -25,7 +26,7 @@ function doPost(e) {
     const path = clean_(data.path, 80) || '/';
     const src = clean_(data.src, 32) || 'direct';
     const seconds = data.type === 'time' ? Math.max(0, Math.min(MAX_SECONDS, Math.round(Number(data.seconds) || 0))) : '';
-    const target = data.type === 'click' ? clean_(data.target, 32) : '';
+    const target = data.type === 'click' || data.type === 'niche' ? clean_(data.target, 32) : '';
     const depth = Math.max(0, Math.min(MAX_DEPTH, Math.round(Number(data.depth) || 0))) || '';
     if (data.type === 'time' && !seconds) return text_('ignored');
     const book = SpreadsheetApp.getActive();
@@ -62,6 +63,8 @@ function setup() {
     'by source': '=QUERY(events!A:G, "select D, count(B) where B = \'view\' group by D order by count(B) desc label D \'source\', count(B) \'visits\'", 1)',
     'page x source': '=QUERY(events!A:G, "select C, count(B) where B = \'view\' group by C pivot D label C \'path\'", 1)',
     'clicks': '=QUERY(events!A:G, "select C, F, count(B) where B = \'click\' group by C, F order by count(B) desc label C \'path\', F \'target\', count(B) \'clicks\'", 1)',
+    // Niches chosen in the demos' brand preview; "outro-…" is what the visitor typed under "Other".
+    'niches': '=QUERY(events!A:G, "select F, count(B) where B = \'niche\' group by F order by count(B) desc label F \'niche\', count(B) \'times\'", 1)',
     'clicks by source': '=QUERY(events!A:G, "select D, count(B) where B = \'click\' group by D pivot F label D \'source\'", 1)',
     // Views by position in the visit: row 1 = visits, row 2 = visits that opened a
     // second page. 1 - (row 2 / row 1) is the share of visitors who left at once.
