@@ -64,6 +64,8 @@ const LIMITS = {
   playAdvancePx: 50, // M13: the video has moved at least this 1 s after the input
   demoMs: 45000, // M13: the video clicks every demo button within this
   seekTolerance: 0.05, // M13: clicking 50% of the bar lands at 50% ± this
+  easeBinMs: 100, // M13: the video's speed is measured over windows this long
+  easeStep: 0.35, // M13: the speed changes by at most this share of full speed from one window to the next
 };
 
 // M19: what the check types into the brand preview panel.
@@ -219,7 +221,7 @@ const SELF_TESTS = [
   },
   // Served from a root without 404.html: only the custom-404 result can fail.
   { page: fixturePage('no-404', { path: '/', resume: null }), root: 'tests/fixtures/no-404', only: ['M8'], expect: 'fail' },
-  ...[['good', 'pass'], ['hidden', 'fail'], ['autoplay', 'fail'], ['scroll-pauses', 'fail'], ['no-stop', 'fail'], ['no-demo', 'fail'], ['swipe-sideways', 'fail']].map(([name, expect]) => ({
+  ...[['good', 'pass'], ['hidden', 'fail'], ['autoplay', 'fail'], ['scroll-pauses', 'fail'], ['no-stop', 'fail'], ['no-demo', 'fail'], ['swipe-sideways', 'fail'], ['linear', 'fail']].map(([name, expect]) => ({
     page: fixturePage(`player/${name}`, { player: { button: '#pp', seek: '#seek', startHoldMs: 2000, movingAt: '#plain', freeFrom: '#work', demoButtons: '#backend .req', clickTarget: '#backend .req', sideStrip: '#strip' } }),
     only: ['M13'],
     expect,
@@ -1200,6 +1202,26 @@ async function checkAlignment(ctx) { // M12
   return rows;
 }
 
+// M13: speed per window of binMs from a [time, scrollY] log, and the largest change
+// between neighbouring windows as a share of the top speed. Windows (not single
+// frames) keep whole-pixel scroll rounding from passing for a jerk.
+function easeProfile(log, binMs) {
+  if (!log || log.length < 2) return { cruise: 0, worst: 0 };
+  const t0 = log[0][0];
+  const end = log[log.length - 1][0];
+  const at = (t) => { // scrollY at time t, linear between frames
+    let i = 1; while (i < log.length - 1 && log[i][0] < t) i += 1;
+    const [ta, ya] = log[i - 1], [tb, yb] = log[i];
+    return tb === ta ? yb : ya + ((yb - ya) * (t - ta)) / (tb - ta);
+  };
+  const v = [];
+  for (let t = t0; t + binMs <= end; t += binMs) v.push((at(t + binMs) - at(t)) / binMs);
+  const cruise = Math.max(0, ...v);
+  let worst = 0;
+  for (let i = 1; i < v.length; i += 1) worst = Math.max(worst, Math.abs(v[i] - v[i - 1]));
+  return { cruise, worst: cruise > 0 ? worst / cruise : 0 };
+}
+
 // M13: the story player. The page up to the free zone is one video: the play
 // button is always on screen, the page starts paused, Play or any scroll starts
 // the video (scrolling never moves the page itself there), a click on a control
@@ -1403,6 +1425,11 @@ async function checkPlayer(ctx) { // M13
       const h = await page.evaluate(() => innerHeight);
       await jump(page, free - h * 0.5);
       await page.waitForTimeout(150);
+      await page.evaluate(() => { // log scroll position per frame, from rest to rest
+        window.__m13ease = [];
+        const log = (t) => { window.__m13ease.push([t, scrollY]); if (!window.__m13easeStop) requestAnimationFrame(log); };
+        window.__m13easeStop = false; requestAnimationFrame(log);
+      });
       await page.click(cfg.button, { force: true });
       for (let i = 0; i < 20 && (await state(page)) !== 'playing'; i += 1) await sleep(50); // the state shows on the next frame
       const limit = 2500 + LIMITS.startSlackMs;
@@ -1416,6 +1443,12 @@ async function checkPlayer(ctx) { // M13
       const top = await page.evaluate((sel) => document.querySelector(sel).getBoundingClientRect().top, cfg.freeFrom);
       const ys = await watchScroll(page, LIMITS.stillMs);
       const drift = Math.max(...ys) - Math.min(...ys);
+      // 7b. It speeds up from rest and brakes into the stop: no jump to full speed, no hard stop.
+      const log = await page.evaluate(() => { window.__m13easeStop = true; return window.__m13ease; });
+      const ease = easeProfile(log, LIMITS.easeBinMs);
+      row('motion eases in and out', ease.cruise > 0 && ease.worst <= LIMITS.easeStep,
+        ease.cruise > 0 ? `largest speed change ${Math.round(ease.worst * 100)}% of full speed per ${LIMITS.easeBinMs} ms (full ${round(ease.cruise * 1000)} px/s)` : 'the page did not move',
+        `≤ ${Math.round(LIMITS.easeStep * 100)}%`);
       row('video stops at the free zone', stopped !== null && stopped <= limit && Math.abs(top) <= 2 && drift <= 1,
         stopped === null ? `still playing after ${limit + 4000} ms, ${cfg.freeFrom} top ${Math.round(top)} px` : `stopped after ${stopped} ms with ${cfg.freeFrom} top at ${Math.round(top)} px, then moved ${Math.round(drift)} px`,
         `≤ ${limit} ms, ± 2 px, still`);
