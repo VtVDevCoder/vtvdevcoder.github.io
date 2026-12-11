@@ -1,0 +1,102 @@
+{
+  "order": ["barbearia", "salao", "unhas", "pet"],
+  "niches": {
+    "barbearia": {
+      "brand": "Navalha Barbearia",
+      "palette": "carvao",
+      "photo": { "file": "barbearia", "credit": "https://www.pexels.com/photo/2076930/" },
+      "hours": { "open": "09:00", "close": "20:00", "days": [2, 3, 4, 5, 6] },
+      "text": {
+        "tagline": ["Barbearia com hora marcada", "Barber shop by appointment", "Barbería con cita previa"],
+        "headline": ["Corte e barba sem fila, no horário que você escolher.", "Haircut and beard with no queue, at the time you choose.", "Corte y barba sin fila, a la hora que elijas."],
+        "lead": ["Escolha o serviço, o barbeiro e o horário em menos de um minuto. A confirmação chega no WhatsApp.", "Pick the service, the barber and the time in under a minute. The confirmation arrives on WhatsApp.", "Elige el servicio, el barbero y el horario en menos de un minuto. La confirmación llega por WhatsApp."],
+        "about": ["Rua das Palmeiras, 85 — Florianópolis / SC (endereço fictício). Terça a sábado, das 9h às 20h.", "Rua das Palmeiras, 85 — Florianópolis, Brazil (fictional address). Tuesday to Saturday, 9 am to 8 pm.", "Rua das Palmeiras, 85 — Florianópolis, Brasil (dirección ficticia). De martes a sábado, de 9 a 20 h."],
+        "pro": ["Barbeiro", "Barber", "Barbero"]
+      },
+      "pros": [
+        { "id": "rafa", "name": "Rafa", "off": [], "lunch": ["12:00", "13:00"] },
+        { "id": "diego", "name": "Diego", "off": [3], "lunch": ["13:00", "14:00"] },
+        { "id": "leo", "name": "Leo", "off": [6], "lunch": ["12:30", "13:30"] }
+      ],
+      "services": [
+        { "id": "corte", "min": 30, "price": 45, "name": ["Corte", "Haircut", "Corte"], "desc": ["Máquina e tesoura, lavagem e finalização.", "Clippers and scissors, wash and styling.", "Máquina y tijera, lavado y peinado."] },
+        { "id": "barba", "min": 30, "price": 35, "name": ["Barba", "Beard", "Barba"], "desc": ["Toalha quente, navalha e balm.", "Hot towel, straight razor and balm.", "Toalla caliente, navaja y bálsamo."] },
+        { "id": "corte-barba", "min": 60, "price": 70, "name": ["Corte + barba", "Haircut + beard", "Corte + barba"], "desc": ["O combo completo, com desconto.", "The full combo, at a discount.", "El combo completo, con descuento."] },
+        { "id": "degrade", "min": 45, "price": 55, "name": ["Degradê navalhado", "Razor skin fade", "Degradado a navaja"], "desc": ["Degradê com acabamento na navalha.", "Fade finished with a straight razor.", "Degradado con terminación a navaja."] },
+        { "id": "pigmentacao", "min": 90, "price": 110, "name": ["Corte + barba + pigmentação", "Haircut + beard + colour", "Corte + barba + pigmentación"], "desc": ["Para quem quer sair pronto para foto.", "For when you want to leave camera-ready.", "Para salir listo para la foto."] }
+      ]
+    },
+    "salao": {
+      "brand": "Studio Íris Beleza",
+      "palette": "rosa",
+      "photo": { "file": "salao", "credit": "https://www.pexels.com/photo/3993312/" },
+      "hours": { "open": "09:00", "close": "19:00", "days": [2, 3, 4, 5, 6] },
+      "text": {
+        "tagline": ["Salão de beleza com agenda online", "Beauty salon with online booking", "Salón de belleza con agenda online"],
+        "headline": ["Seu horário no salão, marcado em poucos toques.", "Your salon time, booked in a few taps.", "Tu turno en el salón, en pocos toques."],
+        "lead": ["Corte, escova, coloração e tratamentos. Veja os horários livres de cada profissional e confirme pelo WhatsApp.", "Cuts, blow-dries, colour and treatments. See each stylist's free times and confirm on WhatsApp.", "Corte, brushing, coloración y tratamientos. Mira los horarios libres de cada profesional y confirma por WhatsApp."],
+        "about": ["Av. Beira-Mar, 1200, sala 4 — Florianópolis / SC (endereço fictício). Terça a sábado, das 9h às 19h.", "Av. Beira-Mar, 1200, room 4 — Florianópolis, Brazil (fictional address). Tuesday to Saturday, 9 am to 7 pm.", "Av. Beira-Mar, 1200, sala 4 — Florianópolis, Brasil (dirección ficticia). De martes a sábado, de 9 a 19 h."],
+        "pro": ["Profissional", "Stylist", "Profesional"]
+      },
+      "pros": [
+        { "id": "camila", "name": "Camila", "off": [], "lunch": ["12:00", "13:00"] },
+        { "id": "juliana", "name": "Juliana", "off": [2], "lunch": ["13:00", "14:00"] },
+        { "id": "bruno", "name": "Bruno", "off": [6], "lunch": ["12:30", "13:30"] }
+      ],
+      "services": [
+        { "id": "corte-fem", "min": 60, "price": 90, "name": ["Corte e escova", "Cut and blow-dry", "Corte y brushing"], "desc": ["Lavagem, corte e escova modelada.", "Wash, cut and styled blow-dry.", "Lavado, corte y brushing."] },
+        { "id": "escova", "min": 45, "price": 60, "name": ["Escova", "Blow-dry", "Brushing"], "desc": ["Lisa ou modelada.", "Straight or styled.", "Lisa o con ondas."] },
+        { "id": "coloracao", "min": 120, "price": 220, "name": ["Coloração", "Colour", "Coloración"], "desc": ["Raiz ou cabelo todo, com escova.", "Roots or full head, with blow-dry.", "Raíz o todo el cabello, con brushing."] },
+        { "id": "hidratacao", "min": 60, "price": 120, "name": ["Hidratação profunda", "Deep conditioning", "Hidratación profunda"], "desc": ["Tratamento com máscara e vapor.", "Mask and steam treatment.", "Tratamiento con máscara y vapor."] },
+        { "id": "sobrancelha", "min": 30, "price": 40, "name": ["Design de sobrancelha", "Brow shaping", "Diseño de cejas"], "desc": ["Com pinça e linha.", "With tweezers and thread.", "Con pinza e hilo."] }
+      ]
+    },
+    "unhas": {
+      "brand": "Ateliê Bia Nails",
+      "palette": "cereja",
+      "photo": { "file": "unhas", "credit": "https://www.pexels.com/photo/19239100/" },
+      "hours": { "open": "08:00", "close": "18:00", "days": [1, 2, 3, 4, 5, 6] },
+      "text": {
+        "tagline": ["Nail designer com hora marcada", "Nail artist by appointment", "Manicurista con cita previa"],
+        "headline": ["Unhas impecáveis, com horário garantido.", "Flawless nails, at a guaranteed time.", "Uñas impecables, con horario garantizado."],
+        "lead": ["Atendimento individual: escolha o serviço e o horário livre da Bia. Sem trocar mensagens para achar uma vaga.", "One-to-one: choose the service and one of Bia's free times. No back-and-forth messages to find a slot.", "Atención individual: elige el servicio y un horario libre de Bia. Sin mensajes de ida y vuelta para encontrar lugar."],
+        "about": ["Rua Lauro Linhares, 400, casa 2 — Florianópolis / SC (endereço fictício). Segunda a sábado, das 8h às 18h.", "Rua Lauro Linhares, 400, house 2 — Florianópolis, Brazil (fictional address). Monday to Saturday, 8 am to 6 pm.", "Rua Lauro Linhares, 400, casa 2 — Florianópolis, Brasil (dirección ficticia). De lunes a sábado, de 8 a 18 h."],
+        "pro": ["Nail designer", "Nail artist", "Manicurista"]
+      },
+      "pros": [
+        { "id": "bia", "name": "Bia", "off": [], "lunch": ["12:00", "13:00"] }
+      ],
+      "services": [
+        { "id": "manicure", "min": 45, "price": 40, "name": ["Manicure", "Manicure", "Manicura"], "desc": ["Cutilagem, esmaltação e hidratação.", "Cuticle care, polish and moisturiser.", "Cutículas, esmaltado e hidratación."] },
+        { "id": "pedicure", "min": 60, "price": 50, "name": ["Pedicure", "Pedicure", "Pedicura"], "desc": ["Cutilagem, lixa nos pés e esmaltação.", "Cuticle care, foot filing and polish.", "Cutículas, lima de pies y esmaltado."] },
+        { "id": "gel", "min": 90, "price": 130, "name": ["Alongamento em gel", "Gel extensions", "Uñas de gel"], "desc": ["Formato à escolha, dura até 4 semanas.", "Shape of your choice, lasts up to 4 weeks.", "Forma a elección, dura hasta 4 semanas."] },
+        { "id": "manutencao", "min": 60, "price": 90, "name": ["Manutenção do gel", "Gel infill", "Mantenimiento del gel"], "desc": ["A cada 3 ou 4 semanas.", "Every 3 or 4 weeks.", "Cada 3 o 4 semanas."] },
+        { "id": "nail-art", "min": 30, "price": 35, "name": ["Nail art", "Nail art", "Nail art"], "desc": ["Desenho à mão em até 4 unhas.", "Hand-painted design on up to 4 nails.", "Diseño a mano en hasta 4 uñas."] }
+      ]
+    },
+    "pet": {
+      "brand": "Patas & Bolhas Pet",
+      "palette": "grama",
+      "photo": { "file": "pet", "credit": "https://www.pexels.com/photo/6131149/" },
+      "hours": { "open": "08:00", "close": "18:00", "days": [1, 2, 3, 4, 5, 6] },
+      "text": {
+        "tagline": ["Banho e tosa com hora marcada", "Pet grooming by appointment", "Baño y peluquería canina con turno"],
+        "headline": ["Banho e tosa sem espera para o seu pet.", "Bath and grooming with no wait for your pet.", "Baño y corte sin espera para tu mascota."],
+        "lead": ["Escolha o serviço pelo porte, o horário e pronto: seu pet é atendido na hora marcada.", "Choose the service by size, the time, and that's it: your pet is seen on time.", "Elige el servicio según el tamaño, el horario y listo: tu mascota se atiende a la hora."],
+        "about": ["Rua Esteves Júnior, 50 — Florianópolis / SC (endereço fictício). Segunda a sábado, das 8h às 18h.", "Rua Esteves Júnior, 50 — Florianópolis, Brazil (fictional address). Monday to Saturday, 8 am to 6 pm.", "Rua Esteves Júnior, 50 — Florianópolis, Brasil (dirección ficticia). De lunes a sábado, de 8 a 18 h."],
+        "pro": ["Groomer", "Groomer", "Peluquero"]
+      },
+      "pros": [
+        { "id": "marcos", "name": "Marcos", "off": [], "lunch": ["12:00", "13:00"] },
+        { "id": "tati", "name": "Tati", "off": [1], "lunch": ["13:00", "14:00"] }
+      ],
+      "services": [
+        { "id": "banho-p", "min": 60, "price": 60, "name": ["Banho (porte pequeno)", "Bath (small dog)", "Baño (perro pequeño)"], "desc": ["Até 10 kg, com secagem e perfume.", "Up to 10 kg, with drying and scent.", "Hasta 10 kg, con secado y perfume."] },
+        { "id": "banho-g", "min": 90, "price": 90, "name": ["Banho (porte grande)", "Bath (large dog)", "Baño (perro grande)"], "desc": ["Acima de 10 kg, com secagem.", "Over 10 kg, with drying.", "Más de 10 kg, con secado."] },
+        { "id": "tosa", "min": 120, "price": 130, "name": ["Banho e tosa", "Bath and groom", "Baño y corte"], "desc": ["Tosa na tesoura ou máquina.", "Scissor or clipper cut.", "Corte a tijera o máquina."] },
+        { "id": "higienica", "min": 30, "price": 35, "name": ["Tosa higiênica", "Hygiene trim", "Corte higiénico"], "desc": ["Patas, barriga e região íntima.", "Paws, belly and sanitary area.", "Patas, panza y zona íntima."] },
+        { "id": "unhas-pet", "min": 15, "price": 20, "name": ["Corte de unhas", "Nail trim", "Corte de uñas"], "desc": ["Rápido, sem estresse.", "Quick, no stress.", "Rápido, sin estrés."] }
+      ]
+    }
+  }
+}
