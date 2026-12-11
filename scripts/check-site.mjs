@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Measures the site against the acceptance metrics M1–M18 in docs/design.md.
+// Measures the site against the acceptance metrics M1–M19 in docs/design.md.
 // Exits 1 when any check fails. `--self-test` runs every check against the
 // fixtures in tests/fixtures/ and proves each one can both pass and fail.
 //
@@ -26,8 +26,11 @@ const { chromium, devices } = require('playwright');
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const LIGHTHOUSE_VERSION = '13.8.0';
-const ALL_CHECKS = ['M1', 'M2', 'M3', 'M4', 'M5', 'M6', 'M7', 'M8', 'M9', 'M10', 'M11', 'M12', 'M13', 'M14', 'M15', 'M16', 'M17', 'M18'];
+const ALL_CHECKS = ['M1', 'M2', 'M3', 'M4', 'M5', 'M6', 'M7', 'M8', 'M9', 'M10', 'M11', 'M12', 'M13', 'M14', 'M15', 'M16', 'M17', 'M18', 'M19'];
 const ANALYTICS_KEYS = ['v', 'type', 'path', 'src', 'depth', 'seconds', 'target'];
+
+// M10 on the shop: every niche palette, light and dark.
+const SHOP_PALETTES = Object.values(JSON.parse(fs.readFileSync(path.join(ROOT, 'shop', 'data', 'palettes.json'), 'utf8'))).flatMap(Object.keys);
 
 const VIEWPORTS = {
   desktop: { viewport: { width: 1366, height: 768 } },
@@ -41,6 +44,7 @@ const LIMITS = {
   musicStopMs: 600, // M16: fade (250 ms) plus a frame or two
   cueSyncMs: 250, // M16: a sound effect lands within this of what it illustrates
   feedbackMs: 100, // M18: a click answers within this
+  previewMs: 1000, // M19: niche, name and palette on screen within this from the open panel
   pinnedMinAreaRatio: 0.5, // M5: sticky elements covering less of the viewport are headers or sidebars
   pinnedMaxScreens: 0.25, // M5
   horizontalDriftPx: 24, // M6
@@ -61,10 +65,14 @@ const LIMITS = {
   seekTolerance: 0.05, // M13: clicking 50% of the bar lands at 50% ± this
 };
 
+// M19: what the check types into the brand preview panel.
+const BRAND_CHECK = { home: './', niche: 'semijoias', name: 'Ateliê Teste', palette: 'rose', other: 'Velas aromáticas',
+  contact: { fill: { '#bc-name': 'Ana Teste', '#bc-email': 'ana@example.com', '#bc-msg': 'Quero uma loja assim' }, submit: '[data-bc-send]', done: '[data-bc-done]', error: '[data-bc-fail]', visitor: 'ana@example.com', message: 'Quero uma loja assim' } };
+
 const SITE_PAGES = [
   {
     path: '/',
-    checks: ALL_CHECKS.filter((c) => !['M13', 'M14', 'M15', 'M16', 'M17', 'M18'].includes(c)),
+    checks: ALL_CHECKS.filter((c) => !['M13', 'M14', 'M15', 'M16', 'M17', 'M18', 'M19'].includes(c)),
     lighthouse: { performance: 90, accessibility: 95 },
     projectSelector: '#work',
     resume: { file: '/Aegon-Strahlend-Resume.pdf', download: '.dlCv' },
@@ -105,23 +113,32 @@ const SITE_PAGES = [
   },
   {
     path: '/shop/',
-    checks: ['M4', 'M5', 'M6', 'M7', 'M8', 'M9', 'M14', 'M15', 'M18'],
+    checks: ['M4', 'M5', 'M6', 'M7', 'M8', 'M9', 'M10', 'M14', 'M15', 'M18', 'M19'],
     lighthouse: { performance: 90, accessibility: 95, seo: 95 },
-    demoBanner: { selector: '.demo', pattern: 'demonstração' },
+    palettes: SHOP_PALETTES,
+    demoBanner: { selector: '.demo', pattern: 'demonstração|demo store|demostración' },
     seo: { origin: 'https://vtvdevcoder.github.io', sitemap: '/shop/sitemap.xml', productPath: '^/shop/p/', noindex: ['/shop/cart/', '/shop/checkout/', '/shop/order/', '/shop/login/', '/shop/account/', '/shop/favorites/', '/shop/search/'] },
     flow: { data: '/shop/data/products.json', login: 'login/', product: 'p/vestido-midi-mare/', cart: 'cart/', checkout: 'checkout/', account: 'account/', category: 'c/vestidos/', size: 'M', filterSizes: ['PP', 'M'] },
     motion: { home: './', category: 'c/vestidos/', product: 'p/vestido-midi-mare/', size: 'M' },
+    brand: { ...BRAND_CHECK, pages: ['./', 'c/camisas/', 'p/camisa-linho-classica/', 'cart/', 'about/', 'contact/', 'size-guide/'] },
   },
   {
     path: '/shop/c/vestidos/',
-    checks: ['M4', 'M5', 'M6', 'M7', 'M8'],
+    checks: ['M4', 'M5', 'M6', 'M7', 'M8', 'M10'],
     lighthouse: { performance: 90, accessibility: 95, seo: 95 },
+    palettes: SHOP_PALETTES,
   },
   {
     path: '/shop/p/vestido-midi-mare/',
-    checks: ['M4', 'M5', 'M6', 'M7', 'M8'],
+    checks: ['M4', 'M5', 'M6', 'M7', 'M8', 'M10'],
     lighthouse: { performance: 90, accessibility: 95, seo: 95 },
+    palettes: SHOP_PALETTES,
   },
+  // The semi-jewellery catalogue: a category and a product.
+  ...['/shop/c/aneis/', '/shop/p/colar-perola-gota/'].map((p) => ({ path: p, checks: ['M4', 'M5', 'M6', 'M7', 'M8', 'M10'], lighthouse: { performance: 90, accessibility: 95, seo: 95 }, palettes: SHOP_PALETTES })),
+  // The rest of the shop: every text translated, both themes at AA.
+  ...['search/', 'cart/', 'checkout/', 'order/', 'login/', 'account/', 'favorites/', 'about/', 'contact/', 'shipping-returns/', 'privacy/', 'size-guide/']
+    .map((rel) => ({ path: `/shop/${rel}`, checks: ['M10'] })),
   {
     path: '/outcortex/',
     checks: ['M4', 'M5', 'M6', 'M7', 'M8', 'M9', 'M17'],
@@ -147,7 +164,7 @@ function fixturePage(name, overrides = {}) {
 // Each negative fixture breaks exactly the check named; `good` must pass all
 // but M10 and M11, which `prefs` covers (it loads the real site.css and i18n.js).
 const SELF_TESTS = [
-  { page: fixturePage('good'), only: ALL_CHECKS.filter((c) => !['M10', 'M11', 'M12', 'M13', 'M14', 'M15', 'M16', 'M17', 'M18'].includes(c)), expect: 'pass' },
+  { page: fixturePage('good'), only: ALL_CHECKS.filter((c) => !['M10', 'M11', 'M12', 'M13', 'M14', 'M15', 'M16', 'M17', 'M18', 'M19'].includes(c)), expect: 'pass' },
   { page: fixturePage('prefs'), only: ['M10', 'M11'], expect: 'pass' },
   { page: fixturePage('prefs-untagged-text'), only: ['M10'], expect: 'fail' },
   { page: fixturePage('prefs-accent'), only: ['M11'], expect: 'fail' },
@@ -187,6 +204,12 @@ const SELF_TESTS = [
   ...[['flow-good', 'pass'], ['motion-no-hold', 'fail'], ['motion-instant-zoom', 'fail'], ['motion-stuck-reveal', 'fail'], ['motion-silent-add', 'fail']].map(([name, expect]) => ({
     page: fixturePage(`shop/${name}`, { motion: { home: './', category: 'c/vestidos/', product: 'p/vestido-midi-mare/', size: 'M' } }),
     only: ['M18'],
+    expect,
+  })),
+  // Copies of the shop with one brand-preview fault each (scripts/build-shop.mjs).
+  ...[['flow-good', 'pass'], ['brand-not-kept', 'fail'], ['brand-logo-upload', 'fail'], ['brand-low-contrast', 'fail'], ['brand-contact-no-choices', 'fail']].map(([name, expect]) => ({
+    page: fixturePage(`shop/${name}`, { brand: { ...BRAND_CHECK, pages: ['./', 'c/vestidos/', 'p/vestido-midi-mare/', 'cart/', 'account/'] } }),
+    only: ['M19'],
     expect,
   })),
   // Minimal contact forms: one sends through assets/portfolio-email.js, the others drop the footer or the error.
@@ -989,7 +1012,11 @@ async function prefsContext(ctx, options) {
 
 async function lowContrastTexts(page) {
   return page.evaluate(({ normal, large }) => {
-    const parse = (c) => { const m = c.match(/[\d.]+/g)?.map(Number) ?? [0, 0, 0, 0]; return { r: m[0], g: m[1], b: m[2], a: m.length > 3 ? m[3] : 1 }; };
+    const parse = (c) => {
+      const m = c.match(/[\d.]+/g)?.map(Number) ?? [0, 0, 0, 0];
+      const k = c.startsWith('color(srgb') ? 255 : 1; // color-mix() computes to color(srgb r g b / a), channels 0–1
+      return { r: m[0] * k, g: m[1] * k, b: m[2] * k, a: m.length > 3 ? m[3] : 1 };
+    };
     const lum = ({ r, g, b }) => [r, g, b].map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }).reduce((s, v, i) => s + v * [0.2126, 0.7152, 0.0722][i], 0);
     const blend = (top, under) => ({ r: top.r * top.a + under.r * (1 - top.a), g: top.g * top.a + under.g * (1 - top.a), b: top.b * top.a + under.b * (1 - top.a), a: 1 });
     const background = (el) => {
@@ -1006,7 +1033,7 @@ async function lowContrastTexts(page) {
     for (const el of document.querySelectorAll('body *')) {
       if (![...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())) continue;
       const r = el.getBoundingClientRect();
-      if (!r.width || !r.height || r.right < 0 || !el.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue;
+      if (r.width <= 1 || r.height <= 1 || r.right < 0 || !el.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue; // 1 px: screen-reader-only text
       const cs = getComputedStyle(el);
       const bg = background(el);
       if (!bg) continue;
@@ -1025,7 +1052,7 @@ async function checkPrefs(ctx) { // M10
   const rows = [];
   const row = (viewport, pass, value, limit, detail) => rows.push({ viewport, pass, value, limit, detail });
 
-  for (const [code, [locale, expected]] of Object.entries(LOCALES)) {
+  for (const [code, [locale, expected]] of ctx.config.themeOnly ? [] : Object.entries(LOCALES)) {
     const { context, page } = await prefsContext(ctx, { locale });
     const lang = await page.evaluate(() => document.documentElement.lang);
     row(`browser ${locale}`, lang === expected, `page language ${lang}`, expected);
@@ -1035,7 +1062,7 @@ async function checkPrefs(ctx) { // M10
       // Text that would stay English in every language: neither a key nor
       // marked translate="no" (names, addresses, technology lists).
       const untagged = await page.evaluate(() => [...document.querySelectorAll('body *')].filter((el) => {
-        if (el.closest('script,style,[data-i18n],[translate="no"]')) return false;
+        if (el.closest('script,style,[data-i18n],[data-i18n-html],[data-i18n-live],[translate="no"]')) return false; // data-i18n-html: a key holding markup; data-i18n-live: built at run time from keys
         if (![...el.childNodes].some((n) => n.nodeType === 3 && /\p{L}/u.test(n.textContent))) return false;
         const r = el.getBoundingClientRect();
         return r.width > 0 && r.height > 0;
@@ -1044,7 +1071,8 @@ async function checkPrefs(ctx) { // M10
       const select = page.locator('#lang');
       if (await select.count()) {
         await select.selectOption('es');
-        await page.reload({ waitUntil: 'load' });
+        await page.waitForTimeout(600); // the page may reload itself on the change
+        await page.goto(page.url(), { waitUntil: 'load' });
         const kept = await page.evaluate(() => document.documentElement.lang);
         row('language choice', kept === 'es', `after choosing ES and reloading: ${kept}`, 'es');
       } else row('language choice', false, 'no #lang selector', 'present');
@@ -1071,6 +1099,17 @@ async function checkPrefs(ctx) { // M10
         const flipped = await lowContrastTexts(page);
         row('toggled dark theme', flipped.length === 0, `${flipped.length} texts below AA contrast`, '0', flipped.slice(0, 8));
       } else row('theme choice', false, 'no #theme button', 'present');
+    }
+    await context.close();
+  }
+  // Pages with several palettes (the shop): every palette, light and dark, at AA.
+  for (const scheme of ctx.config.palettes ? ['light', 'dark'] : []) {
+    const { context, page } = await prefsContext(ctx, { colorScheme: scheme, reducedMotion: 'reduce' });
+    for (const pal of ctx.config.palettes) {
+      await page.evaluate((p) => { document.documentElement.dataset.pal = p; }, pal);
+      await page.waitForTimeout(350); // colour transitions
+      const bad = await lowContrastTexts(page);
+      row(`palette ${pal}, ${scheme}`, bad.length === 0, `${bad.length} texts below AA contrast`, '0', bad.slice(0, 8));
     }
     await context.close();
   }
@@ -1499,7 +1538,7 @@ async function checkShopFlow(ctx) { // M15
   const rows = [];
   for (const vp of Object.keys(VIEWPORTS)) {
     const row = (name, pass, value, limit) => rows.push({ viewport: `${vp} ${name}`, pass, value, limit });
-    const context = await ctx.browser.newContext(VIEWPORTS[vp]);
+    const context = await ctx.browser.newContext({ ...VIEWPORTS[vp], locale: 'pt-BR' }); // the order text and e-mail checked below are the pt-BR ones
     await context.addInitScript(() => { window.open = (url) => { sessionStorage.setItem('__m15_opened', url); return null; }; }); // survives the move to the order page
     const emails = await catchEmails(context);
     const page = await context.newPage();
@@ -1599,6 +1638,144 @@ async function checkShopFlow(ctx) { // M15
   return rows;
 }
 
+// M19: the shop's brand preview. From the open panel, niche + name + palette are
+// on screen within LIMITS.previewMs and 3 taps; the choice survives a reload and
+// every shop page; a logo shows in the header from the device (blob: URL) with no
+// network request, and a file over 1 MB is refused; "Other" logs the typed niche
+// in analytics; the panel's own text meets AA in every palette, light and dark;
+// the contact form sends one e-mail to the owner with the choices (when present).
+const PNG_1PX = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64');
+async function checkBrandPreview(ctx) { // M19
+  const cfg = ctx.config.brand;
+  if (!cfg) return [{ viewport: '-', pass: false, value: 'page has no brand config', limit: 'config' }];
+  const base = new URL(ctx.url);
+  const rows = [];
+  for (const vp of Object.keys(VIEWPORTS)) {
+    const row = (name, pass, value, limit, detail) => rows.push({ viewport: `${vp} ${name}`, pass, value, limit, detail });
+    const context = await ctx.browser.newContext({ ...VIEWPORTS[vp], locale: 'pt-BR', reducedMotion: 'reduce' });
+    await context.addInitScript(ANALYTICS_INIT);
+    const emails = await catchEmails(context);
+    const page = await context.newPage();
+    const errors = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+    await page.goto(new URL(cfg.home, base).href, { waitUntil: 'load' });
+    await page.waitForTimeout(300);
+
+    // 1. niche, name and palette, live
+    await page.click('[data-bp-open]');
+    await page.waitForSelector('#bp[open]');
+    const t0 = Date.now();
+    let taps = 0;
+    await page.click(`#bp label:has(input[name=niche][value="${cfg.niche}"])`); taps += 1;
+    await page.fill('#bp input[name=name]', cfg.name);
+    await page.click(`#bp label:has(input[name=pal][value="${cfg.palette}"])`); taps += 1;
+    const applied = await page.waitForFunction(({ name, palette }) => document.querySelector('.logo [data-brand]')?.textContent === name && document.documentElement.dataset.pal === palette,
+      { name: cfg.name, palette: cfg.palette }, { timeout: 3000 }).then(() => true, () => false);
+    const ms = Date.now() - t0;
+    row('name, niche, palette', applied && ms <= LIMITS.previewMs && taps <= 3, applied ? `on screen in ${ms} ms with ${taps} taps` : 'not applied within 3 s', `≤ ${LIMITS.previewMs} ms, ≤ 3 taps`);
+
+    // 2. the panel's own text, every palette of the niche, light and dark
+    const low = [];
+    for (const scheme of ['light', 'dark']) {
+      await page.emulateMedia({ colorScheme: scheme });
+      for (const pal of SHOP_PALETTES) {
+        await page.evaluate((p) => { document.documentElement.dataset.pal = p; }, pal);
+        await page.waitForTimeout(60);
+        for (const bad of await lowContrastTexts(page)) low.push(`${pal} ${scheme}: ${bad}`);
+      }
+    }
+    await page.emulateMedia({ colorScheme: 'light' });
+    await page.evaluate((p) => { document.documentElement.dataset.pal = p; }, cfg.palette);
+    row('panel contrast', low.length === 0, `${low.length} texts below AA with the panel open`, '0', low.slice(0, 8));
+
+    // 3. logo: shown from the device, nothing sent; a file over 1 MB is refused
+    const sent = [];
+    const onRequest = (r) => { if (!/^(blob|data):/.test(r.url())) sent.push(`${r.method()} ${r.url()}`); };
+    page.on('request', onRequest);
+    await page.setInputFiles('#bp input[name=logo]', { name: 'logo.png', mimeType: 'image/png', buffer: PNG_1PX });
+    const logoShown = await page.waitForFunction(() => /^blob:/.test(document.querySelector('.logo img')?.getAttribute('src') ?? ''), null, { timeout: 3000 }).then(() => true, () => false);
+    await page.waitForTimeout(500);
+    page.off('request', onRequest);
+    row('logo', logoShown && sent.length === 0, `${logoShown ? 'shown from a blob: URL' : 'not shown'}, ${sent.length} network requests`, 'shown, 0 requests', sent.slice(0, 4));
+    await page.setInputFiles('#bp input[name=logo]', { name: 'big.png', mimeType: 'image/png', buffer: Buffer.alloc(1024 * 1024 + 10) });
+    await page.waitForTimeout(300);
+    const refused = await page.evaluate(() => !document.querySelector('[data-bp-logo-error]').hidden);
+    row('logo over 1 MB', refused, refused ? 'refused with a message' : 'accepted', 'refused');
+
+    // 4. "Other": the typed niche reaches analytics (cleaned, only the allowed fields)
+    await page.click('#bp label:has(input[name=niche][value="outro"])');
+    await page.fill('#bp input[name=other]', cfg.other);
+    await page.press('#bp input[name=other]', 'Tab');
+    await page.waitForTimeout(200);
+    const events = (await page.evaluate(() => window.__beacons.map((b) => JSON.parse(b.body)))).filter((e) => e.type === 'niche');
+    const wanted = cfg.other.toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').slice(0, 20);
+    const logged = events.find((e) => String(e.target).includes(wanted));
+    const extra = events.flatMap((e) => Object.keys(e).filter((k) => !ANALYTICS_KEYS.includes(k)));
+    row('other niche logged', !!logged && extra.length === 0, logged ? `niche event "${logged.target}"` : `no niche event with "${wanted}" (${events.length} niche events)`, 'logged, allowed fields only');
+    await page.click(`#bp label:has(input[name=niche][value="${cfg.niche}"])`);
+    await page.click(`#bp label:has(input[name=pal][value="${cfg.palette}"])`);
+
+    // 5. contact: one e-mail to the owner with the choices, a copy to the visitor
+    if (cfg.contact) {
+      await page.click('[data-bp-talk]');
+      for (const [sel, value] of Object.entries(cfg.contact.fill)) await page.fill(sel, value);
+      await page.click(cfg.contact.submit);
+      await page.waitForTimeout(1500);
+      const toOwner = emails.filter((e) => e?.to_email === OWNER_EMAIL);
+      const toVisitor = emails.filter((e) => e?.to_email === cfg.contact.visitor);
+      const text = toOwner.map((e) => e.message).join('\n'); // the body: a subject line alone is not enough
+      const missing = [cfg.name, cfg.niche, cfg.palette, cfg.contact.message].filter((w) => !text.toLowerCase().includes(w.toLowerCase()));
+      const shown = await page.locator(cfg.contact.done).isVisible();
+      const after = [];
+      for (const pal of SHOP_PALETTES) {
+        await page.evaluate((p) => { document.documentElement.dataset.pal = p; }, pal);
+        await page.waitForTimeout(60);
+        for (const bad of await lowContrastTexts(page)) after.push(`${pal}: ${bad}`);
+      }
+      await page.evaluate((p) => { document.documentElement.dataset.pal = p; }, cfg.palette);
+      row('contact contrast', after.length === 0, `${after.length} texts below AA once sent`, '0', after.slice(0, 6));
+      row('contact e-mail', toOwner.length === 1 && toVisitor.length === 1 && missing.length === 0 && shown,
+        `${toOwner.length} to the owner, ${toVisitor.length} to the visitor${missing.length ? `, missing: ${missing.join(' | ')}` : ', choices present'}${shown ? ', confirmed on the page' : ', no confirmation'}`, '1 + 1, niche, palette, name, message');
+    }
+
+    // panel, logo and contact texts shown at run time all exist on the page (read before leaving it)
+    const untranslated = await page.evaluate(() => window.__i18n?.missing() ?? ['no window.__i18n']);
+    row('texts after the flow', untranslated.length === 0, `${untranslated.length} keys without text`, '0', untranslated.slice(0, 6));
+
+    // 6. kept after a reload and on the other pages
+    await page.keyboard.press('Escape');
+    const lost = [];
+    for (const rel of cfg.pages) {
+      await page.goto(new URL(rel, base).href, { waitUntil: 'load' });
+      await page.waitForTimeout(250);
+      const got = await page.evaluate(() => ({ name: document.querySelector('.logo [data-brand]')?.textContent, pal: document.documentElement.dataset.pal, logo: document.querySelector('.logo img')?.getAttribute('src') ?? '' }));
+      if (got.name !== cfg.name || got.pal !== cfg.palette || !got.logo.startsWith('blob:')) lost.push(`${rel}: ${got.name}, ${got.pal}, ${got.logo.slice(0, 20)}`);
+    }
+    row('kept on every page', lost.length === 0, `${cfg.pages.length - lost.length} of ${cfg.pages.length} pages keep name, palette and logo`, 'all', lost);
+    row('page errors', errors.length === 0, `${errors.length} errors`, '0', errors.slice(0, 4));
+    await context.close();
+
+    // 7. when EmailJS refuses, the visitor is told and nothing says "sent"
+    if (cfg.contact) {
+      const failing = await ctx.browser.newContext({ ...VIEWPORTS[vp], locale: 'pt-BR', reducedMotion: 'reduce' });
+      await catchEmails(failing, 400);
+      const fp = await failing.newPage();
+      await fp.goto(new URL(cfg.home, base).href, { waitUntil: 'load' });
+      await fp.click('[data-bp-open]');
+      await fp.click('[data-bp-talk]');
+      for (const [sel, value] of Object.entries(cfg.contact.fill)) await fp.fill(sel, value);
+      await fp.click(cfg.contact.submit);
+      await fp.waitForTimeout(1500);
+      const told = await fp.locator(cfg.contact.error).isVisible(), claimed = await fp.locator(cfg.contact.done).isVisible();
+      const wa = await fp.evaluate(() => [...document.querySelectorAll('#bp a[href], #bp [data-href]')].map((a) => a.getAttribute('href') ?? a.dataset.href).filter((h) => /wa\.me|whatsapp/i.test(h)));
+      row('no WhatsApp in the panel', wa.length === 0, `${wa.length} WhatsApp links`, '0 (the owner is reached by e-mail only)', wa);
+      row('contact failure', told && !claimed, `${told ? 'error shown' : 'no error'}${claimed ? ', says sent' : ''}`, 'error shown, not "sent"');
+      await failing.close();
+    }
+  }
+  return rows;
+}
+
 const CHECKS = {
   M1: ['Page height', checkPageHeight],
   M2: ['First project position', checkFirstProject],
@@ -1618,6 +1795,7 @@ const CHECKS = {
   M15: ['Shop flow', checkShopFlow],
   M17: ['Contact e-mail', checkContactEmail],
   M18: ['Shop motion', checkShopMotion],
+  M19: ['Shop brand preview', checkBrandPreview],
 };
 
 // ---------------------------------------------------------------- runner

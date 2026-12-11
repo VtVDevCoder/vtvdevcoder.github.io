@@ -4,6 +4,8 @@ Good ideas postponed, with the reason. Each one gets its own design pass (proble
 
 ## Demo online shop (next stage, after the story player ships)
 
+**Built** (2026-12-10, `/shop/`, design in `docs/design.md`). Kept here for the record.
+
 Added 2026-12-10 by the owner. Postponed because the story player is unfinished; the owner set this as the next stage.
 
 **What it does:** a portfolio demo of a professional niche online store (one segment, e.g. clothing; not a catch-all
@@ -39,3 +41,46 @@ same measured approach as the rest of the site (Lighthouse, M5–M8, analytics M
   a change to M9, no personal data.
 - About story: fictional brand or tied to the owner's story.
 - SEO metrics and thresholds (e.g. Lighthouse SEO score, structured data per product, sitemap, one URL per product).
+
+## Booking as a subscription platform (the "north")
+
+Added 2026-12-11 by the owner as a long-term direction, explicitly not for now.
+
+**What it would be:** the booking demo turned into one platform that many businesses subscribe to, each with its own
+page, agenda and brand.
+
+**Why postponed:** it is a different business: server, accounts, billing, support and uptime cost money and time
+before any client exists. First the static demo in the portfolio, then sell it to 2–3 real clients; only with them
+paying does the platform make sense. Finish line that says the demo worked: real clients using it.
+
+## Digital menu with WhatsApp ordering — QUEUED right after the booking demo
+
+Added 2026-12-11 by the owner: "faça o plano, não precisa criar nada; quando terminar o agendamento, me lembre do
+cardápio". Plan only; no code until the booking demo ships. **Reminder rule:** when the booking demo is released, the
+next message to the owner opens with this project before anything else is started.
+
+**Problem:** small food businesses (restaurant, snack bar, pizzeria, açaí shop, bakery/confectionery) take orders by
+WhatsApp with a PDF or photo menu: prices are out of date, customers ask the same questions, orders arrive incomplete
+(no address, no size, no payment method) and staff copy them by hand.
+
+**What it does:** a portfolio demo of a phone-first digital menu: categories, items with photo, price and options
+(size, extras, "no onion" notes), a bag, and an order that goes to WhatsApp complete (items, options, total, delivery
+or pickup, address, payment, change for cash). Open/closed by opening hours. Same "see it with your brand" trigger as
+the booking demo: pick the niche, type the name, ready-made palettes, no login, then "I want this for my business".
+
+**Reuses:** the booking engine's niche presets and brand preview; the shop's cart, WhatsApp order message, order
+e-mail (`assets/portfolio-email.js`) and M15-style flow checks.
+
+**Niche presets to consider:** burger/snack bar, pizzeria (half-and-half pizza is the classic hard case), açaí
+(build-your-own with paid toppings), bakery/confectionery (orders for a date), restaurant lunch plate (dish of the day).
+
+**Screens (draft):** menu home with categories and search; item sheet with options; bag; checkout (delivery/pickup,
+address with postcode lookup, payment, change); order sent; "closed now, opens at…" state.
+
+**Metrics to define in its design pass (each with a negative control):** order message carries every item, option
+and the total; item with required option cannot be added without it; closed hours block ordering; menu first view
+loads fast on a phone (Lighthouse mobile ≥ 90); brand preview applies in ≤ 1 s; "I want this" clicks per visit in
+analytics.
+
+**Open decisions (ask in its design pass):** which niches in v1; delivery fee by distance, by neighbourhood or flat;
+show "most ordered"; photos source (Pexels, as the shop).

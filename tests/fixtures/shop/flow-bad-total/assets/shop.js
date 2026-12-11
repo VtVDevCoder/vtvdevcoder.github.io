@@ -20,9 +20,91 @@
   const write = (key, value) => { try { STORE.setItem(`sl_${key}`, JSON.stringify(value)); } catch { /* storage full or blocked */ } };
   const drop = (key) => { try { STORE.removeItem(`sl_${key}`); } catch { /* blocked */ } };
 
+  // ---- language: saved choice (shared with the rest of the portfolio), else the
+  // browser's first supported language, else English; the head script already
+  // decided it (html[data-lang]). Each page carries its own strings (#i18n):
+  // {t: {key: [pt, en, es]}, brands: {niche: name}, logos, title}.
+  const root = document.documentElement;
+  const LANGS = ['pt', 'en', 'es'];
+  const HTML_LANG = { pt: 'pt-BR', en: 'en', es: 'es' };
+  const I18N = (() => { try { return JSON.parse($('#i18n').textContent); } catch { return { t: {}, brands: {}, logos: {} }; } })();
+  const lang = LANGS.includes(root.dataset.lang) ? root.dataset.lang : 'pt';
+  const L = LANGS.indexOf(lang);
+  const brandPreview = () => read('brand', null);
+  const niche = () => root.dataset.niche || 'roupas';
+  const brandName = () => brandPreview()?.name?.trim() || I18N.brands[niche()] || 'Sal & Linho';
+  const fmt = (s, vars = {}) => s.replace(/\{(\w+)\}/g, (m, k) => (k === 'brand' ? brandName() : vars[k] ?? m));
+  const unknown = new Set(); // keys asked for at run time that the page does not carry (read by M10/M19)
+  const t = (key, vars) => { const v = I18N.t[key]; if (!v) unknown.add(key); return v ? fmt(v[L] ?? v[0], vars) : key; };
+
+  function applyTexts(scope = document, onlyBrand = false) {
+    const pick = (k) => !onlyBrand || I18N.t[k]?.[L]?.includes('{brand}');
+    $$('[data-i18n]', scope).forEach((el) => { if (pick(el.dataset.i18n)) el.textContent = t(el.dataset.i18n, { amount: el.dataset.amount }); });
+    $$('[data-i18n-html]', scope).forEach((el) => { if (pick(el.dataset.i18nHtml)) el.innerHTML = t(el.dataset.i18nHtml); });
+    $$('[data-i18n-attr]', scope).forEach((el) => el.dataset.i18nAttr.split(';').forEach((pair) => {
+      const i = pair.indexOf(':'); if (pick(pair.slice(i + 1))) el.setAttribute(pair.slice(0, i), t(pair.slice(i + 1)));
+    }));
+    $$('[data-brand]', scope).forEach((el) => { el.textContent = brandName(); });
+  }
+  // The visitor's own texts (brand preview) win over the store's.
+  function applyOwnTexts() {
+    const b = brandPreview();
+    $$('[data-headline]').forEach((el) => { el.textContent = b?.headline?.trim() || t(el.dataset.i18n); });
+    $$('[data-about]').forEach((el) => { el.textContent = b?.about?.trim() || t(el.dataset.i18n); });
+    document.title = I18N.title ? `${t(I18N.title)} | ${brandName()}` : `${brandName()} · ${t(`${niche()}:n.tagline`)}`;
+  }
+  function applyLanguage() {
+    root.lang = HTML_LANG[lang];
+    const otherNiche = root.dataset.niche !== root.dataset.pageNiche;
+    if (lang !== 'pt' || brandPreview() || otherNiche) applyTexts();
+    if (otherNiche && !brandPreview()?.logo) $$('[data-logo]').forEach((img) => { img.src = I18N.logos[niche()] ?? img.src; });
+    applyOwnTexts();
+    const select = $('#lang');
+    if (select) select.value = lang;
+  }
+  $('#lang')?.addEventListener('change', (e) => {
+    if (!LANGS.includes(e.target.value)) return;
+    try { localStorage.setItem('lang', e.target.value); } catch { /* private mode */ }
+    location.reload(); // every text, including the ones built from storage, comes back in the new language
+  });
+  // Read by scripts/check-site.mjs (M10): keys used on the page without all three languages.
+  window.__i18n = {
+    missing: () => {
+      const keys = new Set();
+      $$('[data-i18n]').forEach((el) => keys.add(el.dataset.i18n));
+      $$('[data-i18n-html]').forEach((el) => keys.add(el.dataset.i18nHtml));
+      $$('[data-i18n-attr]').forEach((el) => el.dataset.i18nAttr.split(';').forEach((p) => keys.add(p.slice(p.indexOf(':') + 1))));
+      return [...keys].flatMap((k) => LANGS.filter((l, i) => !I18N.t[k]?.[i]).map((l) => `${l}:${k}`)).concat([...unknown].map((k) => `run time:${k}`));
+    },
+  };
+
+  // ---- theme: the system setting until the visitor uses the toggle (saved under the
+  // same key as the rest of the portfolio; the head script applies it before paint)
+  const darkMedia = matchMedia('(prefers-color-scheme: dark)');
+  const isDark = () => (root.dataset.theme ? root.dataset.theme === 'dark' : darkMedia.matches);
+  const themeBtn = $('#theme');
+  const labelTheme = () => {
+    if (!themeBtn) return;
+    themeBtn.setAttribute('aria-label', t(isDark() ? 'ui.toLight' : 'ui.toDark'));
+    themeBtn.setAttribute('aria-pressed', String(isDark()));
+  };
+  themeBtn?.addEventListener('click', () => {
+    root.dataset.theme = isDark() ? 'light' : 'dark';
+    try { localStorage.setItem('theme', root.dataset.theme); } catch { /* private mode: lasts this page */ }
+    labelTheme();
+  });
+  darkMedia.addEventListener('change', labelTheme);
+
   const catalogEl = $('#catalog');
   const CATALOG = catalogEl ? JSON.parse(catalogEl.textContent) : { colors: {}, products: [] };
   const product = (slug) => CATALOG.products.find((p) => p.s === slug);
+  const pname = (p) => (I18N.t[`p:${p.s}:name`] ? t(`p:${p.s}:name`) : p.n);
+  const colorLabel = (k) => (I18N.t[`col:${k}`] ? t(`col:${k}`) : CATALOG.colors[k] ?? k);
+  const sizeLabel = (s) => (I18N.t[`size.${s}`] ? t(`size.${s}`) : s);
+
+  applyLanguage();
+  labelTheme();
+  root.classList.remove('i18n-wait');
 
   // ---- cart: [{slug, color, size, qty}]
   const cart = () => read('cart', []);
@@ -43,7 +125,7 @@
     const f = favs().length;
     $$('[data-fav-count]').forEach((b) => { b.textContent = f; b.hidden = f === 0; });
     const profile = read('profile', null);
-    $$('[data-account-link]').forEach((a) => a.setAttribute('aria-label', profile ? `Minha conta (${profile.name})` : 'Minha conta'));
+    $$('[data-account-link]').forEach((a) => a.setAttribute('aria-label', profile ? t('js.accountOf', { name: profile.name }) : t('ico.account')));
   }
 
   const still = matchMedia('(prefers-reduced-motion: reduce)');
@@ -109,9 +191,8 @@
         // Photos show one colour only, so they stay as they are; drawings change colour.
         if (e.target.dataset.img) {
           img.src = e.target.dataset.img;
-          img.alt = img.alt.replace(/cor .*/, `cor ${e.target.dataset.name}`);
         }
-        $('[data-color-name]').textContent = e.target.dataset.name;
+        $('[data-color-name]').textContent = colorLabel(e.target.value);
       }
       if (e.target.name === 'size') $('[data-size-error]').hidden = true;
     });
@@ -128,21 +209,21 @@
         return;
       }
       addToCart({ slug, color: data.get('color'), size: data.get('size'), qty: Math.max(1, Math.min(10, Number(data.get('qty')) || 1)), price });
-      toast('Adicionado à sacola');
+      toast(t('js.added'));
       const add = $('[data-add]', form); // the button answers at once: tick, then back to normal
-      clearTimeout(add._t); add.classList.add('added'); add.textContent = '✓ Adicionado';
-      add._t = setTimeout(() => { add.classList.remove('added'); add.textContent = 'Adicionar à sacola'; }, 1600);
+      clearTimeout(add._t); add.classList.add('added'); add.textContent = t('js.addedBtn');
+      add._t = setTimeout(() => { add.classList.remove('added'); add.textContent = t('pdp.add'); }, 1600);
       flyToBag(img); popBadges('[data-cart-count]');
     });
   }
   $$('[data-fav]').forEach((b) => {
     const slug = b.dataset.fav;
-    const sync = () => { const on = favs().includes(slug); b.setAttribute('aria-pressed', String(on)); b.setAttribute('aria-label', on ? 'Remover dos favoritos' : 'Salvar nos favoritos'); };
+    const sync = () => { const on = favs().includes(slug); b.setAttribute('aria-pressed', String(on)); b.setAttribute('aria-label', t(on ? 'js.favRemove' : 'js.favAdd')); };
     sync();
     b.addEventListener('click', () => {
       const list = favs();
       write('favs', list.includes(slug) ? list.filter((s) => s !== slug) : [...list, slug]);
-      sync(); updateBadges(); toast(favs().includes(slug) ? 'Salvo nos favoritos' : 'Removido dos favoritos');
+      sync(); updateBadges(); toast(t(favs().includes(slug) ? 'js.favOn' : 'js.favOff'));
       b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop'); popBadges('[data-fav-count]');
     });
   });
@@ -179,7 +260,7 @@
   }
 
   // ---- card markup for pages rendered from storage
-  const cardHtml = (p) => `<article class="card" data-slug="${p.s}"><a href="${BASE}p/${p.s}/"><img src="${p.i}" srcset="${p.t} 300w, ${p.i} 600w" sizes="(max-width: 600px) 50vw, (max-width: 900px) 33vw, 300px" alt="${esc(p.n)}" width="600" height="750" loading="lazy"><h3>${esc(p.n)}</h3></a><span class="price">${p.k ? `<s>${brl(p.k)}</s> ` : ''}<b>${brl(p.p)}</b></span></article>`;
+  const cardHtml = (p) => `<article class="card" data-slug="${p.s}" data-i18n-live><a href="${BASE}p/${p.s}/"><img src="${p.i}" srcset="${p.t} 300w, ${p.i} 600w" sizes="(max-width: 600px) 50vw, (max-width: 900px) 33vw, 300px" alt="${esc(pname(p))}" width="600" height="750" loading="lazy"><h3>${esc(pname(p))}</h3></a><span class="price" translate="no">${p.k ? `<s>${brl(p.k)}</s> ` : ''}<b>${brl(p.p)}</b></span></article>`;
 
   // ---- search
   const results = $('[data-search-results]');
@@ -188,9 +269,9 @@
     const input = $('[data-search-input]'); input.value = q;
     const norm = (s) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
     const words = norm(q).split(/\s+/).filter(Boolean);
-    const found = CATALOG.products.filter((p) => words.every((w) => norm(`${p.n} ${p.c} ${p.cl.map((k) => CATALOG.colors[k]).join(' ')}`).includes(w)));
+    const found = CATALOG.products.filter((p) => (p.v ?? 'roupas') === niche() && words.every((w) => norm(`${p.n} ${pname(p)} ${p.c} ${p.cl.map((k) => `${CATALOG.colors[k]} ${colorLabel(k)}`).join(' ')}`).includes(w)));
     results.innerHTML = found.map(cardHtml).join('');
-    $('[data-search-status]').textContent = q ? `${found.length} resultado${found.length === 1 ? '' : 's'} para “${q}”` : `${found.length} produtos`;
+    $('[data-search-status]').dataset.i18nLive = ''; $('[data-search-status]').textContent = q ? t(found.length === 1 ? 'js.results1' : 'js.resultsN', { n: found.length, q }) : t('js.productsN', { n: found.length });
   }
 
   // ---- cart page
@@ -201,10 +282,10 @@
     $('[data-cart-empty]').hidden = items.length > 0;
     linesEl.innerHTML = items.map((i, n) => {
       const p = product(i.slug); if (!p) return '';
-      return `<div class="line" data-line="${n}"><a href="${BASE}p/${p.s}/"><img src="${p.im[i.color] ?? p.i}" alt="${esc(p.n)}" width="96" height="120"></a>
-<div><h3><a href="${BASE}p/${p.s}/">${esc(p.n)}</a></h3><p>Cor: ${esc(CATALOG.colors[i.color] ?? i.color)} · Tamanho: ${esc(i.size)}</p><p>${brl(p.p)} cada</p></div>
-<div class="end"><div class="qty"><button type="button" data-line-step="-1" aria-label="Diminuir quantidade de ${esc(p.n)}">−</button><input type="number" min="0" max="10" value="${i.qty}" aria-label="Quantidade de ${esc(p.n)}" data-line-qty><button type="button" data-line-step="1" aria-label="Aumentar quantidade de ${esc(p.n)}">+</button></div>
-<b data-line-total>${brl(p.p * i.qty)}</b><button class="link" type="button" data-remove>Remover</button></div></div>`;
+      return `<div class="line" data-line="${n}" data-i18n-live><a href="${BASE}p/${p.s}/"><img src="${p.im[i.color] ?? p.i}" alt="${esc(pname(p))}" width="96" height="120"></a>
+<div><h3><a href="${BASE}p/${p.s}/">${esc(pname(p))}</a></h3><p>${esc(t('js.lineColor', { color: colorLabel(i.color), size: sizeLabel(i.size) }))}</p><p translate="no">${esc(t('js.each', { price: brl(p.p) }))}</p></div>
+<div class="end"><div class="qty"><button type="button" data-line-step="-1" aria-label="${esc(t('js.lessOf', { name: pname(p) }))}">−</button><input type="number" min="0" max="10" value="${i.qty}" aria-label="${esc(t('js.qtyOf', { name: pname(p) }))}" data-line-qty><button type="button" data-line-step="1" aria-label="${esc(t('js.moreOf', { name: pname(p) }))}">+</button></div>
+<b data-line-total translate="no">${brl(p.p * i.qty)}</b><button class="link" type="button" data-remove>${esc(t('js.remove'))}</button></div></div>`;
     }).join('');
     $('[data-subtotal]').textContent = brl(subtotalOf(items));
   }
@@ -240,9 +321,9 @@
       const d = checkout.elements.delivery.value; const sub = subtotalOf(items); const ship = shippingOf(sub, d);
       $('[data-address]').hidden = d === 'pickup';
       $$('[data-address] input').forEach((i) => { i.disabled = d === 'pickup'; });
-      $('[data-summary-lines]').innerHTML = items.map((i) => { const p = product(i.slug); return p ? `<p class="sline"><span>${i.qty}× ${esc(p.n)} (${esc(i.size)}, ${esc(CATALOG.colors[i.color] ?? i.color)})</span><span>${brl(p.p * i.qty)}</span></p>` : ''; }).join('');
+      $('[data-summary-lines]').innerHTML = items.map((i) => { const p = product(i.slug); return p ? `<p class="sline" data-i18n-live><span>${i.qty}× ${esc(pname(p))} (${esc(sizeLabel(i.size))}, ${esc(colorLabel(i.color))})</span><span translate="no">${brl(p.p * i.qty)}</span></p>` : ''; }).join('');
       $('[data-subtotal]').textContent = brl(sub);
-      $('[data-shipping]').textContent = ship ? brl(ship) : 'Grátis';
+      $('[data-shipping]').textContent = ship ? brl(ship) : t('js.free');
       $('[data-total]').textContent = brl(sub + ship);
       return { sub, ship, d };
     };
@@ -272,7 +353,7 @@
       write('cart', []);
       window.open(link, '_blank', 'noopener');
       if (f.email) {
-        const btn = $('[type=submit]', checkout); btn.disabled = true; btn.textContent = 'Enviando a confirmação…';
+        const btn = $('[type=submit]', checkout); btn.disabled = true; btn.textContent = t('js.sending');
         const sent = await Promise.race([sendOrderEmail({ id, f, items, sub, ship, d, address }), new Promise((r) => setTimeout(() => r(false), 8000))]);
         write('orders', read('orders', []).map((o) => (o.id === id ? { ...o, email: f.email, emailSent: sent } : o)));
       }
@@ -285,17 +366,18 @@
     const mail = window.portfolioEmail;
     if (!mail) return Promise.resolve(false);
     const e = mail.esc, ACCENT = '#9a4a2b', td = 'padding:8px 0;border-bottom:1px solid #eee';
-    const rows = items.map((i) => { const p = product(i.slug); return p ? `<tr><td style="${td}">${i.qty}× ${e(p.n)}<br><small style="color:#666">tam. ${e(i.size)} · cor ${e(CATALOG.colors[i.color] ?? i.color)}</small></td><td style="${td};text-align:right;white-space:nowrap">${brl(p.p * i.qty)}</td></tr>` : ''; }).join('');
+    const rows = items.map((i) => { const p = product(i.slug); return p ? `<tr><td style="${td}">${i.qty}× ${e(pname(p))}<br><small style="color:#666">${e(t('js.mailLine', { size: sizeLabel(i.size), color: colorLabel(i.color) }))}</small></td><td style="${td};text-align:right;white-space:nowrap">${brl(p.p * i.qty)}</td></tr>` : ''; }).join('');
     const sum = (label, value, bold) => `<tr><td style="padding:4px 0${bold ? ';font-weight:700' : ''}">${label}</td><td style="padding:4px 0;text-align:right${bold ? ';font-weight:700' : ''}">${value}</td></tr>`;
+    const brand = brandName();
     return mail.send({
-      to: f.email, fromName: 'Sal & Linho', lang: 'pt', project: 'A Sal & Linho', color: ACCENT,
-      subject: `Recebemos seu pedido ${id} · Sal & Linho (demonstração)`,
-      header: `<div style="background:#f6f2ea;padding:24px 32px;border-radius:16px 16px 0 0;border:1px solid #eee;border-bottom:0"><span style="font:700 24px Georgia,serif;color:#1f1d1a">Sal &amp; Linho</span><span style="display:block;color:${ACCENT};font-size:13px;margin-top:2px">Roupas de linho para o verão</span></div>`,
-      body: `<p>Olá, ${e(f.name.split(' ')[0])}!</p>
-<p>Recebemos seu pedido <b>${id}</b>. Ele também foi montado no WhatsApp para você confirmar com a loja.</p>
+      to: f.email, fromName: brand, lang, project: t('js.mailProject'), color: ACCENT,
+      subject: t('js.mailSubject', { id }),
+      header: `<div style="background:#f6f2ea;padding:24px 32px;border-radius:16px 16px 0 0;border:1px solid #eee;border-bottom:0"><span style="font:700 24px Georgia,serif;color:#1f1d1a">${e(brand)}</span><span style="display:block;color:${ACCENT};font-size:13px;margin-top:2px">${e(t(`${niche()}:n.tagline`))}</span></div>`,
+      body: `<p>${e(t('js.mailHello', { name: f.name.split(' ')[0] }))}</p>
+<p>${t('js.mailBody', { id: `<b>${e(id)}</b>` })}</p>
 <table style="width:100%;border-collapse:collapse;font-size:15px;margin:16px 0">${rows}
-${sum('Subtotal', brl(sub))}${sum(`Frete (${DELIVERY_NAMES[d]})`, ship ? brl(ship) : 'grátis')}${sum('Total', brl(sub + ship), true)}</table>
-<p style="font-size:14px;color:#555;margin:0">Entrega: ${e(address)}<br>Pagamento: ${e(f.payment)}</p>`,
+${sum(e(t('cart.subtotal')), brl(sub))}${sum(`${e(t('cart.shipping'))} (${e(t(`js.deliv.${d}`))})`, ship ? brl(ship) : e(t('js.free')))}${sum(e(t('co.total')), brl(sub + ship), true)}</table>
+<p style="font-size:14px;color:#555;margin:0">${e(t('js.mailDelivery'))}: ${e(address)}<br>${e(t('js.mailPayment'))}: ${e(f.payment)}</p>`,
     }).then(() => true, () => false);
   }
 
@@ -307,10 +389,10 @@ ${sum('Subtotal', brl(sub))}${sum(`Frete (${DELIVERY_NAMES[d]})`, ship ? brl(shi
     orderEl.hidden = !order; $('[data-order-missing]').hidden = !!order;
     if (order) {
       $('[data-order-id]').textContent = order.id; $('[data-wa-link]').href = order.link; $('[data-wa-text]').textContent = order.text;
-      const status = $('[data-email-status]');
+      const status = $('[data-email-status]'); status.dataset.i18nLive = '';
       if (order.email) {
         status.hidden = false;
-        status.textContent = order.emailSent ? `Enviamos a confirmação para ${order.email}. Confira também o spam.` : `Não conseguimos enviar o e-mail para ${order.email} agora; o pedido continua salvo aqui e no WhatsApp.`;
+        status.textContent = t(order.emailSent ? 'js.emailSent' : 'js.emailFail', { email: order.email });
       }
     }
   }
@@ -336,7 +418,7 @@ ${sum('Subtotal', brl(sub))}${sum(`Frete (${DELIVERY_NAMES[d]})`, ship ? brl(shi
       $('[data-profile-name]').textContent = profile.name; $('[data-profile-email]').textContent = profile.email;
       const orders = read('orders', []);
       $('[data-orders-empty]').hidden = orders.length > 0;
-      $('[data-orders]').innerHTML = orders.map((o) => `<div class="order" data-order-row="${o.id}"><p><b>${o.id}</b> · ${new Date(o.date).toLocaleDateString('pt-BR')} · ${brl(o.total)}</p><p class="muted">${o.items.map((i) => `${i.qty}× ${esc(product(i.slug)?.n ?? i.slug)}`).join(', ')}</p><p><a class="link" href="${o.link}" target="_blank" rel="noopener">Reenviar no WhatsApp</a></p></div>`).join('');
+      $('[data-orders]').innerHTML = orders.map((o) => `<div class="order" data-order-row="${o.id}" data-i18n-live><p translate="no"><b>${o.id}</b> · ${new Date(o.date).toLocaleDateString(HTML_LANG[lang])} · ${brl(o.total)}</p><p class="muted">${o.items.map((i) => `${i.qty}× ${esc(product(i.slug) ? pname(product(i.slug)) : i.slug)}`).join(', ')}</p><p><a class="link" href="${o.link}" target="_blank" rel="noopener">${esc(t('js.resend'))}</a></p></div>`).join('');
       $('[data-fav-total]').textContent = favs().length;
     }
     $('[data-logout]')?.addEventListener('click', () => { drop('profile'); location.reload(); });
@@ -350,10 +432,132 @@ ${sum('Subtotal', brl(sub))}${sum(`Frete (${DELIVERY_NAMES[d]})`, ship ? brl(shi
     $('[data-fav-empty]').hidden = list.length > 0;
   }
 
+  // ---- brand preview ("see it with your brand"): niche, name, palette, logo and
+  // three texts, applied at once on every page and kept on this device only. The
+  // logo is stored in IndexedDB and shown from a local blob: URL; it is never sent.
+  const LOGO_MAX = 1024 * 1024;
+  const LOGO_TYPES = ['image/png', 'image/jpeg', 'image/webp', 'image/svg+xml'];
+  const openDb = () => new Promise((resolve, reject) => {
+    const req = indexedDB.open('sl', 1);
+    req.onupgradeneeded = () => req.result.createObjectStore('files');
+    req.onsuccess = () => resolve(req.result); req.onerror = () => reject(req.error);
+  });
+  const files = async (mode, fn) => { const db = await openDb(); return new Promise((resolve, reject) => { const tr = db.transaction('files', mode); const req = fn(tr.objectStore('files')); tr.oncomplete = () => resolve(req.result); tr.onerror = () => reject(tr.error); }); };
+  let logoSrc = null;
+  async function applyLogo() {
+    const blob = brandPreview()?.logo ? await files('readonly', (st) => st.get('logo')).catch(() => null) : null;
+    if (logoSrc) URL.revokeObjectURL(logoSrc);
+    logoSrc = blob instanceof Blob ? URL.createObjectURL(blob) : null;
+    $$('[data-logo]').forEach((img) => { img.src = logoSrc ?? I18N.logos[niche()] ?? img.src; });
+    const prev = $('[data-bp-logo-preview]');
+    if (prev) { prev.hidden = !logoSrc; if (logoSrc) prev.src = logoSrc; }
+    const rm = $('[data-bp-logo-remove]'); if (rm) rm.hidden = !logoSrc;
+  }
+  function applyBrand() {
+    const b = brandPreview();
+    if (b) { root.dataset.niche = b.niche === 'semijoias' ? 'semijoias' : 'roupas'; root.dataset.pal = b.pal; }
+    applyTexts(document, true);
+    $$('[data-brand]').forEach((el) => { el.textContent = brandName(); });
+    applyOwnTexts();
+    applyLogo(); // the niche's own logo, or the visitor's
+  }
+  if (brandPreview()?.logo) applyLogo();
+
+  const panel = $('#bp');
+  const panelForm = $('[data-bp-form]');
+  if (panel && panelForm) {
+    const els = panelForm.elements;
+    const pageNiche = root.dataset.niche;
+    const palsOf = (n) => $$(`.pal[data-pal-for="${n}"] input`, panelForm).map((i) => i.value);
+    const showPals = (n) => $$('.pal', panelForm).forEach((l) => { l.hidden = l.dataset.palFor !== n; });
+    const track = (target) => window.__analytics?.track('niche', target);
+    function fill() {
+      const b = brandPreview() ?? {};
+      const n = b.niche ?? pageNiche;
+      els.niche.value = n; showPals(n);
+      els.pal.value = b.pal ?? root.dataset.pal;
+      for (const k of ['name', 'other', 'headline', 'about']) els[k].value = b[k] ?? '';
+      $('[data-bp-other]').hidden = n !== 'outro';
+    }
+    function save() {
+      const old = brandPreview() ?? {};
+      const n = els.niche.value || pageNiche;
+      let pal = els.pal.value;
+      if (!palsOf(n).includes(pal)) { pal = palsOf(n)[0]; els.pal.value = pal; }
+      showPals(n);
+      $('[data-bp-other]').hidden = n !== 'outro';
+      write('brand', { niche: n, pal, name: els.name.value.trim(), other: els.other.value.trim(), headline: els.headline.value.trim(), about: els.about.value.trim(), logo: !!old.logo });
+      applyBrand();
+      $('[data-bp-saved]').textContent = t('bp.saved');
+    }
+    $$('[data-bp-open]').forEach((btn) => btn.addEventListener('click', () => { fill(); panel.showModal(); }));
+    panel.addEventListener('click', (e) => { if (e.target === panel) panel.close(); }); // a click on the backdrop
+    panelForm.addEventListener('input', (e) => { if (e.target.type !== 'file') save(); });
+    panelForm.addEventListener('change', (e) => {
+      if (e.target.name === 'niche') track(e.target.value);
+      if (e.target.name === 'other' && e.target.value.trim()) track(`outro-${e.target.value.trim()}`);
+    });
+    els.logo.addEventListener('change', async () => {
+      const file = els.logo.files[0]; const err = $('[data-bp-logo-error]');
+      err.hidden = true;
+      if (!file) return;
+      if (!LOGO_TYPES.includes(file.type)) { err.textContent = t('bp.logoType'); err.hidden = false; els.logo.value = ''; return; }
+      if (file.size > LOGO_MAX) { err.textContent = t('bp.logoBig'); err.hidden = false; els.logo.value = ''; return; }
+      try { await files('readwrite', (st) => st.put(file, 'logo')); } catch { return; }
+      save(); write('brand', { ...brandPreview(), logo: true });
+      els.logo.value = '';
+      applyLogo();
+    });
+    $('[data-bp-logo-remove]').addEventListener('click', async () => {
+      await files('readwrite', (st) => st.delete('logo')).catch(() => {});
+      write('brand', { ...(brandPreview() ?? {}), logo: false });
+      applyLogo();
+    });
+    // "Talk to Aegon": the owner gets the visitor's shop (niche, palette, name, texts)
+    // and message, the visitor a copy. Only e-mail: no WhatsApp link to the owner.
+    const talk = $('[data-bp-talk]'), box = $('[data-bc]');
+    talk.addEventListener('click', () => { box.hidden = false; talk.setAttribute('aria-expanded', 'true'); $('#bc-name').focus(); });
+    $('[data-bc-send]').addEventListener('click', async () => {
+      const mail = window.portfolioEmail;
+      const name = els.bcName.value.trim(), email = els.bcEmail.value.trim(), msg = els.bcMsg.value.trim();
+      const bad = [els.bcName, els.bcEmail].filter((i) => !i.value.trim() || !i.checkValidity());
+      [els.bcName, els.bcEmail].forEach((i) => i.toggleAttribute('aria-invalid', bad.includes(i)));
+      $('[data-bc-fix]').hidden = !bad.length;
+      if (bad.length) { bad[0].focus(); return; }
+      if (!mail) return;
+      save();
+      const b = brandPreview(), e = mail.esc, send = $('[data-bc-send]');
+      const nicheLabel = `${t(`bp.n.${b.niche}`)}${b.niche === 'outro' && b.other ? `: ${b.other}` : ''}`;
+      const rows = [['bc.rowNiche', `${nicheLabel} (${b.niche})`], ['bc.rowName', b.name || brandName()], ['bc.rowPal', `${t(`pal.${b.pal}`)} (${b.pal})`],
+        ['bc.rowHeadline', b.headline || '—'], ['bc.rowAbout', b.about || '—'], ['bc.rowLogo', b.logo ? t('bc.logoYes') : '—']];
+      const table = (list) => `<table style="width:100%;border-collapse:collapse;font-size:15px;margin:12px 0">${list.map(([k, v]) => `<tr><td style="padding:6px 12px 6px 0;color:#666;white-space:nowrap;vertical-align:top">${e(t(k))}</td><td style="padding:6px 0">${e(v)}</td></tr>`).join('')}</table>`;
+      send.disabled = true; send.textContent = t('bc.sending');
+      $('[data-bc-done]').hidden = true; $('[data-bc-fail]').hidden = true;
+      const toOwner = mail.send({
+        to: mail.owner.email, fromName: `${name} · ${t('bp.title')}`, lang: 'pt', project: t('bc.project'), color: '#7a5a12', replyTo: email, bcc: '',
+        subject: `Prévia de loja: ${b.name || brandName()} (${b.niche}, ${b.pal}) · ${name}`,
+        body: `<p><b>${e(name)}</b> &lt;${e(email)}&gt; (${lang}) montou uma loja na prévia e quer conversar.</p>${table([...rows, ['bc.rowMsg', msg || '—']])}<p style="font-size:13px;color:#666">${e(location.href)}</p>`,
+      });
+      const toVisitor = mail.send({
+        to: email, fromName: mail.owner.name, lang, project: t('bc.project'), color: '#7a5a12', bcc: '',
+        subject: t('bc.copySubject'),
+        body: `<p>${e(t('bc.copyHello', { name: name.split(' ')[0] }))}</p>${table([...rows, ['bc.rowMsg', msg || '—']])}<p>${e(t('bc.copyReply'))}</p>`,
+      });
+      const ok = await Promise.all([toOwner, toVisitor]).then(() => true, () => false);
+      send.disabled = false; send.textContent = t('bc.send');
+      $(ok ? '[data-bc-done]' : '[data-bc-fail]').hidden = false;
+    });
+    $('[data-bp-reset]').addEventListener('click', async () => {
+      drop('brand');
+      await files('readwrite', (st) => st.delete('logo')).catch(() => {});
+      location.reload();
+    });
+  }
+
   // ---- newsletter (demo: nothing is sent)
   $$('[data-newsletter]').forEach((f) => f.addEventListener('submit', (e) => {
     e.preventDefault();
-    $('.msg', f).textContent = 'Pronto! (demonstração: nenhum e-mail é enviado)';
+    $('.msg', f).textContent = t('js.newsDone');
     f.reset();
   }));
 
