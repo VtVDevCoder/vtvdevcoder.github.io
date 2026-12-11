@@ -46,6 +46,7 @@ Phase: **plan** — release 2.5.0 live. Next project registered: booking demo fo
 - 2026-12-10: release 2.4.1 live (PR #10, new 404) and 2.5.0 live (PR #11). M16–M18 pass against the live site; CI now runs M16–M18.
 
 ## Waiting on the owner
+- Answers on the brand preview (`docs/design.md`, Brand preview): order, shop niches, text editing, contact form, button name. No WhatsApp link to the owner until the new number exists.
 - EmailJS template: Content must be `{{{message}}}` (three braces) or the e-mail arrives as raw HTML; then place one real test order and one OutCortex message.
 - Compare dark relief +0.18 (default) with +0.20 live (`?relevo=20`), then remove the TEMP switch in `index.html` and `404.html`.
 - Apps Script: paste the new `Code.gs`, run `setup()`, deploy a new version; the collector answered `error` on 2026-12-10.

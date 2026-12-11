@@ -223,3 +223,19 @@ Static, zero cost, data on the visitor's device, like the shop.
 (this project only or also the shop), metrics with negative controls (booking flow, slot conflicts, preview speed,
 "I want this" clicks per visit in analytics).
 
+## Brand preview for every demo (proposed by the owner 2026-12-11, scope pending answers)
+
+**What:** on the shop (and later booking and menu), a visitor sees the demo as their own business in a few taps, with
+no login: pick a niche, type the business name, pick one of 3 ready-made palettes for that niche, optionally upload a
+logo, then contact the owner. Not a Canva-like editor: no projects, no free canvas.
+
+**Agreed so far:** niche → name → 3 palettes per niche → optional logo → contact. The logo stays on the visitor's
+device (shown from a local file URL inside an `<img>`, never uploaded), size-limited.
+
+**Contact:** by e-mail only for now. No WhatsApp link to the owner anywhere until the owner has a new number (owner is
+changing numbers, 2026-12-11). The demo shop's own WhatsApp checkout is unaffected (it asks the visitor which contact).
+
+**Pending owner answers:** order (shop first or booking first), shop niches in v1 (each niche is a new catalogue with
+photos, not only colours; electronics also needs a specs-style product page), how much text can be edited, contact
+form vs. mailto, name on the button (the portfolio uses "Aegon Strahlend").
+
