@@ -282,3 +282,30 @@ form vs. mailto, name on the button (the portfolio uses "Aegon Strahlend").
 
 Rule: add a niche only when the analytics show visitors typing it under "Other" or choosing it and then clicking contact.
 
+### Decisions (2026-12-11, owner: "você pode decidir", plus three requirements)
+
+- Shop brand preview first, then booking reusing it: clothing + semi-jewellery + "Other" (logs the typed niche);
+  name, niche palette (3 per niche), logo on the device, 3 text fields (store name, hero headline, one "about" line);
+  short contact form e-mailed to the owner with the visitor's choices, copy to the visitor; button "Falar com Aegon"
+  / "Talk to Aegon" / "Hablar con Aegon". Electronics rejected (cost-benefit above).
+- Booking: lean owner's view (today's agenda + block a slot). The engine serves any professional who books clients,
+  not only barber shops: the 4 niches are presets, and a **solo mode** (one professional, e.g. a nail artist working
+  alone) skips the "choose a professional" step. Adding a niche = adding a preset (services, durations, prices,
+  palette, photos), so new service niches are cheap and enter only on data, like shop niches.
+- Every demo (shop, booking, menu): **EN/PT-BR/ES** with the language from the browser and a selector, like `/`
+  (interface, brand panel, contact form and catalogue text; the HTML stays pt-BR for SEO). Light and dark themes
+  following the device, with a toggle; each niche palette has a light and a dark variant, all text at WCAG AA in both
+  (M10's contrast check extended to the demos). Reason (owner): many clients are Brazilian while the portfolio is in
+  English, and a phone in dark mode should not get a white page.
+
+**Build order (shop brand preview):** light/dark tokens and niche palettes → EN/PT/ES for the shop → brand panel
+(niche, name, palette, logo, 3 texts, saved on the device) → semi-jewellery catalogue (Pexels) → contact form to
+the owner → check M19 with fixtures that must fail.
+
+**Metric M19 (shop brand preview, desktop and Pixel 7):** from opening the panel, name + niche + palette applied in
+≤ 3 taps and ≤ 1 s, kept after a reload and on every shop page; logo upload shown in the header with no network
+request; "Other" niche logs the typed text in analytics; contact form sends 1 e-mail to the owner carrying niche,
+palette and name, and shows an error when sending fails; every palette passes AA in light and dark; language and
+theme follow the device on first visit. Fixtures: preview lost on another page, logo uploaded to a server, palette
+below AA in dark, contact without the choices.
+
