@@ -35,6 +35,10 @@
       demo: (project) => `${project} é uma demonstração do portfólio de <b>${OWNER.name}</b>. Nada foi comprado de verdade, nada será cobrado e nenhuma loja vai entrar em contato por causa deste e-mail.`,
       who: 'Desenvolvido por', portfolio: 'Portfólio', resume: 'Currículo (PDF)', want: 'Quer um site assim para o seu negócio? É só responder este e-mail.',
     },
+    es: {
+      demo: (project) => `${project} es una demostración del portafolio de <b>${OWNER.name}</b>. No se compró nada de verdad, no se cobrará nada y ninguna tienda te contactará por este correo.`,
+      who: 'Desarrollado por', portfolio: 'Portafolio', resume: 'Currículum (PDF)', want: '¿Quieres un sitio así para tu negocio? Solo responde este correo.',
+    },
   };
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const link = (href, label, color) => `<a href="${href}" style="color:${color};font-weight:600">${label}</a>`;

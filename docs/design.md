@@ -298,6 +298,13 @@ Rule: add a niche only when the analytics show visitors typing it under "Other" 
   (M10's contrast check extended to the demos). Reason (owner): many clients are Brazilian while the portfolio is in
   English, and a phone in dark mode should not get a white page.
 
+**Implementation decisions (Claude, 2026-12-11, owner: "decide what is proven best"):**
+- Theme and language keys are the portfolio's (`theme`, `lang`), so a choice made on `/` carries into the shop.
+- Strings are embedded per page (only the keys it uses, all three languages) instead of one dictionary file: no extra request, no flash; a page waits at most 2.5 s hidden when it must be translated or renamed.
+- Changing the language reloads the page, so texts built from device storage (bag, search, orders) come back in the new language too.
+- The WhatsApp order text stays pt-BR (the store reads it); the confirmation e-mail goes in the visitor's language.
+- Prices stay in BRL with Brazilian formatting in every language, and clothing sizes stay PP–GG: the store is Brazilian.
+
 **Build order (shop brand preview):** light/dark tokens and niche palettes → EN/PT/ES for the shop → brand panel
 (niche, name, palette, logo, 3 texts, saved on the device) → semi-jewellery catalogue (Pexels) → contact form to
 the owner → check M19 with fixtures that must fail.

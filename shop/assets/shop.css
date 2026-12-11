@@ -13,6 +13,8 @@
 }
 :root[data-theme=dark]{--ok:#6fd39a;--err:#ff9b8f;color-scheme:dark}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]){--ok:#6fd39a;--err:#ff9b8f;color-scheme:dark}}
+/* until shop.js has put the visitor's language and brand in (at most 2.5 s, see the head script) */
+.i18n-wait body{visibility:hidden}
 /* PALETTES:BEGIN */
 :root{--bg:#f6f2ea;--surface:#fffdf8;--sand:#e9e1d2;--ink:#1f1d1a;--muted:#5f5a52;--line:#d8cfbf;--accent:#9a4a2b;--on-accent:#ffffff}
 :root[data-pal=linho]{--bg:#f6f2ea;--surface:#fffdf8;--sand:#e9e1d2;--ink:#1f1d1a;--muted:#5f5a52;--line:#d8cfbf;--accent:#9a4a2b;--on-accent:#ffffff}
@@ -66,7 +68,7 @@ h1{font-size:clamp(30px,5vw,48px)}h2{font-size:clamp(22px,3vw,30px)}h3{font-size
 .prefs :focus-visible{outline-color:var(--bg)}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 22px;border-radius:999px;border:2px solid var(--accent);background:var(--accent);color:var(--on-accent);font:600 15px var(--sans);text-decoration:none;cursor:pointer}
 .btn:hover{filter:brightness(1.08)}.btn.ghost{background:transparent;color:var(--accent)}
-.btn.wide{width:100%}.btn.wa{background:var(--wa);border-color:var(--wa)}.btn.icon{width:48px;padding:0}.btn svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8}
+.btn.wide{width:100%}.btn.wa{background:var(--wa);border-color:var(--wa);color:#fff}.btn.icon{width:48px;padding:0}.btn svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8}
 .btn[aria-pressed="true"] svg{fill:currentColor}
 .link{background:none;border:0;padding:0;color:var(--accent);text-decoration:underline;cursor:pointer;font:inherit;min-height:24px}
 .muted{color:var(--muted)}.small{font-size:13px}
@@ -171,6 +173,7 @@ input[aria-invalid="true"]{border-color:var(--err)!important;outline:1px solid v
 .toast{visibility:hidden;position:fixed;left:50%;bottom:24px;transform:translate(-50%,140%);background:var(--ink);color:var(--bg);padding:12px 20px;border-radius:999px;font-size:15px;transition:transform .25s;z-index:50;pointer-events:none}
 .toast.on{visibility:visible;transform:translate(-50%,0)}
 @media (max-width:900px){
+  .demo{flex-wrap:nowrap;justify-content:space-between;font-size:12px;line-height:1.4;padding:4px 8px 4px 12px}.demo p{text-align:left}.prefs select,.prefs button{height:32px;min-width:32px}
   .cats,.find:not(.big){display:none}.menu{display:block}.bar{gap:8px}.logo{margin-right:auto}
   .hero-in,.pdp,.cart,.checkout,.two{grid-template-columns:1fr}.hero-in{padding:32px 0;gap:24px}
   .grid,.tiles{grid-template-columns:repeat(2,1fr)}.perks{grid-template-columns:repeat(2,1fr)}.cols{grid-template-columns:1fr 1fr}.cols>:first-child,.cols>:last-child{grid-column:1/-1}.art{max-width:420px}
