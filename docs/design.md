@@ -195,3 +195,31 @@ search, cart, checkout (contact, delivery, payment intent, notes → WhatsApp), 
 | M14 | Shop SEO structure | every indexable page: unique `<title>` ≤ 60 chars, meta description 50–160 chars, canonical = its own absolute URL, one `<h1>`, `lang`; product pages: JSON-LD `Product` (name, image, description, sku, brand, offers with price, currency, availability) and `BreadcrumbList`; `sitemap.xml` lists exactly the indexable pages, each 200; cart, checkout, order, login, account, favourites and search are `noindex` and not in the sitemap; every `<img>` has `alt`; every internal link answers 200 |
 | M15 | Shop flow (desktop and Pixel 7) | add to cart updates the header count ≤ 300 ms and survives a reload; cart total = Σ price × qty, also after a quantity change; a size filter shows exactly the products that have that size; checkout refuses empty required fields; the WhatsApp link carries every item (name, size, colour, qty) and the total; the order then appears in the account; device storage holds no password; log out clears the profile |
 | M5–M9 | as on the other pages | — |
+
+## Booking demo — next portfolio project (registered 2026-12-11, design pass pending)
+
+**Problem:** small service businesses (barber shops, beauty salons, nail studios, pet care) take bookings by WhatsApp
+and phone, lose customers who get no answer in time, and cannot picture what an online booking site would look like
+for them, or how hard it would be to run.
+
+**What it does:** a portfolio demo where a visitor books a service in a few taps (service → professional or "any" →
+day and time → name and WhatsApp → confirmation by WhatsApp and e-mail). One engine, several niches: each niche is a
+preset (services, prices, durations, photos, copy) with its own default palette.
+
+**Conversion trigger (owner, 2026-12-11):** "see it with your brand" with no login and no setup: the visitor picks
+the niche, types the business name and sees the site in that niche's default palette at once (e.g. barber: black
+with red or blue; aesthetics clinic: pink), then can switch among 3–4 ready-made palettes with one tap. No free
+colour picker. Then "I want this for my business" opens WhatsApp with the name, niche and palette chosen. Reason
+(owner): if trying it is slow or bureaucratic, the client assumes running it would need a trained team and budget.
+
+**Why this niche first:** the widest group of local businesses that need an online presence, daily use, and room for
+a monthly maintenance fee. A digital menu with WhatsApp ordering is the second project and reuses the same engine
+(`docs/future-ideas.md`).
+
+**Out of scope now:** server, real accounts, payments, multi-tenant subscription platform (`docs/future-ideas.md`).
+Static, zero cost, data on the visitor's device, like the shop.
+
+**To decide in the design pass:** niches in v1, owner's view (today's agenda) yes/no, where the brand preview lives
+(this project only or also the shop), metrics with negative controls (booking flow, slot conflicts, preview speed,
+"I want this" clicks per visit in analytics).
+

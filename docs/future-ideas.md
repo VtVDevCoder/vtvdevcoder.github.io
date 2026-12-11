@@ -4,6 +4,8 @@ Good ideas postponed, with the reason. Each one gets its own design pass (proble
 
 ## Demo online shop (next stage, after the story player ships)
 
+**Built** (2026-12-10, `/shop/`, design in `docs/design.md`). Kept here for the record.
+
 Added 2026-12-10 by the owner. Postponed because the story player is unfinished; the owner set this as the next stage.
 
 **What it does:** a portfolio demo of a professional niche online store (one segment, e.g. clothing; not a catch-all
@@ -39,3 +41,20 @@ same measured approach as the rest of the site (Lighthouse, M5–M8, analytics M
   a change to M9, no personal data.
 - About story: fictional brand or tied to the owner's story.
 - SEO metrics and thresholds (e.g. Lighthouse SEO score, structured data per product, sitemap, one URL per product).
+
+## Booking as a subscription platform (the "north")
+
+Added 2026-12-11 by the owner as a long-term direction, explicitly not for now.
+
+**What it would be:** the booking demo turned into one platform that many businesses subscribe to, each with its own
+page, agenda and brand.
+
+**Why postponed:** it is a different business: server, accounts, billing, support and uptime cost money and time
+before any client exists. First the static demo in the portfolio, then sell it to 2–3 real clients; only with them
+paying does the platform make sense. Finish line that says the demo worked: real clients using it.
+
+## Digital menu with WhatsApp ordering
+
+Added 2026-12-11 (owner liked it alongside booking). Postponed: one new project at a time; booking comes first. Reuses
+the booking engine (niche presets, brand preview) and the shop's WhatsApp order message.
+
