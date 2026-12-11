@@ -264,6 +264,7 @@ const SELF_TESTS = [
   { page: fixturePage('no-analytics'), only: ['M9'], expect: 'fail' },
   { page: fixturePage('leaky-analytics'), only: ['M9'], expect: 'fail' },
   { page: fixturePage('flat-depth'), only: ['M9'], expect: 'fail' },
+  { page: fixturePage('no-prefix-alias'), only: ['M9'], expect: 'fail' },
   // Copies of the real /story/ page, one fault each (scripts/build-story-fixtures.mjs).
   ...[['good', 'pass'], ['preload', 'fail'], ['no-pause', 'fail'], ['ignores-off', 'fail'], ['late-thunder', 'fail']].map(([name, expect]) => ({
     page: fixturePage(`music/${name}`, { music: { play: '#pp', sound: '#snd', file: /story-(calm|tension|drive|sfx)\./, clickTarget: '#backend .req', freeFrom: '#work', cue: { name: 'thunder', stage: '#glitch', shows: '.gwrap' } } }),
@@ -739,6 +740,14 @@ async function checkAnalytics(ctx) { // M9
   const tab = await context.newPage();
   await tab.goto(plain, { waitUntil: 'load', referer: 'https://www.instagram.com/' });
   const fresh = depthOf(await viewDepth(tab));
+  // An alias works as a prefix too: ?src=ig-story is recorded as instagram-story.
+  const tagged = await context.newPage();
+  const aliasUrl = new URL(ctx.url);
+  aliasUrl.searchParams.set('src', 'ig-story');
+  await tagged.goto(aliasUrl.href, { waitUntil: 'load' });
+  const aliasView = await viewDepth(tagged);
+  let prefixed;
+  try { prefixed = JSON.parse(aliasView?.body ?? 'null')?.src; } catch { prefixed = undefined; }
   await context.close();
 
   const events = beacons.map((b) => { try { return { url: b.url, data: JSON.parse(b.body) }; } catch { return { url: b.url, data: null }; } });
@@ -748,6 +757,7 @@ async function checkAnalytics(ctx) { // M9
   row('events sent', events.length > 0 && events.every((e) => e.url.startsWith('https://')), `${events.length} events`, '≥ 1, to an https endpoint');
   row('view event', events.some((e) => e.data?.type === 'view' && e.data.path === path && e.data.src === 'check-tag'), 'view with path and src=check-tag', 'present');
   row('visible time', events.some((e) => e.data?.type === 'time' && e.data.seconds >= 1), 'time event with seconds ≥ 1', 'present');
+  row('alias prefix', prefixed === 'instagram-story', `src=ig-story recorded as ${prefixed}`, 'instagram-story');
   row('tag removed from URL', !/[?&]src=/.test(urlAfter), urlAfter.replace(/^https?:\/\/[^/]+/, ''), 'no src= left');
   const extra = [...new Set(events.flatMap((e) => (e.data ? Object.keys(e.data) : ['<invalid JSON>'])).filter((k) => !ANALYTICS_KEYS.includes(k)))];
   row('no extra data', extra.length === 0, extra.length ? `extra fields: ${extra.join(', ')}` : 'only allowed fields', ANALYTICS_KEYS.join(','));

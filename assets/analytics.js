@@ -4,7 +4,8 @@
    (1 = landing page, 2 = second page in the same tab...): counting views with
    depth 1 against views with depth 2 tells how many visitors went on browsing,
    without linking any two events to the same person. A reload keeps the depth;
-   an arrival from outside the site starts again at 1. Source comes from ?src= (any value is accepted) or utm_source,
+   an arrival from outside the site starts again at 1. Source comes from ?src= (any value is accepted; a known alias also works as a prefix,
+   e.g. ig-story -> instagram-story) or utm_source,
    else from the referrer host, else "direct". The source is kept in
    sessionStorage (this tab only) so internal navigation keeps the original one.
 
@@ -54,7 +55,9 @@
       ['src', 'utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term'].forEach((k) => url.searchParams.delete(k));
       history.replaceState(history.state, '', url.pathname + url.search + url.hash);
       const c = clean(tag);
-      const src = ALIASES[c] || c || 'direct';
+      // An alias also works as a prefix: ig-story -> instagram-story, li-dm -> linkedin-dm.
+      const [head, ...rest] = c.split('-');
+      const src = ALIASES[head] ? [ALIASES[head], ...rest].join('-') : c || 'direct';
       try { sessionStorage.setItem(SESSION_KEY, src); } catch { /* storage blocked */ }
       return src;
     }

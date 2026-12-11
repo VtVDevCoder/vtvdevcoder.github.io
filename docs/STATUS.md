@@ -45,6 +45,8 @@ Phase: **build** — shop brand preview live (2.6.x); booking demo built (releas
 - 2026-12-11: new collector sheet (owner): new web app URL in `assets/analytics.js`. Tested on the server: GET "collector is running"; a `view` with `src=teste-claude` and a `niche` event both answered `ok` (2 rows `teste-claude` in `events`, safe to delete). Live check from the site after the 2.7.0 release.
 - 2026-12-11: owner: "não pare, siga suas recomendações até o projeto acabar; só pergunte se for divisor de águas". Claude decides colours, copy and other routine choices.
 
+- 2026-12-11: hotfix (`hotfix/analytics-source-prefix`): a known source alias also works as a prefix (`?src=ig-story` → `instagram-story`, `ig-dm` → `instagram-dm`), asked by the owner after a Story already used `ig-story`. M9 row "alias prefix"; fixture `no-prefix-alias` (the old code) must fail. M9 and its self-test pass.
+
 ## Next
 - Owner (later, not 2026-12-11): replace `assets/photo-480.webp` with a photo ≥ 1200 px wide; Claude then makes 480/800/1200 px versions with `srcset` for `/` and `/story/` (480 px looks soft on Retina screens).
 0. Booking demo: built on `develop` (release 2.7.0 pending). Owner's phone test: book a time in `/booking/`, open "Visão do dono", mark "Faltou", block a time; pass: the booking shows in the right column and both survive a reload.
