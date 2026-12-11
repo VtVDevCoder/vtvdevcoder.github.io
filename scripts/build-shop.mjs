@@ -86,6 +86,14 @@ const srcset = (p) => (p.photo ? ` srcset="${photoUrl(p.photo.file, true)} 300w,
 const CARD_SIZES = ' sizes="(max-width: 600px) 50vw, (max-width: 900px) 33vw, 300px"';
 const productUrl = (p) => `${BASE}p/${p.slug}/`;
 const categoryUrl = (c) => `${BASE}c/${c.slug}/`;
+// The store's mark, drawn inline in the palette's colours (accent and the text that
+// sits on it), so it follows the visitor's palette and the dark theme. One per
+// niche; CSS shows the visitor's. A logo the visitor uploads replaces it (shop.js).
+const MARKS = {
+  roupas: '<circle cx="16" cy="16" r="15" style="fill:var(--accent)"/><path d="M7 19c3-3 6-3 9 0s6 3 9 0" style="stroke:var(--on-accent)" stroke-width="2.2" fill="none" stroke-linecap="round"/><path d="M7 13c3-3 6-3 9 0s6 3 9 0" style="stroke:var(--on-accent)" stroke-width="2.2" fill="none" stroke-linecap="round" opacity=".6"/>',
+  semijoias: '<circle cx="16" cy="16" r="15" style="fill:var(--accent)"/><path d="M16 6.5l2.1 7.4 7.4 2.1-7.4 2.1-2.1 7.4-2.1-7.4-7.4-2.1 7.4-2.1z" style="fill:var(--on-accent)"/>',
+};
+const logoMark = (size) => `${NICHE_IDS.map((n) => `<svg class="mark nv-${n}" viewBox="0 0 32 32" width="${size}" height="${size}" aria-hidden="true">${MARKS[n]}</svg>`).join('')}<img alt="" width="${size}" height="${size}" data-logo hidden>`;
 const logoUrl = (niche) => `${ASSETS}assets/${NICHES[niche].logo ?? 'logo.svg'}`;
 
 // Compact catalogue for the pages that render from device storage (cart, favourites, search, account).
@@ -189,7 +197,7 @@ function layout({ url, title, description, h1Hidden = false, noindex = false, ld
       <summary${at({ 'aria-label': 'nav.menu' })}>${ICONS.menu}</summary>
       <nav${at({ 'aria-label': 'nav.menuLabel' })}>${el('a', 'nav.home', ` href="${BASE}"`)}${categories.map((c) => `<a class="nv-${c.niche}" href="${categoryUrl(c)}">${cname(c)}</a>`).join('')}${el('a', 'nav.about', ` href="${BASE}about/"`)}${el('a', 'nav.contact', ` href="${BASE}contact/"`)}</nav>
     </details>
-    <a class="logo" href="${BASE}"${at({ 'aria-label': 'logo.home' })}><img src="${logoUrl(niche)}" alt="" width="28" height="28" data-logo>${brandSpan(niche)}</a>
+    <a class="logo" href="${BASE}"${at({ 'aria-label': 'logo.home' })}>${logoMark(28)}${brandSpan(niche)}</a>
     <nav class="cats"${at({ 'aria-label': 'nav.cats' })}>${categories.map((c) => `<a class="nv-${c.niche}" href="${categoryUrl(c)}"${url.startsWith(categoryUrl(c)) ? ' aria-current="page"' : ''}>${cname(c)}</a>`).join('')}${el('a', 'nav.about', ` href="${BASE}about/"`)}</nav>
     <div class="tools">
       <form class="find" action="${BASE}search/" role="search"><label class="sr" for="q" data-i18n="find.label">${tx('find.label')}</label><input id="q" name="q" type="search"${at({ placeholder: 'find.ph' })} autocomplete="off"><button type="submit"${at({ 'aria-label': 'find.go' })}>${ICONS.search}</button></form>
@@ -201,7 +209,7 @@ function layout({ url, title, description, h1Hidden = false, noindex = false, ld
 </header>`;
   const footer = `<footer class="foot">
   <div class="wrap cols">
-    <div><p class="logo small"><img src="${logoUrl(niche)}" alt="" width="24" height="24" data-logo>${brandSpan(niche)}</p>${perNiche((n) => el('p', `${n}:n.blurb`, ' data-about', n))}</div>
+    <div><p class="logo small">${logoMark(24)}${brandSpan(niche)}</p>${perNiche((n) => el('p', `${n}:n.blurb`, ' data-about', n))}</div>
     <nav${at({ 'aria-label': 'foot.store' })}>${el('h2', 'foot.store')}${categories.map((c) => `<a class="nv-${c.niche}" href="${categoryUrl(c)}">${cname(c)}</a>`).join('')}${el('a', 'foot.size', ` href="${BASE}size-guide/"`)}</nav>
     <nav${at({ 'aria-label': 'foot.help' })}>${el('h2', 'foot.help')}${el('a', 'foot.contact', ` href="${BASE}contact/"`)}${el('a', 'foot.shipping', ` href="${BASE}shipping-returns/"`)}${el('a', 'foot.privacy', ` href="${BASE}privacy/"`)}${el('a', 'ico.account', ` href="${BASE}account/"`)}</nav>
     <div>${el('h2', 'foot.news')}<form class="news" data-newsletter>${el('label', 'foot.newsLabel', ' for="news-email"')}<div class="row"><input id="news-email" type="email" required${at({ placeholder: 'foot.newsPh' })} autocomplete="email">${el('button', 'foot.subscribe', ' class="btn" type="submit"')}</div><p class="msg" role="status"></p></form></div>

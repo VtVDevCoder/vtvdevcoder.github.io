@@ -1674,6 +1674,23 @@ async function checkBrandPreview(ctx) { // M19
     const ms = Date.now() - t0;
     row('name, niche, palette', applied && ms <= LIMITS.previewMs && taps <= 3, applied ? `on screen in ${ms} ms with ${taps} taps` : 'not applied within 3 s', `≤ ${LIMITS.previewMs} ms, ≤ 3 taps`);
 
+    // the store's mark is drawn in the chosen palette (light and dark), not in fixed colours
+    const markColours = [];
+    for (const scheme of ['light', 'dark']) {
+      await page.emulateMedia({ colorScheme: scheme });
+      await page.waitForTimeout(60);
+      markColours.push(await page.evaluate(() => {
+        const mark = [...document.querySelectorAll('.logo .mark, .logo img')].find((e) => e.checkVisibility());
+        const probe = document.createElement('i'); probe.style.color = getComputedStyle(document.documentElement).getPropertyValue('--accent'); document.body.append(probe);
+        const accent = getComputedStyle(probe).color; probe.remove();
+        const fill = mark?.tagName === 'svg' ? getComputedStyle(mark.querySelector('circle')).fill : 'fixed image';
+        return { scheme: document.documentElement.dataset.pal, fill, accent };
+      }));
+    }
+    await page.emulateMedia({ colorScheme: 'light' });
+    const offPalette = markColours.filter((m) => m.fill !== m.accent);
+    row('logo follows the palette', offPalette.length === 0, offPalette.length ? offPalette.map((m) => `mark ${m.fill}, accent ${m.accent}`).join('; ') : 'mark in the accent colour, light and dark', 'mark = --accent');
+
     // 2. the panel's own text, every palette of the niche, light and dark
     const low = [];
     for (const scheme of ['light', 'dark']) {

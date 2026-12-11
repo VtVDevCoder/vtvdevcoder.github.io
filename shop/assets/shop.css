@@ -78,6 +78,7 @@ h1,.h1{font-size:clamp(30px,5vw,48px)}.h1{font-family:var(--serif);font-weight:6
 .top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
 .bar{display:flex;align-items:center;gap:20px;min-height:64px}
 .logo{display:flex;align-items:center;gap:8px;color:var(--ink);text-decoration:none;font:600 20px var(--serif);margin:0}.logo.small{font-size:18px}
+.logo .mark{flex:none;display:block}.logo img{object-fit:contain;border-radius:6px}.logo img[hidden],.has-logo .logo .mark{display:none}
 .cats{display:flex;gap:18px;margin-right:auto}.cats a{color:var(--ink);text-decoration:none;font-size:15px;padding:8px 0}.cats a:hover,.cats a[aria-current]{text-decoration:underline;text-underline-offset:6px}
 .tools{display:flex;align-items:center;gap:4px}
 .ico{position:relative;display:grid;place-items:center;width:44px;height:44px;color:var(--ink);border-radius:50%}.ico:hover{background:var(--sand)}
