@@ -17,6 +17,8 @@ const ASSETS = '/shop/'; // images, CSS and logo always come from the real shop
 let BASE = '/shop/'; // the shop's root; fixtures are built under another one
 const data = JSON.parse(fs.readFileSync(path.join(SHOP, 'data', 'products.json'), 'utf8'));
 const { brand, colors, categories, photos } = data;
+const PALETTES = JSON.parse(fs.readFileSync(path.join(SHOP, 'data', 'palettes.json'), 'utf8'));
+const DEFAULT_PALETTE = { roupas: 'linho', semijoias: 'ouro', outro: 'grafite' };
 let { products } = data;
 const check = process.argv.includes('--check');
 
@@ -46,16 +48,38 @@ const ICONS = {
   user: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>',
   bag: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1 12H6z"/><path d="M9 8a3 3 0 0 1 6 0"/></svg>',
   menu: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>',
+  sun: '<svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',
+  moon: '<svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>',
 };
+
+// Runs before the first paint: the saved theme (shared with the rest of the
+// portfolio) and the visitor's brand palette, so the page never flashes.
+const HEAD_SCRIPT = "(function(){var d=document.documentElement;try{var t=localStorage.getItem('theme');if(t==='dark'||t==='light')d.dataset.theme=t;}catch(e){}})();";
+
+// Palette tokens for shop.css: light by default, dark from the toggle or the system.
+const TOKEN_NAMES = { bg: '--bg', surface: '--surface', sand: '--sand', ink: '--ink', muted: '--muted', line: '--line', accent: '--accent', onAccent: '--on-accent' };
+const tokens = (set) => Object.entries(TOKEN_NAMES).map(([k, v]) => `${v}:${set[k]}`).join(';');
+function paletteCss() {
+  const all = Object.values(PALETTES).flatMap((group) => Object.entries(group));
+  return [
+    `:root{${tokens(PALETTES.roupas[DEFAULT_PALETTE.roupas].light)}}`,
+    ...all.map(([name, p]) => `:root[data-pal=${name}]{${tokens(p.light)}}`),
+    ...all.map(([name, p]) => `:root[data-pal=${name}][data-theme=dark]{${tokens(p.dark)}}`),
+    '@media (prefers-color-scheme:dark){',
+    ...all.map(([name, p]) => `:root[data-pal=${name}]:not([data-theme=light]){${tokens(p.dark)}}`),
+    '}',
+  ].join('\n');
+}
 
 function layout({ url, title, description, h1Hidden = false, noindex = false, ld = [], body, catalog = false, bodyClass = '', email = false }) {
   const canonical = ORIGIN + url;
   const fullTitle = url === BASE ? `${brand} · Roupas de linho para o verão` : `${title} | ${brand}`;
   return `<!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt-BR" data-pal="${DEFAULT_PALETTE.roupas}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<script>${HEAD_SCRIPT}</script>
 <title>${esc(fullTitle)}</title>
 <meta name="description" content="${esc(description)}">
 <link rel="canonical" href="${canonical}">
@@ -74,7 +98,8 @@ ${email ? '<script src="/assets/portfolio-email.js" defer></script>\n' : ''}<scr
 </head>
 <body class="${bodyClass}">
 <a class="skip" href="#main">Pular para o conteúdo</a>
-<div class="demo" role="note">Loja de demonstração do portfólio de <a href="/">Aegon Strahlend</a>. Os produtos são fictícios e nenhum pedido é cobrado.</div>
+<div class="demo"><p role="note">Loja de demonstração do portfólio de <a href="/">Aegon Strahlend</a>. Os produtos são fictícios e nenhum pedido é cobrado.</p>
+  <div class="prefs"><button id="theme" type="button" aria-label="Usar tema escuro" aria-pressed="false">${ICONS.sun}${ICONS.moon}</button></div></div>
 <header class="top">
   <div class="wrap bar">
     <details class="menu">
@@ -434,6 +459,9 @@ const pages = generate();
 const files = {};
 for (const [rel, html] of Object.entries(pages)) files[path.join('shop', rel, 'index.html')] = html;
 for (const p of products) if (!p.photo) for (const k of p.colors) files[path.join('shop', 'assets', 'img', `${p.slug}-${k}.svg`)] = productSvg(p.kind, colors[k].hex);
+const cssFile = path.join(SHOP, 'assets', 'shop.css');
+files[path.join('shop', 'assets', 'shop.css')] = fs.readFileSync(cssFile, 'utf8')
+  .replace(/\/\* PALETTES:BEGIN \*\/[\s\S]*?\/\* PALETTES:END \*\//, `/* PALETTES:BEGIN */\n${paletteCss()}\n/* PALETTES:END */`);
 const indexable = Object.entries(pages).filter(([, html]) => !html.includes('name="robots" content="noindex'));
 files[path.join('shop', 'sitemap.xml')] = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">

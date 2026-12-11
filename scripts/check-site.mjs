@@ -29,6 +29,9 @@ const LIGHTHOUSE_VERSION = '13.8.0';
 const ALL_CHECKS = ['M1', 'M2', 'M3', 'M4', 'M5', 'M6', 'M7', 'M8', 'M9', 'M10', 'M11', 'M12', 'M13', 'M14', 'M15', 'M16', 'M17', 'M18'];
 const ANALYTICS_KEYS = ['v', 'type', 'path', 'src', 'depth', 'seconds', 'target'];
 
+// M10 on the shop: every niche palette, light and dark.
+const SHOP_PALETTES = Object.values(JSON.parse(fs.readFileSync(path.join(ROOT, 'shop', 'data', 'palettes.json'), 'utf8'))).flatMap(Object.keys);
+
 const VIEWPORTS = {
   desktop: { viewport: { width: 1366, height: 768 } },
   mobile: devices['Pixel 7'],
@@ -105,8 +108,10 @@ const SITE_PAGES = [
   },
   {
     path: '/shop/',
-    checks: ['M4', 'M5', 'M6', 'M7', 'M8', 'M9', 'M14', 'M15', 'M18'],
+    checks: ['M4', 'M5', 'M6', 'M7', 'M8', 'M9', 'M10', 'M14', 'M15', 'M18'],
     lighthouse: { performance: 90, accessibility: 95, seo: 95 },
+    palettes: SHOP_PALETTES,
+    themeOnly: true, // TEMP until the shop has its language selector
     demoBanner: { selector: '.demo', pattern: 'demonstração' },
     seo: { origin: 'https://vtvdevcoder.github.io', sitemap: '/shop/sitemap.xml', productPath: '^/shop/p/', noindex: ['/shop/cart/', '/shop/checkout/', '/shop/order/', '/shop/login/', '/shop/account/', '/shop/favorites/', '/shop/search/'] },
     flow: { data: '/shop/data/products.json', login: 'login/', product: 'p/vestido-midi-mare/', cart: 'cart/', checkout: 'checkout/', account: 'account/', category: 'c/vestidos/', size: 'M', filterSizes: ['PP', 'M'] },
@@ -114,13 +119,17 @@ const SITE_PAGES = [
   },
   {
     path: '/shop/c/vestidos/',
-    checks: ['M4', 'M5', 'M6', 'M7', 'M8'],
+    checks: ['M4', 'M5', 'M6', 'M7', 'M8', 'M10'],
     lighthouse: { performance: 90, accessibility: 95, seo: 95 },
+    palettes: SHOP_PALETTES,
+    themeOnly: true, // TEMP until the shop has its language selector
   },
   {
     path: '/shop/p/vestido-midi-mare/',
-    checks: ['M4', 'M5', 'M6', 'M7', 'M8'],
+    checks: ['M4', 'M5', 'M6', 'M7', 'M8', 'M10'],
     lighthouse: { performance: 90, accessibility: 95, seo: 95 },
+    palettes: SHOP_PALETTES,
+    themeOnly: true, // TEMP until the shop has its language selector
   },
   {
     path: '/outcortex/',
@@ -989,7 +998,11 @@ async function prefsContext(ctx, options) {
 
 async function lowContrastTexts(page) {
   return page.evaluate(({ normal, large }) => {
-    const parse = (c) => { const m = c.match(/[\d.]+/g)?.map(Number) ?? [0, 0, 0, 0]; return { r: m[0], g: m[1], b: m[2], a: m.length > 3 ? m[3] : 1 }; };
+    const parse = (c) => {
+      const m = c.match(/[\d.]+/g)?.map(Number) ?? [0, 0, 0, 0];
+      const k = c.startsWith('color(srgb') ? 255 : 1; // color-mix() computes to color(srgb r g b / a), channels 0–1
+      return { r: m[0] * k, g: m[1] * k, b: m[2] * k, a: m.length > 3 ? m[3] : 1 };
+    };
     const lum = ({ r, g, b }) => [r, g, b].map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }).reduce((s, v, i) => s + v * [0.2126, 0.7152, 0.0722][i], 0);
     const blend = (top, under) => ({ r: top.r * top.a + under.r * (1 - top.a), g: top.g * top.a + under.g * (1 - top.a), b: top.b * top.a + under.b * (1 - top.a), a: 1 });
     const background = (el) => {
@@ -1006,7 +1019,7 @@ async function lowContrastTexts(page) {
     for (const el of document.querySelectorAll('body *')) {
       if (![...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())) continue;
       const r = el.getBoundingClientRect();
-      if (!r.width || !r.height || r.right < 0 || !el.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue;
+      if (r.width <= 1 || r.height <= 1 || r.right < 0 || !el.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue; // 1 px: screen-reader-only text
       const cs = getComputedStyle(el);
       const bg = background(el);
       if (!bg) continue;
@@ -1025,7 +1038,7 @@ async function checkPrefs(ctx) { // M10
   const rows = [];
   const row = (viewport, pass, value, limit, detail) => rows.push({ viewport, pass, value, limit, detail });
 
-  for (const [code, [locale, expected]] of Object.entries(LOCALES)) {
+  for (const [code, [locale, expected]] of ctx.config.themeOnly ? [] : Object.entries(LOCALES)) {
     const { context, page } = await prefsContext(ctx, { locale });
     const lang = await page.evaluate(() => document.documentElement.lang);
     row(`browser ${locale}`, lang === expected, `page language ${lang}`, expected);
@@ -1071,6 +1084,17 @@ async function checkPrefs(ctx) { // M10
         const flipped = await lowContrastTexts(page);
         row('toggled dark theme', flipped.length === 0, `${flipped.length} texts below AA contrast`, '0', flipped.slice(0, 8));
       } else row('theme choice', false, 'no #theme button', 'present');
+    }
+    await context.close();
+  }
+  // Pages with several palettes (the shop): every palette, light and dark, at AA.
+  for (const scheme of ctx.config.palettes ? ['light', 'dark'] : []) {
+    const { context, page } = await prefsContext(ctx, { colorScheme: scheme, reducedMotion: 'reduce' });
+    for (const pal of ctx.config.palettes) {
+      await page.evaluate((p) => { document.documentElement.dataset.pal = p; }, pal);
+      await page.waitForTimeout(350); // colour transitions
+      const bad = await lowContrastTexts(page);
+      row(`palette ${pal}, ${scheme}`, bad.length === 0, `${bad.length} texts below AA contrast`, '0', bad.slice(0, 8));
     }
     await context.close();
   }

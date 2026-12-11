@@ -30,6 +30,9 @@ Phase: **build** — shop brand preview (decided 2026-12-11, `docs/design.md`), 
 - 2026-12-10: release 2.4.0 live (PR #9): story video, demo shop with photos, M14–M15, analytics depth. One CI push run failed M3 on `/` desktop at 1534 ms (other runs 66–130 ms; same run mobile 66 ms): cold-start outlier, watch like the M6 flake.
 - 2026-12-10: new 404 (big 404, man-and-cat loop, shop link); M8 checks the shop link on `/` and the 404 (negative control: link removed → FAIL).
 
+- 2026-12-11: shop light/dark theme (`feature/shop-themes`): 9 niche palettes (3 per niche, light and dark, from `shop/data/palettes.json`) written into `shop.css` by the build; theme follows the system, toggle in the demo bar, saved under the portfolio's `theme` key and applied before paint. M10 now runs on `/shop/`, a category and a product: 0 texts below AA in every palette, light and dark (54 rows). Two bugs in the M10 contrast check itself, found by the shop: `color-mix()` backgrounds were read as black (computed as `color(srgb 0–1)`), and 1 px screen-reader-only text was judged. Lighthouse mobile 100/96/100, 100/95/100, 100/96/100; M5–M8, M14, M15, M18 pass.
+- 2026-12-11: owner: "não pare, siga suas recomendações até o projeto acabar; só pergunte se for divisor de águas". Claude decides colours, copy and other routine choices.
+
 ## Next
 0. Booking demo: decisions recorded (4 niches, owner's view, WhatsApp + e-mail confirmation); draft design and metrics M19 in `docs/design.md` wait for the owner's review, then build.
 0b. **Reminder: when the booking demo ships, the next step is the digital menu** (plan in `docs/future-ideas.md`). Remind the owner before starting anything else.
