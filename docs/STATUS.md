@@ -38,6 +38,7 @@ Phase: **build** — shop brand preview done on `develop` (release pending), the
 - 2026-12-11: release 2.6.0 live (PR #12): shop themes, PT/EN/ES, brand preview, semi-jewellery, "Falar com Aegon" (checked on the live site: panel button on `/shop/`, jewellery pages 200).
 - 2026-12-11: the store's mark follows the palette (owner: "a cor da logo mude seguindo o padrão do site"): both niche marks are inline SVG in `--accent`/`--on-accent`, so they change with the visitor's palette and the dark theme; an uploaded logo replaces them. M19 row "logo follows the palette" (mark colour = `--accent`, light and dark; fails with the old fixed-colour file, shown). Lighthouse shop 99–100; M4–M8, M10, M14, M15, M18, M19 pass; self-test OK.
 - 2026-12-11: collector checked live (owner asked whether the source is recorded): the deployed web app answers GET ("collector is running") but every event POST returns a bare `error`, the old `Code.gs`'s reply, so **nothing is being recorded**; the new `Code.gs` was never deployed. Also found: `Code.gs` ignored the `niche` events of the brand preview (type not in its list). Fixed (`niche` stored with its target, new tab `niches`); `scripts/check-collector.mjs` runs `Code.gs` on a fake sheet in CI (7 checks; fails on the old file and on a fixture that drops niche events).
+- 2026-12-11: new collector sheet (owner): new web app URL in `assets/analytics.js`. Tested on the server: GET "collector is running"; a `view` with `src=teste-claude` and a `niche` event both answered `ok` (2 rows `teste-claude` in `events`, safe to delete). Live check from the site after the 2.7.0 release.
 - 2026-12-11: owner: "não pare, siga suas recomendações até o projeto acabar; só pergunte se for divisor de águas". Claude decides colours, copy and other routine choices.
 
 ## Next
@@ -62,7 +63,7 @@ Phase: **build** — shop brand preview done on `develop` (release pending), the
 - No WhatsApp link to the owner until the new number exists.
 - EmailJS template: Content must be `{{{message}}}` (three braces) or the e-mail arrives as raw HTML; then place one real test order and one OutCortex message.
 - Compare dark relief +0.18 (default) with +0.20 live (`?relevo=20`), then remove the TEMP switch in `index.html` and `404.html`.
-- Apps Script (blocks all visit data): paste the current `apps-script/Code.gs`, run `setup()`, then Deploy > Manage deployments > edit > Version: New version > Deploy (same URL). Pass: a visit to the site adds a row in `events` with its source; still `error` on 2026-12-11.
+- Apps Script: done by the owner on 2026-12-11 (new sheet, new URL, `ok` from the server).
 - Instagram: permalink of the OutCortex Reel; Insights export 48 h after it (reach, saves, shares, profile visits, follows, link taps, DMs); "ok" on the carousel preview.
 - Manual tests: one-notch Shift+wheel on strips in Firefox; live `/story/` after merge (Play, pause by wheel/tap/key, seek bar, résumé modal).
 

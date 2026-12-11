@@ -18,7 +18,7 @@
    Events are only sent from the production host unless window.__analyticsForce
    is true (used by scripts/check-site.mjs). */
 (() => {
-  const ENDPOINT = 'https://script.google.com/macros/s/AKfycbw3hXEVz1LWt4rWhKI6kanhEgj2MNcGfJJxxWse6N84wcFWfy-4oDBaBbDz9rMzfYxH/exec';
+  const ENDPOINT = 'https://script.google.com/macros/s/AKfycbx6jNHrvbijn3wDIDeB6gdojKaoMCBtjpVROhuFOYkGJ9UnUxISpXYFme6tlm-RFjjwnA/exec';
   const PRODUCTION_HOST = 'vtvdevcoder.github.io';
   const SESSION_KEY = 'visit_src';
   const DEPTH_KEY = 'visit_depth';
