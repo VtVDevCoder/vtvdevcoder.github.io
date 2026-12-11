@@ -1,6 +1,6 @@
 # Status
 
-Phase: **build** — shop brand preview (decided 2026-12-11, `docs/design.md`), then the booking demo, then the digital menu.
+Phase: **build** — shop brand preview done on `develop` (release pending), then the booking demo, then the digital menu.
 
 ## Done
 - 2026-12-10: inventory, baseline, metrics M1–M8 approved (`docs/design.md`).
@@ -38,10 +38,11 @@ Phase: **build** — shop brand preview (decided 2026-12-11, `docs/design.md`), 
 - 2026-12-11: owner: "não pare, siga suas recomendações até o projeto acabar; só pergunte se for divisor de águas". Claude decides colours, copy and other routine choices.
 
 ## Next
-0. Booking demo: decisions recorded (4 niches, owner's view, WhatsApp + e-mail confirmation); draft design and metrics M19 in `docs/design.md` wait for the owner's review, then build.
+0. Booking demo: decisions recorded (4 niches, solo mode, lean owner's view, WhatsApp + e-mail confirmation, reuse the shop's brand preview, EN/PT/ES, light/dark); draft design and metrics M20 in `docs/design.md`, then build.
 0b. **Reminder: when the booking demo ships, the next step is the digital menu** (plan in `docs/future-ideas.md`). Remind the owner before starting anything else.
 1. Owner: test `/story/` locally or after the release (list in the session summary): Play, scroll to start, pause by clicking, demo buttons, stop at Work, seek bar.
 2. Owner's manual tests (below), then release develop → main by PR.
+3. Owner, on a phone after the release: open `/shop/`, "Ver com a minha marca", pick Semijoias, type a name, pick Rosé, upload your real logo; browse 3 pages (name, colours, logo kept); "Falar com Aegon" with your own e-mail. Pass: the store changes at once, the logo shows, and two e-mails arrive (yours: the copy; VtV.Dev@tuta.io: niche, palette, name, message).
 
 
 - 2026-12-10: story soundtrack v2 (`feature/story-music`): 3 layers mixed by chapter + 12 sound effects on story events, Web Audio. M16 12/12 on `/story/` (thunder −17 ms from the text on desktop, −16 ms on Pixel 7; sound stops 209–317 ms after the video); self-test M16: 4 fault fixtures fail as they must (`late-thunder` +334 ms).
@@ -52,7 +53,7 @@ Phase: **build** — shop brand preview (decided 2026-12-11, `docs/design.md`), 
 
 - 2026-12-10: release 2.4.1 live (PR #10, new 404) and 2.5.0 live (PR #11). M16–M18 pass against the live site; CI now runs M16–M18.
 
-- 2026-12-11: shop brand preview handed off to the conversation "Portfolio · Shop brand preview" (built there from a standalone prompt with the AA-checked palettes).
+- 2026-12-11: shop brand preview handed off to the conversation "Portfolio · Shop brand preview" (built there from a standalone prompt with the AA-checked palettes); built and merged into `develop` in 5 feature branches (see the 2026-12-11 entries under Done).
 
 ## Waiting on the owner
 - No WhatsApp link to the owner until the new number exists.
