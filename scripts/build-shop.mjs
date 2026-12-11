@@ -108,6 +108,7 @@ const ICONS = {
   bag: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1 12H6z"/><path d="M9 8a3 3 0 0 1 6 0"/></svg>',
   menu: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>',
   sun: '<svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',
+  spark: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg>',
   moon: '<svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>',
 };
 
@@ -133,6 +134,36 @@ function paletteCss() {
     // niche blocks: the main niche shows unless another one is chosen
     ...others.map((n) => `:root:not([data-niche=${n}]) .nv-${n},:root[data-niche=${n}] .nv-${MAIN}{display:none!important}`),
   ].join('\n');
+}
+
+// The brand preview panel ("see it with your brand"), on every page: niche, name,
+// palette, logo and three texts, applied at once and kept on the device (shop.js).
+const PANEL_NICHES = Object.keys(PALETTES); // roupas, semijoias, outro
+function brandPanel() {
+  const swatch = (name, pal) => `<label class="pal" data-pal-for="${PANEL_NICHES.find((n) => PALETTES[n][name])}"><input type="radio" name="pal" value="${name}"><span class="pal-sw" aria-hidden="true">${['bg', 'surface', 'accent', 'ink'].map((k) => `<i style="background:${pal.light[k]}"></i>`).join('')}</span>${span(`pal.${name}`)}</label>`;
+  return `<button class="bp-open" type="button" data-bp-open aria-haspopup="dialog" aria-controls="bp">${ICONS.spark}${span('bp.open')}</button>
+<dialog class="bp" id="bp" aria-labelledby="bp-title">
+  <form class="bp-form" data-bp-form method="dialog" novalidate>
+    <div class="bp-head">${el('h2', 'bp.title', ' id="bp-title"')}<button class="bp-x" type="submit" value="close"${at({ 'aria-label': 'bp.close' })}>×</button></div>
+    ${el('p', 'bp.lead', ' class="muted small"')}
+    <fieldset class="bp-niche">${el('legend', 'bp.niche')}${PANEL_NICHES.map((n) => `<label class="chip"><input type="radio" name="niche" value="${n}">${span(`bp.n.${n}`)}</label>`).join('')}</fieldset>
+    <div class="bp-other" data-bp-other hidden><label>${span('bp.other')}<input name="other" maxlength="40"${at({ placeholder: 'bp.otherPh' })} autocomplete="off"></label>${el('p', 'bp.otherNote', ' class="muted small"')}</div>
+    <label>${span('bp.name')}<input name="name" maxlength="32"${at({ placeholder: 'bp.namePh' })} autocomplete="organization"></label>
+    <fieldset class="bp-pals">${el('legend', 'bp.palette')}${PANEL_NICHES.flatMap((n) => Object.entries(PALETTES[n]).map(([name, pal]) => swatch(name, pal))).join('')}</fieldset>
+    <fieldset class="bp-logo">${el('legend', 'bp.logo')}
+      <div class="bp-logo-row"><img data-bp-logo-preview alt="" width="48" height="48" hidden><label class="btn ghost bp-pick"><input class="sr" type="file" name="logo" accept="image/png,image/jpeg,image/webp,image/svg+xml">${span('bp.logoPick')}</label>${el('button', 'bp.logoRemove', ' class="link" type="button" data-bp-logo-remove hidden')}</div>
+      ${el('p', 'bp.logoNote', ' class="muted small"')}
+      <p class="err" data-bp-logo-error role="alert" hidden></p>
+    </fieldset>
+    <fieldset class="bp-texts">${el('legend', 'bp.texts')}
+      <label>${span('bp.headline')}<input name="headline" maxlength="80"${at({ placeholder: 'bp.headlinePh' })} autocomplete="off"></label>
+      <label>${span('bp.about')}<input name="about" maxlength="140"${at({ placeholder: 'bp.aboutPh' })} autocomplete="off"></label>
+    </fieldset>
+    <p class="bp-saved muted small" role="status" data-bp-saved></p>
+    <div class="bp-cta" data-bp-cta hidden>${el('p', 'bp.want')}<button class="btn wide" type="button" data-bp-talk>${span('bp.talk')}</button></div>
+    ${el('button', 'bp.reset', ' class="link" type="button" data-bp-reset')}
+  </form>
+</dialog>`;
 }
 
 function layout({ url, title, description, h1Hidden = false, noindex = false, ld = [], body, catalog = false, bodyClass = '', email = false, niche = MAIN }) {
@@ -167,6 +198,7 @@ function layout({ url, title, description, h1Hidden = false, noindex = false, ld
   ${el('p', 'foot.legal.html', ' class="wrap legal"')}
 </footer>`;
   const skip = el('a', 'skip', ' class="skip" href="#main"');
+  const panel = brandPanel();
   for (const k of Object.keys(DICT)) if (k.startsWith('js.')) use(k);
   for (const n of NICHE_IDS) use(`${n}:n.tagline`);
   if (!home) use(title);
@@ -206,6 +238,7 @@ ${header}
 ${body}
 </main>
 ${footer}
+${panel}
 <div class="toast" role="status" aria-live="polite"></div>
 <script type="application/json" id="i18n">${json(i18n)}</script>
 ${catalog ? `<script type="application/json" id="catalog">${json({ colors: COLOR_NAMES, products: catalogData() })}</script>\n` : ''}</body>
@@ -572,6 +605,9 @@ const FAULTS = {
   'motion-no-hold': (js) => js.replace('hold = setTimeout(() => on(e), 220);', 'hold = 0; /* FAULT: touch screens cannot zoom */'),
   'motion-instant-zoom': (js) => js.replace('hold = setTimeout(() => on(e), 220);', 'on(e); /* FAULT: every tap and swipe zooms */'),
   'motion-stuck-reveal': (js) => js.replace("if (e.isIntersecting) { e.target.classList.add('in');", "if (e.isIntersecting) { /* FAULT: never revealed */"),
+  'brand-not-kept': (js) => js.replace("const brandPreview = () => read('brand', null);", "const brandPreview = () => window.__bp ?? null; // FAULT: the preview lives in this page only").replace("write('brand', { niche: n,", "window.__bp = ({ niche: n,").replace("save(); write('brand', { ...brandPreview(), logo: true });", "save(); window.__bp = { ...brandPreview(), logo: true };"),
+  'brand-logo-upload': (js) => js.replace("try { await files('readwrite', (st) => st.put(file, 'logo')); } catch { return; }", "try { await files('readwrite', (st) => st.put(file, 'logo')); fetch('https://upload.example.com/logo', { method: 'POST', body: file }).catch(() => {}); } catch { return; } // FAULT: the logo leaves the device"),
+  'brand-low-contrast': (js) => `${js}\n/* FAULT: the CSS below gives one palette muted text far below AA in dark */`,
   'motion-silent-add': (js) => js.replace('      flyToBag(img); popBadges(\'[data-cart-count]\');', '      /* FAULT: no feedback */'),
 };
 const allProducts = products;
@@ -581,9 +617,10 @@ for (const [name, fault] of Object.entries(FAULTS)) {
   BASE = `/tests/fixtures/shop/${name}/`;
   products = allProducts.filter((p) => p.category === 'vestidos');
   const fixturePages = generate();
+  const lowContrast = name === 'brand-low-contrast' ? '<style>:root[data-pal=rose][data-theme=dark]{--muted:#4a3439}@media (prefers-color-scheme:dark){:root[data-pal=rose]:not([data-theme=light]){--muted:#4a3439}}</style>\n</head>' : '</head>';
   for (const [rel, html] of Object.entries(fixturePages)) {
     if (rel !== '' && !/^(c\/vestidos|p\/|cart|checkout|order|login|account)/.test(rel)) continue;
-    files[path.join('tests', 'fixtures', 'shop', name, rel, 'index.html')] = html.replace('<meta name="viewport"', '<meta name="robots" content="noindex">\n<meta name="viewport"');
+    files[path.join('tests', 'fixtures', 'shop', name, rel, 'index.html')] = html.replace('<meta name="viewport"', '<meta name="robots" content="noindex">\n<meta name="viewport"').replace('</head>', lowContrast);
   }
   files[path.join('tests', 'fixtures', 'shop', name, 'assets', 'shop.js')] = js;
 }

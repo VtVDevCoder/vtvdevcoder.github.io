@@ -12,6 +12,7 @@
      {v:1, type:"view",  path, src, depth}           on page load
      {v:1, type:"time",  path, src, depth, seconds}  each time the page is hidden
      {v:1, type:"click", path, src, depth, target}   contact, résumé and share clicks
+     {v:1, type:"niche", path, src, depth, target}   niche chosen or typed in the shop's brand preview
 
    Endpoint: the ENDPOINT constant below, or data-endpoint on the script tag.
    Events are only sent from the production host unless window.__analyticsForce
@@ -94,6 +95,10 @@
   }
 
   send({ type: 'view' });
+
+  // A page can log a choice the visitor made, e.g. the niche typed in the shop's
+  // brand preview: {type, target}, the target cleaned like every other value.
+  window.__analytics = { track: (type, target) => { if (/^[a-z]+$/.test(type) && target) send({ type, target: clean(target) }); } };
 
   // Visible time only: a tab left in the background does not count.
   let visibleSince = document.visibilityState === 'visible' ? performance.now() : null;
