@@ -12,10 +12,40 @@ concurrency:
   group: check-site-${{ github.ref }}
   cancel-in-progress: true
 
+# The checks run in parallel jobs (one machine each): the generated pages and the
+# collector, the self-test split by checks, and the site checks split by pages.
+# Together they cover exactly what the single job ran (~40 min) in ~10-15 min.
 jobs:
-  check:
+  build:
+    name: pages and collector
     runs-on: ubuntu-latest
-    timeout-minutes: 60 # ~27 min before the shop's languages, palettes and second catalogue
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Shop pages match the catalogue
+        run: node scripts/build-shop.mjs --check
+      - name: Booking pages match their data
+        run: node scripts/build-booking.mjs --check
+      - name: Visit collector (apps-script/Code.gs on a fake sheet)
+        run: node scripts/check-collector.mjs && node scripts/check-collector.mjs --self-test
+
+  self-test:
+    name: self-test ${{ matrix.name }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: story, only: 'M13,M16' }
+          - { name: shop, only: 'M14,M15,M18,M19' }
+          - { name: booking and e-mail, only: 'M17,M20' }
+          - { name: site, only: 'M1,M2,M3,M4,M5,M6,M7,M8,M9,M10,M11,M12' }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -24,20 +54,34 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx playwright install --with-deps chromium
-      - name: Shop pages match the catalogue
-        run: node scripts/build-shop.mjs --check
-      - name: Booking pages match their data
-        run: node scripts/build-booking.mjs --check
-      - name: Visit collector (apps-script/Code.gs on a fake sheet)
-        run: node scripts/check-collector.mjs && node scripts/check-collector.mjs --self-test
       - name: Self-test (every check can pass and fail)
-        run: npm run check:self-test
-      - name: Site checks (M1–M8, M10–M20)
-        run: npm run check -- --only=M1,M2,M3,M4,M5,M6,M7,M8,M10,M11,M12,M13,M14,M15,M16,M17,M18,M19,M20 --json=reports/check.json
-      - name: Visit analytics (M9)
-        run: npm run check -- --only=M9 --json=reports/check-m9.json
+        run: npm run check:self-test -- --only=${{ matrix.only }}
+
+  site:
+    name: checks ${{ matrix.name }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: story, pages: '^/story/' }
+          - { name: shop home and catalogue, pages: '^/shop/($|c/|p/)' }
+          - { name: shop other pages, pages: '^/shop/(?!$|c/|p/)' }
+          - { name: booking, pages: '^/booking/' }
+          - { name: portfolio and client copies, pages: '^/(?!shop/|booking/|story/)' }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Site checks (M1–M20) on these pages
+        run: npm run check -- "--pages-match=${{ matrix.pages }}" --json=reports/check.json
       - if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: check-report
+          name: check-report-${{ strategy.job-index }}
           path: reports/
