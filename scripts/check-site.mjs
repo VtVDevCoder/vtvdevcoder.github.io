@@ -17,6 +17,7 @@ import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import fs from 'node:fs';
 import http from 'node:http';
+import https from 'node:https';
 import os from 'node:os';
 import path from 'node:path';
 import { measureRelief } from './palette.mjs';
@@ -1421,7 +1422,7 @@ async function checkPlayer(ctx) { // M13
 
 function fetchText(url) {
   return new Promise((resolve) => {
-    http.get(url, (res) => {
+    (url.startsWith('https:') ? https : http).get(url, (res) => { // https: checks against the live site
       let body = '';
       res.setEncoding('utf8');
       res.on('data', (d) => { body += d; });
