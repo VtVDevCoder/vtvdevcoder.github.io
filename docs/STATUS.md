@@ -32,6 +32,7 @@ Phase: **plan** — release 2.5.0 live. Next project registered: booking demo fo
 
 ## Next
 0. Booking demo: design pass (niches, owner view, brand preview, metrics), then build.
+0b. **Reminder: when the booking demo ships, the next step is the digital menu** (plan in `docs/future-ideas.md`). Remind the owner before starting anything else.
 1. Owner: test `/story/` locally or after the release (list in the session summary): Play, scroll to start, pause by clicking, demo buttons, stop at Work, seek bar.
 2. Owner's manual tests (below), then release develop → main by PR.
 
