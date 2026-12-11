@@ -270,3 +270,15 @@ changing numbers, 2026-12-11). The demo shop's own WhatsApp checkout is unaffect
 photos, not only colours; electronics also needs a specs-style product page), how much text can be edited, contact
 form vs. mailto, name on the button (the portfolio uses "Aegon Strahlend").
 
+### Shop niches: cost-benefit (Claude, 2026-12-11, owner's golden rule: every feature must bring sales)
+
+| Option | Cost | Does it bring clients? | Verdict |
+|---|---|---|---|
+| Name + palette + logo + 3 text fields, any niche | low: one panel, no new catalogue | yes: every visitor sees *their* store, which is the trigger | build |
+| Semi-jewellery (semijoias) catalogue | medium: ~16 products, photos, copy; same page model | likely: one of the most common small sellers on Instagram that want their own store | build as the 2nd niche |
+| Cosmetics / natural products catalogue | medium, same as above | plausible, no evidence yet | wait for data |
+| Electronics catalogue | high: specs pages, other filters, compatibility; stock photos show real brands | unlikely: small electronics sellers live on marketplaces and price; few hire a custom store | rejected |
+| "Other: what do you sell?" in the niche picker | very low: keeps the clothing catalogue with the visitor's name, palette and logo; analytics logs the typed niche | yes: nobody is turned away, and the log says which niche to build next | build |
+
+Rule: add a niche only when the analytics show visitors typing it under "Other" or choosing it and then clicking contact.
+
