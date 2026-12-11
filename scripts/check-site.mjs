@@ -133,6 +133,8 @@ const SITE_PAGES = [
     lighthouse: { performance: 90, accessibility: 95, seo: 95 },
     palettes: SHOP_PALETTES,
   },
+  // The semi-jewellery catalogue: a category and a product.
+  ...['/shop/c/aneis/', '/shop/p/colar-perola-gota/'].map((p) => ({ path: p, checks: ['M4', 'M5', 'M6', 'M7', 'M8', 'M10'], lighthouse: { performance: 90, accessibility: 95, seo: 95 }, palettes: SHOP_PALETTES })),
   // The rest of the shop: every text translated, both themes at AA.
   ...['search/', 'cart/', 'checkout/', 'order/', 'login/', 'account/', 'favorites/', 'about/', 'contact/', 'shipping-returns/', 'privacy/', 'size-guide/']
     .map((rel) => ({ path: `/shop/${rel}`, checks: ['M10'] })),

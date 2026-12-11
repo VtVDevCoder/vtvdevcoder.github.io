@@ -8,13 +8,42 @@
         "camisas"
       ],
       "photos": {
-        "hero": {
-          "file": "hero",
+        "heroWide": {
+          "file": "hero-wide",
           "credit": "https://www.pexels.com/photo/woman-in-summer-dress-near-sea-7292962/"
+        },
+        "heroTall": {
+          "file": "hero-tall"
         },
         "about": {
           "file": "sobre-atelie",
           "credit": "https://www.pexels.com/photo/a-woman-looking-at-the-camera-8484131/"
+        }
+      }
+    },
+    "semijoias": {
+      "brand": "Lume Semijoias",
+      "palette": "ouro",
+      "ctas": [
+        "brincos",
+        "colares"
+      ],
+      "logo": "logo-lume.svg",
+      "schemaType": "JewelryStore",
+      "schemaDescription": "Loja fictícia de semijoias, criada como projeto de portfólio.",
+      "priceRange": "R$ 59 – R$ 189",
+      "photos": {
+        "heroWide": {
+          "file": "semi-hero-wide",
+          "credit": "https://www.pexels.com/photo/10944923/"
+        },
+        "heroTall": {
+          "file": "semi-hero-tall",
+          "credit": "https://www.pexels.com/photo/13809723/"
+        },
+        "about": {
+          "file": "semi-sobre",
+          "credit": "https://www.pexels.com/photo/9649265/"
         }
       }
     }
@@ -62,6 +91,24 @@
       "hex": "#cfae6e",
       "en": "Natural straw",
       "es": "Paja natural"
+    },
+    "dourado": {
+      "name": "Dourado",
+      "hex": "#c9a24b",
+      "en": "Gold",
+      "es": "Dorado"
+    },
+    "prateado": {
+      "name": "Prateado",
+      "hex": "#c3c7cc",
+      "en": "Silver",
+      "es": "Plateado"
+    },
+    "rose": {
+      "name": "Rosé",
+      "hex": "#d3a08c",
+      "en": "Rose gold",
+      "es": "Oro rosa"
     }
   },
   "categories": [
@@ -147,6 +194,90 @@
         "name": "Accesorios",
         "title": "Accesorios de paja y lino",
         "description": "Bolsos de paja, sombreros y pañuelos hechos a mano para completar el look de verano."
+      }
+    },
+    {
+      "slug": "brincos",
+      "name": "Brincos",
+      "title": "Brincos folheados",
+      "description": "Argolas, gotas e peças geométricas folheadas a ouro 18k e ródio, leves para usar o dia inteiro.",
+      "niche": "semijoias",
+      "photo": {
+        "file": "cat-brincos",
+        "credit": "https://www.pexels.com/photo/28716782/"
+      },
+      "en": {
+        "name": "Earrings",
+        "title": "Plated earrings",
+        "description": "Hoops, drops and geometric pieces plated in 18k gold and rhodium, light enough to wear all day."
+      },
+      "es": {
+        "name": "Aretes",
+        "title": "Aretes bañados",
+        "description": "Argollas, gotas y piezas geométricas bañadas en oro de 18k y rodio, livianas para usar todo el día."
+      }
+    },
+    {
+      "slug": "colares",
+      "name": "Colares",
+      "title": "Colares folheados",
+      "description": "Colares finos para usar sozinhos ou em camadas, com pingentes, pérolas e elos.",
+      "niche": "semijoias",
+      "photo": {
+        "file": "cat-colares",
+        "credit": "https://www.pexels.com/photo/30720992/"
+      },
+      "en": {
+        "name": "Necklaces",
+        "title": "Plated necklaces",
+        "description": "Fine necklaces to wear alone or layered, with pendants, pearls and links."
+      },
+      "es": {
+        "name": "Collares",
+        "title": "Collares bañados",
+        "description": "Collares finos para usar solos o en capas, con dijes, perlas y eslabones."
+      }
+    },
+    {
+      "slug": "aneis",
+      "name": "Anéis",
+      "title": "Anéis folheados",
+      "description": "Anéis delicados e aparadores, com zircônias ou pedras coloridas, do aro 14 ao 20.",
+      "niche": "semijoias",
+      "photo": {
+        "file": "cat-aneis",
+        "credit": "https://www.pexels.com/photo/6143809/"
+      },
+      "en": {
+        "name": "Rings",
+        "title": "Plated rings",
+        "description": "Delicate rings and stackers, with zirconia or coloured stones, Brazilian sizes 14 to 20."
+      },
+      "es": {
+        "name": "Anillos",
+        "title": "Anillos bañados",
+        "description": "Anillos delicados y para combinar, con circonias o piedras de color, de la medida 14 a la 20."
+      }
+    },
+    {
+      "slug": "pulseiras",
+      "name": "Pulseiras",
+      "title": "Pulseiras e braceletes",
+      "description": "Braceletes e pulseiras de elos com fecho reforçado e extensor para ajustar no pulso.",
+      "niche": "semijoias",
+      "photo": {
+        "file": "cat-pulseiras",
+        "credit": "https://www.pexels.com/photo/30720989/"
+      },
+      "en": {
+        "name": "Bracelets",
+        "title": "Bracelets and bangles",
+        "description": "Bangles and link bracelets with a strong clasp and an extender to fit your wrist."
+      },
+      "es": {
+        "name": "Pulseras",
+        "title": "Pulseras y brazaletes",
+        "description": "Brazaletes y pulseras de eslabones con cierre reforzado y extensor para ajustar a la muñeca."
       }
     }
   ],
@@ -802,6 +933,618 @@
         "description": "Bolso tote de lino grueso con asa de hombro y cierre de botón de madera.",
         "composition": "100% lino",
         "care": "Limpiar con un paño seco. Guardar lejos de la humedad."
+      }
+    },
+    {
+      "slug": "brinco-argola-trancada",
+      "sku": "LU-001",
+      "name": "Argola Trançada Média",
+      "category": "brincos",
+      "kind": "earrings",
+      "price": 129,
+      "compareAt": null,
+      "colors": [
+        "dourado",
+        "prateado"
+      ],
+      "sizes": [
+        "Único"
+      ],
+      "bestseller": true,
+      "new": false,
+      "description": "Argola média de dois fios trançados, com fecho click que não abre sozinho. Vai do trabalho ao jantar.",
+      "composition": "Folheado a ouro 18k (10 milésimos) sobre latão, com verniz antialérgico.",
+      "care": "Evite perfume, cremes, água do mar e piscina. Guarde em saquinho separado e limpe com flanela seca.",
+      "photo": {
+        "file": "brinco-argola-trancada",
+        "credit": "https://www.pexels.com/photo/3266700/"
+      },
+      "niche": "semijoias",
+      "en": {
+        "name": "Medium Twisted Hoops",
+        "description": "Medium hoops of two twisted strands, with a click clasp that stays shut. From the office to dinner.",
+        "composition": "Plated in 18k gold (10 microns) over brass, with a hypoallergenic coating.",
+        "care": "Keep away from perfume, creams, sea and pool water. Store in its own pouch and wipe with a dry cloth."
+      },
+      "es": {
+        "name": "Argolla Trenzada Mediana",
+        "description": "Argolla mediana de dos hilos trenzados, con cierre click que no se abre solo. Del trabajo a la cena.",
+        "composition": "Bañado en oro de 18k (10 milésimas) sobre latón, con barniz antialérgico.",
+        "care": "Evita perfume, cremas, agua de mar y piscina. Guárdala en una bolsita aparte y límpiala con un paño seco."
+      }
+    },
+    {
+      "slug": "brinco-gota-dourada",
+      "sku": "LU-002",
+      "name": "Brinco Gota Polida",
+      "category": "brincos",
+      "kind": "earrings",
+      "price": 99,
+      "compareAt": null,
+      "colors": [
+        "dourado",
+        "rose"
+      ],
+      "sizes": [
+        "Único"
+      ],
+      "bestseller": false,
+      "new": true,
+      "description": "Brinco de gota com acabamento polido espelhado e tarraxa de pressão. Leve, quase não se sente na orelha.",
+      "composition": "Folheado a ouro 18k (10 milésimos) sobre latão, com verniz antialérgico.",
+      "care": "Evite perfume, cremes, água do mar e piscina. Guarde em saquinho separado e limpe com flanela seca.",
+      "photo": {
+        "file": "brinco-gota-dourada",
+        "credit": "https://www.pexels.com/photo/19869440/"
+      },
+      "niche": "semijoias",
+      "en": {
+        "name": "Polished Drop Earrings",
+        "description": "Drop earrings with a mirror-polished finish and push backs. Light, you barely feel them.",
+        "composition": "Plated in 18k gold (10 microns) over brass, with a hypoallergenic coating.",
+        "care": "Keep away from perfume, creams, sea and pool water. Store in its own pouch and wipe with a dry cloth."
+      },
+      "es": {
+        "name": "Arete Gota Pulida",
+        "description": "Arete de gota con acabado pulido espejo y cierre de presión. Liviano, casi no se siente en la oreja.",
+        "composition": "Bañado en oro de 18k (10 milésimas) sobre latón, con barniz antialérgico.",
+        "care": "Evita perfume, cremas, agua de mar y piscina. Guárdala en una bolsita aparte y límpiala con un paño seco."
+      }
+    },
+    {
+      "slug": "brinco-geometrico",
+      "sku": "LU-003",
+      "name": "Brinco Geométrico Facetado",
+      "category": "brincos",
+      "kind": "earrings",
+      "price": 119,
+      "compareAt": 149,
+      "colors": [
+        "dourado"
+      ],
+      "sizes": [
+        "Único"
+      ],
+      "bestseller": false,
+      "new": false,
+      "description": "Brinco de linhas retas em ângulos, inspirado em arquitetura. Uma peça só já faz o visual.",
+      "composition": "Folheado a ouro 18k (10 milésimos) sobre latão, com verniz antialérgico.",
+      "care": "Evite perfume, cremes, água do mar e piscina. Guarde em saquinho separado e limpe com flanela seca.",
+      "photo": {
+        "file": "brinco-geometrico",
+        "credit": "https://www.pexels.com/photo/12145058/"
+      },
+      "niche": "semijoias",
+      "en": {
+        "name": "Faceted Geometric Earrings",
+        "description": "Earrings of straight lines at angles, inspired by architecture. One piece makes the look.",
+        "composition": "Plated in 18k gold (10 microns) over brass, with a hypoallergenic coating.",
+        "care": "Keep away from perfume, creams, sea and pool water. Store in its own pouch and wipe with a dry cloth."
+      },
+      "es": {
+        "name": "Arete Geométrico Facetado",
+        "description": "Arete de líneas rectas en ángulos, inspirado en la arquitectura. Una sola pieza arma el look.",
+        "composition": "Bañado en oro de 18k (10 milésimas) sobre latón, con barniz antialérgico.",
+        "care": "Evita perfume, cremas, agua de mar y piscina. Guárdala en una bolsita aparte y límpiala con un paño seco."
+      }
+    },
+    {
+      "slug": "brinco-oval-cravejado",
+      "sku": "LU-004",
+      "name": "Brinco Oval Cravejado",
+      "category": "brincos",
+      "kind": "earrings",
+      "price": 149,
+      "compareAt": null,
+      "colors": [
+        "dourado",
+        "prateado"
+      ],
+      "sizes": [
+        "Único"
+      ],
+      "bestseller": true,
+      "new": false,
+      "description": "Oval vazado com zircônias em toda a volta. Brilha na luz sem pesar.",
+      "composition": "Folheado a ouro 18k (10 milésimos) sobre latão, zircônias cravejadas à mão.",
+      "care": "Evite perfume, cremes, água do mar e piscina. Guarde em saquinho separado e limpe com flanela seca.",
+      "photo": {
+        "file": "brinco-oval-cravejado",
+        "credit": "https://www.pexels.com/photo/16055232/"
+      },
+      "niche": "semijoias",
+      "en": {
+        "name": "Pavé Oval Earrings",
+        "description": "Open oval with zirconia all the way round. It sparkles without weighing on the ear.",
+        "composition": "Plated in 18k gold (10 microns) over brass, hand-set zirconia.",
+        "care": "Keep away from perfume, creams, sea and pool water. Store in its own pouch and wipe with a dry cloth."
+      },
+      "es": {
+        "name": "Arete Oval con Circonias",
+        "description": "Óvalo calado con circonias en todo el contorno. Brilla con la luz sin pesar.",
+        "composition": "Bañado en oro de 18k (10 milésimas) sobre latón, circonias engastadas a mano.",
+        "care": "Evita perfume, cremas, agua de mar y piscina. Guárdala en una bolsita aparte y límpiala con un paño seco."
+      }
+    },
+    {
+      "slug": "colar-pingente-vazado",
+      "sku": "LU-005",
+      "name": "Colar Pingente Vazado",
+      "category": "colares",
+      "kind": "necklace",
+      "price": 169,
+      "compareAt": null,
+      "colors": [
+        "dourado"
+      ],
+      "sizes": [
+        "Único"
+      ],
+      "bestseller": true,
+      "new": false,
+      "description": "Pingente oval com recortes que deixam a luz passar, em corrente veneziana de 45 cm com extensor.",
+      "composition": "Folheado a ouro 18k (10 milésimos) sobre latão, com verniz antialérgico.",
+      "care": "Evite perfume, cremes, água do mar e piscina. Guarde em saquinho separado e limpe com flanela seca.",
+      "photo": {
+        "file": "colar-pingente-vazado",
+        "credit": "https://www.pexels.com/photo/13292955/"
+      },
+      "niche": "semijoias",
+      "en": {
+        "name": "Cut-Out Pendant Necklace",
+        "description": "Oval pendant with cut-outs that let the light through, on a 45 cm box chain with an extender.",
+        "composition": "Plated in 18k gold (10 microns) over brass, with a hypoallergenic coating.",
+        "care": "Keep away from perfume, creams, sea and pool water. Store in its own pouch and wipe with a dry cloth."
+      },
+      "es": {
+        "name": "Collar Dije Calado",
+        "description": "Dije ovalado con calados que dejan pasar la luz, en cadena veneciana de 45 cm con extensor.",
+        "composition": "Bañado en oro de 18k (10 milésimas) sobre latón, con barniz antialérgico.",
+        "care": "Evita perfume, cremas, agua de mar y piscina. Guárdala en una bolsita aparte y límpiala con un paño seco."
+      }
+    },
+    {
+      "slug": "colar-perola-gota",
+      "sku": "LU-006",
+      "name": "Colar Pérola Gota",
+      "category": "colares",
+      "kind": "necklace",
+      "price": 189,
+      "compareAt": null,
+      "colors": [
+        "dourado"
+      ],
+      "sizes": [
+        "Único"
+      ],
+      "bestseller": false,
+      "new": true,
+      "description": "Pérola de água doce presa numa moldura em gota, em corrente fina de 42 cm.",
+      "composition": "Folheado a ouro 18k sobre latão, pérola de água doce.",
+      "care": "Evite perfume, cremes, água do mar e piscina. Guarde em saquinho separado e limpe com flanela seca.",
+      "photo": {
+        "file": "colar-perola-gota",
+        "credit": "https://www.pexels.com/photo/38909336/"
+      },
+      "niche": "semijoias",
+      "en": {
+        "name": "Pearl Drop Necklace",
+        "description": "A freshwater pearl held in a drop frame, on a fine 42 cm chain.",
+        "composition": "Plated in 18k gold over brass, freshwater pearl.",
+        "care": "Keep away from perfume, creams, sea and pool water. Store in its own pouch and wipe with a dry cloth."
+      },
+      "es": {
+        "name": "Collar Perla Gota",
+        "description": "Perla de agua dulce sujeta en un marco de gota, en cadena fina de 42 cm.",
+        "composition": "Bañado en oro de 18k sobre latón, perla de agua dulce.",
+        "care": "Evita perfume, cremas, agua de mar y piscina. Guárdala en una bolsita aparte y límpiala con un paño seco."
+      }
+    },
+    {
+      "slug": "colar-duplo-elos",
+      "sku": "LU-007",
+      "name": "Colar Duplo Elos e Olho",
+      "category": "colares",
+      "kind": "necklace",
+      "price": 159,
+      "compareAt": 189,
+      "colors": [
+        "dourado"
+      ],
+      "sizes": [
+        "Único"
+      ],
+      "bestseller": false,
+      "new": false,
+      "description": "Duas correntes em uma: elos alongados e uma corrente fina com pingente de olho grego.",
+      "composition": "Folheado a ouro 18k (10 milésimos) sobre latão, com verniz antialérgico.",
+      "care": "Evite perfume, cremes, água do mar e piscina. Guarde em saquinho separado e limpe com flanela seca.",
+      "photo": {
+        "file": "colar-duplo-elos",
+        "credit": "https://www.pexels.com/photo/15856321/"
+      },
+      "niche": "semijoias",
+      "en": {
+        "name": "Double Link and Eye Necklace",
+        "description": "Two chains in one: long links and a fine chain with an evil-eye charm.",
+        "composition": "Plated in 18k gold (10 microns) over brass, with a hypoallergenic coating.",
+        "care": "Keep away from perfume, creams, sea and pool water. Store in its own pouch and wipe with a dry cloth."
+      },
+      "es": {
+        "name": "Collar Doble Eslabones y Ojo",
+        "description": "Dos cadenas en una: eslabones alargados y una cadena fina con dije de ojo turco.",
+        "composition": "Bañado en oro de 18k (10 milésimas) sobre latón, con barniz antialérgico.",
+        "care": "Evita perfume, cremas, agua de mar y piscina. Guárdala en una bolsita aparte y límpiala con un paño seco."
+      }
+    },
+    {
+      "slug": "colar-medalha-signo",
+      "sku": "LU-008",
+      "name": "Colar Medalha de Signo",
+      "category": "colares",
+      "kind": "necklace",
+      "price": 139,
+      "compareAt": null,
+      "colors": [
+        "rose",
+        "dourado"
+      ],
+      "sizes": [
+        "Único"
+      ],
+      "bestseller": false,
+      "new": true,
+      "description": "Medalha redonda com o símbolo do signo em relevo. Escolha o signo na observação do pedido.",
+      "composition": "Folheado a ouro 18k (10 milésimos) sobre latão, com verniz antialérgico.",
+      "care": "Evite perfume, cremes, água do mar e piscina. Guarde em saquinho separado e limpe com flanela seca.",
+      "photo": {
+        "file": "colar-medalha-signo",
+        "credit": "https://www.pexels.com/photo/8483965/"
+      },
+      "niche": "semijoias",
+      "en": {
+        "name": "Zodiac Medal Necklace",
+        "description": "Round medal with the zodiac symbol in relief. Write your sign in the order notes.",
+        "composition": "Plated in 18k gold (10 microns) over brass, with a hypoallergenic coating.",
+        "care": "Keep away from perfume, creams, sea and pool water. Store in its own pouch and wipe with a dry cloth."
+      },
+      "es": {
+        "name": "Collar Medalla de Signo",
+        "description": "Medalla redonda con el símbolo del signo en relieve. Escribe tu signo en las notas del pedido.",
+        "composition": "Bañado en oro de 18k (10 milésimas) sobre latón, con barniz antialérgico.",
+        "care": "Evita perfume, cremas, agua de mar y piscina. Guárdala en una bolsita aparte y límpiala con un paño seco."
+      }
+    },
+    {
+      "slug": "anel-trio-aparadores",
+      "sku": "LU-009",
+      "name": "Trio de Anéis Aparadores",
+      "category": "aneis",
+      "kind": "ring",
+      "price": 109,
+      "compareAt": null,
+      "colors": [
+        "dourado"
+      ],
+      "sizes": [
+        "14",
+        "16",
+        "18",
+        "20"
+      ],
+      "bestseller": true,
+      "new": false,
+      "description": "Três anéis finos para usar juntos ou separados: liso, martelado e com um ponto de luz.",
+      "composition": "Folheado a ouro 18k (10 milésimos) sobre latão, com verniz antialérgico.",
+      "care": "Evite perfume, cremes, água do mar e piscina. Guarde em saquinho separado e limpe com flanela seca.",
+      "photo": {
+        "file": "anel-trio-aparadores",
+        "credit": "https://www.pexels.com/photo/8433597/"
+      },
+      "niche": "semijoias",
+      "en": {
+        "name": "Stacking Ring Trio",
+        "description": "Three fine rings to wear together or apart: plain, hammered and one with a single stone.",
+        "composition": "Plated in 18k gold (10 microns) over brass, with a hypoallergenic coating.",
+        "care": "Keep away from perfume, creams, sea and pool water. Store in its own pouch and wipe with a dry cloth."
+      },
+      "es": {
+        "name": "Trío de Anillos para Combinar",
+        "description": "Tres anillos finos para usar juntos o por separado: liso, martillado y con un punto de luz.",
+        "composition": "Bañado en oro de 18k (10 milésimas) sobre latón, con barniz antialérgico.",
+        "care": "Evita perfume, cremas, agua de mar y piscina. Guárdala en una bolsita aparte y límpiala con un paño seco."
+      }
+    },
+    {
+      "slug": "anel-cravejado-duplo",
+      "sku": "LU-010",
+      "name": "Anel Meia Aliança Cravejado",
+      "category": "aneis",
+      "kind": "ring",
+      "price": 129,
+      "compareAt": null,
+      "colors": [
+        "dourado",
+        "prateado"
+      ],
+      "sizes": [
+        "14",
+        "16",
+        "18",
+        "20"
+      ],
+      "bestseller": false,
+      "new": false,
+      "description": "Meia aliança com zircônias cravejadas à mão. Combina com o aparador liso.",
+      "composition": "Folheado a ouro 18k (10 milésimos) sobre latão, zircônias cravejadas à mão.",
+      "care": "Evite perfume, cremes, água do mar e piscina. Guarde em saquinho separado e limpe com flanela seca.",
+      "photo": {
+        "file": "anel-cravejado-duplo",
+        "credit": "https://www.pexels.com/photo/10799225/"
+      },
+      "niche": "semijoias",
+      "en": {
+        "name": "Pavé Half-Eternity Ring",
+        "description": "Half-eternity band with hand-set zirconia. Pairs with the plain stacker.",
+        "composition": "Plated in 18k gold (10 microns) over brass, hand-set zirconia.",
+        "care": "Keep away from perfume, creams, sea and pool water. Store in its own pouch and wipe with a dry cloth."
+      },
+      "es": {
+        "name": "Anillo Media Alianza con Circonias",
+        "description": "Media alianza con circonias engastadas a mano. Combina con el anillo liso.",
+        "composition": "Bañado en oro de 18k (10 milésimas) sobre latón, circonias engastadas a mano.",
+        "care": "Evita perfume, cremas, agua de mar y piscina. Guárdala en una bolsita aparte y límpiala con un paño seco."
+      }
+    },
+    {
+      "slug": "anel-pedras-coloridas",
+      "sku": "LU-011",
+      "name": "Anel Pedra Colorida",
+      "category": "aneis",
+      "kind": "ring",
+      "price": 119,
+      "compareAt": null,
+      "colors": [
+        "dourado"
+      ],
+      "sizes": [
+        "14",
+        "16",
+        "18",
+        "20"
+      ],
+      "bestseller": false,
+      "new": true,
+      "description": "Anel com pedra oval colorida em garras. Escolha a cor da pedra na observação do pedido.",
+      "composition": "Folheado a ouro 18k (10 milésimos) sobre latão, zircônias cravejadas à mão.",
+      "care": "Evite perfume, cremes, água do mar e piscina. Guarde em saquinho separado e limpe com flanela seca.",
+      "photo": {
+        "file": "anel-pedras-coloridas",
+        "credit": "https://www.pexels.com/photo/32382386/"
+      },
+      "niche": "semijoias",
+      "en": {
+        "name": "Coloured Stone Ring",
+        "description": "Ring with an oval coloured stone in a claw setting. Write the stone colour in the order notes.",
+        "composition": "Plated in 18k gold (10 microns) over brass, hand-set zirconia.",
+        "care": "Keep away from perfume, creams, sea and pool water. Store in its own pouch and wipe with a dry cloth."
+      },
+      "es": {
+        "name": "Anillo Piedra de Color",
+        "description": "Anillo con piedra oval de color en garras. Escribe el color de la piedra en las notas del pedido.",
+        "composition": "Bañado en oro de 18k (10 milésimas) sobre latón, circonias engastadas a mano.",
+        "care": "Evita perfume, cremas, agua de mar y piscina. Guárdala en una bolsita aparte y límpiala con un paño seco."
+      }
+    },
+    {
+      "slug": "anel-ponto-de-luz",
+      "sku": "LU-012",
+      "name": "Anel Ponto de Luz",
+      "category": "aneis",
+      "kind": "ring",
+      "price": 59,
+      "compareAt": 79,
+      "colors": [
+        "dourado",
+        "rose"
+      ],
+      "sizes": [
+        "14",
+        "16",
+        "18",
+        "20"
+      ],
+      "bestseller": false,
+      "new": false,
+      "description": "Anel fino com uma zircônia. O mais delicado da coleção, para usar todo dia.",
+      "composition": "Folheado a ouro 18k (10 milésimos) sobre latão, zircônias cravejadas à mão.",
+      "care": "Evite perfume, cremes, água do mar e piscina. Guarde em saquinho separado e limpe com flanela seca.",
+      "photo": {
+        "file": "anel-ponto-de-luz",
+        "credit": "https://www.pexels.com/photo/34373403/"
+      },
+      "niche": "semijoias",
+      "en": {
+        "name": "Single Stone Ring",
+        "description": "Fine ring with one zirconia. The most delicate of the collection, for every day.",
+        "composition": "Plated in 18k gold (10 microns) over brass, hand-set zirconia.",
+        "care": "Keep away from perfume, creams, sea and pool water. Store in its own pouch and wipe with a dry cloth."
+      },
+      "es": {
+        "name": "Anillo Punto de Luz",
+        "description": "Anillo fino con una circonia. El más delicado de la colección, para todos los días.",
+        "composition": "Bañado en oro de 18k (10 milésimas) sobre latón, circonias engastadas a mano.",
+        "care": "Evita perfume, cremas, agua de mar y piscina. Guárdala en una bolsita aparte y límpiala con un paño seco."
+      }
+    },
+    {
+      "slug": "bracelete-liso",
+      "sku": "LU-013",
+      "name": "Bracelete Fino Cravejado",
+      "category": "pulseiras",
+      "kind": "bracelet",
+      "price": 139,
+      "compareAt": null,
+      "colors": [
+        "dourado",
+        "prateado"
+      ],
+      "sizes": [
+        "Único"
+      ],
+      "bestseller": true,
+      "new": false,
+      "description": "Bracelete rígido com uma linha de zircônias e abertura lateral para vestir fácil.",
+      "composition": "Folheado a ouro 18k (10 milésimos) sobre latão, com verniz antialérgico.",
+      "care": "Evite perfume, cremes, água do mar e piscina. Guarde em saquinho separado e limpe com flanela seca.",
+      "photo": {
+        "file": "bracelete-liso",
+        "credit": "https://www.pexels.com/photo/12194323/"
+      },
+      "niche": "semijoias",
+      "en": {
+        "name": "Fine Pavé Bangle",
+        "description": "Rigid bangle with a line of zirconia and a side opening that makes it easy to put on.",
+        "composition": "Plated in 18k gold (10 microns) over brass, with a hypoallergenic coating.",
+        "care": "Keep away from perfume, creams, sea and pool water. Store in its own pouch and wipe with a dry cloth."
+      },
+      "es": {
+        "name": "Brazalete Fino con Circonias",
+        "description": "Brazalete rígido con una línea de circonias y abertura lateral para ponerlo fácil.",
+        "composition": "Bañado en oro de 18k (10 milésimas) sobre latón, con barniz antialérgico.",
+        "care": "Evita perfume, cremas, agua de mar y piscina. Guárdala en una bolsita aparte y límpiala con un paño seco."
+      }
+    },
+    {
+      "slug": "pulseira-elos-finos",
+      "sku": "LU-014",
+      "name": "Pulseira Riviera Delicada",
+      "category": "pulseiras",
+      "kind": "bracelet",
+      "price": 89,
+      "compareAt": null,
+      "colors": [
+        "dourado"
+      ],
+      "sizes": [
+        "Único"
+      ],
+      "bestseller": false,
+      "new": true,
+      "description": "Pulseira de pedras em sequência, com fecho lagosta e extensor de 3 cm.",
+      "composition": "Folheado a ouro 18k (10 milésimos) sobre latão, zircônias cravejadas à mão.",
+      "care": "Evite perfume, cremes, água do mar e piscina. Guarde em saquinho separado e limpe com flanela seca.",
+      "photo": {
+        "file": "pulseira-elos-finos",
+        "credit": "https://www.pexels.com/photo/19784819/"
+      },
+      "niche": "semijoias",
+      "en": {
+        "name": "Delicate Tennis Bracelet",
+        "description": "Bracelet of stones in a row, with a lobster clasp and a 3 cm extender.",
+        "composition": "Plated in 18k gold (10 microns) over brass, hand-set zirconia.",
+        "care": "Keep away from perfume, creams, sea and pool water. Store in its own pouch and wipe with a dry cloth."
+      },
+      "es": {
+        "name": "Pulsera Riviera Delicada",
+        "description": "Pulsera de piedras en fila, con cierre de langosta y extensor de 3 cm.",
+        "composition": "Bañado en oro de 18k (10 milésimas) sobre latón, circonias engastadas a mano.",
+        "care": "Evita perfume, cremas, agua de mar y piscina. Guárdala en una bolsita aparte y límpiala con un paño seco."
+      }
+    },
+    {
+      "slug": "pulseira-elo-portugues",
+      "sku": "LU-015",
+      "name": "Pulseira Elo Português",
+      "category": "pulseiras",
+      "kind": "bracelet",
+      "price": 119,
+      "compareAt": null,
+      "colors": [
+        "dourado",
+        "rose"
+      ],
+      "sizes": [
+        "Único"
+      ],
+      "bestseller": false,
+      "new": false,
+      "description": "Elos ovais grossos com fecho de argola. Fica bem sozinha ou com relógio.",
+      "composition": "Folheado a ouro 18k (10 milésimos) sobre latão, com verniz antialérgico.",
+      "care": "Evite perfume, cremes, água do mar e piscina. Guarde em saquinho separado e limpe com flanela seca.",
+      "photo": {
+        "file": "pulseira-elo-portugues",
+        "credit": "https://www.pexels.com/photo/32392679/"
+      },
+      "niche": "semijoias",
+      "en": {
+        "name": "Chunky Oval Link Bracelet",
+        "description": "Thick oval links with a ring clasp. Looks good alone or next to a watch.",
+        "composition": "Plated in 18k gold (10 microns) over brass, with a hypoallergenic coating.",
+        "care": "Keep away from perfume, creams, sea and pool water. Store in its own pouch and wipe with a dry cloth."
+      },
+      "es": {
+        "name": "Pulsera Eslabón Grueso",
+        "description": "Eslabones ovalados gruesos con cierre de argolla. Queda bien sola o con reloj.",
+        "composition": "Bañado en oro de 18k (10 milésimas) sobre latón, con barniz antialérgico.",
+        "care": "Evita perfume, cremas, agua de mar y piscina. Guárdala en una bolsita aparte y límpiala con un paño seco."
+      }
+    },
+    {
+      "slug": "pulseira-dupla-mista",
+      "sku": "LU-016",
+      "name": "Pulseira Dupla Mista",
+      "category": "pulseiras",
+      "kind": "bracelet",
+      "price": 79,
+      "compareAt": null,
+      "colors": [
+        "dourado"
+      ],
+      "sizes": [
+        "Único"
+      ],
+      "bestseller": false,
+      "new": false,
+      "description": "Duas pulseiras finas, uma dourada com plaquinha e outra prateada com ponto de luz, para usar juntas.",
+      "composition": "Folheado a ouro 18k e a ródio sobre latão.",
+      "care": "Evite perfume, cremes, água do mar e piscina. Guarde em saquinho separado e limpe com flanela seca.",
+      "photo": {
+        "file": "pulseira-dupla-mista",
+        "credit": "https://www.pexels.com/photo/14509641/"
+      },
+      "niche": "semijoias",
+      "en": {
+        "name": "Mixed Double Bracelet",
+        "description": "Two fine bracelets, a gold one with a small bar and a silver one with a stone, to wear together.",
+        "composition": "Plated in 18k gold and rhodium over brass.",
+        "care": "Keep away from perfume, creams, sea and pool water. Store in its own pouch and wipe with a dry cloth."
+      },
+      "es": {
+        "name": "Pulsera Doble Mixta",
+        "description": "Dos pulseras finas, una dorada con plaquita y otra plateada con punto de luz, para usar juntas.",
+        "composition": "Bañado en oro de 18k y rodio sobre latón.",
+        "care": "Evita perfume, cremas, agua de mar y piscina. Guárdala en una bolsita aparte y límpiala con un paño seco."
       }
     }
   ]

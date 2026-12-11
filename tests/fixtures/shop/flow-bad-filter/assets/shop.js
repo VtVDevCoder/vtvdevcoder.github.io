@@ -54,7 +54,9 @@
   }
   function applyLanguage() {
     root.lang = HTML_LANG[lang];
-    if (lang !== 'pt' || brandPreview()) applyTexts();
+    const otherNiche = root.dataset.niche !== root.dataset.pageNiche;
+    if (lang !== 'pt' || brandPreview() || otherNiche) applyTexts();
+    if (otherNiche && !brandPreview()?.logo) $$('[data-logo]').forEach((img) => { img.src = I18N.logos[niche()] ?? img.src; });
     applyOwnTexts();
     const select = $('#lang');
     if (select) select.value = lang;
@@ -266,7 +268,7 @@
     const input = $('[data-search-input]'); input.value = q;
     const norm = (s) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
     const words = norm(q).split(/\s+/).filter(Boolean);
-    const found = CATALOG.products.filter((p) => words.every((w) => norm(`${p.n} ${pname(p)} ${p.c} ${p.cl.map((k) => `${CATALOG.colors[k]} ${colorLabel(k)}`).join(' ')}`).includes(w)));
+    const found = CATALOG.products.filter((p) => (p.v ?? 'roupas') === niche() && words.every((w) => norm(`${p.n} ${pname(p)} ${p.c} ${p.cl.map((k) => `${CATALOG.colors[k]} ${colorLabel(k)}`).join(' ')}`).includes(w)));
     results.innerHTML = found.map(cardHtml).join('');
     $('[data-search-status]').dataset.i18nLive = ''; $('[data-search-status]').textContent = q ? t(found.length === 1 ? 'js.results1' : 'js.resultsN', { n: found.length, q }) : t('js.productsN', { n: found.length });
   }
