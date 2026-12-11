@@ -20,15 +20,61 @@
   const write = (key, value) => { try { STORE.setItem(`sl_${key}`, JSON.stringify(value)); } catch { /* storage full or blocked */ } };
   const drop = (key) => { try { STORE.removeItem(`sl_${key}`); } catch { /* blocked */ } };
 
+  // ---- language: saved choice (shared with the rest of the portfolio), else the
+  // browser's first supported language, else English; the head script already
+  // decided it (html[data-lang]). Each page carries its own strings (#i18n):
+  // {t: {key: [pt, en, es]}, brands: {niche: name}, logos, title}.
+  const root = document.documentElement;
+  const LANGS = ['pt', 'en', 'es'];
+  const HTML_LANG = { pt: 'pt-BR', en: 'en', es: 'es' };
+  const I18N = (() => { try { return JSON.parse($('#i18n').textContent); } catch { return { t: {}, brands: {}, logos: {} }; } })();
+  const lang = LANGS.includes(root.dataset.lang) ? root.dataset.lang : 'pt';
+  const L = LANGS.indexOf(lang);
+  const brandPreview = () => read('brand', null);
+  const niche = () => root.dataset.niche || 'roupas';
+  const brandName = () => brandPreview()?.name?.trim() || I18N.brands[niche()] || 'Sal & Linho';
+  const fmt = (s, vars = {}) => s.replace(/\{(\w+)\}/g, (m, k) => (k === 'brand' ? brandName() : vars[k] ?? m));
+  const t = (key, vars) => { const v = I18N.t[key]; return v ? fmt(v[L] ?? v[0], vars) : key; };
+
+  function applyTexts(scope = document) {
+    $$('[data-i18n]', scope).forEach((el) => { el.textContent = t(el.dataset.i18n, { amount: el.dataset.amount }); });
+    $$('[data-i18n-html]', scope).forEach((el) => { el.innerHTML = t(el.dataset.i18nHtml); });
+    $$('[data-i18n-attr]', scope).forEach((el) => el.dataset.i18nAttr.split(';').forEach((pair) => {
+      const i = pair.indexOf(':'); el.setAttribute(pair.slice(0, i), t(pair.slice(i + 1)));
+    }));
+    $$('[data-brand]', scope).forEach((el) => { el.textContent = brandName(); });
+  }
+  function applyLanguage() {
+    root.lang = HTML_LANG[lang];
+    if (lang !== 'pt' || brandPreview()) applyTexts();
+    document.title = I18N.title ? `${t(I18N.title)} | ${brandName()}` : `${brandName()} · ${t(`${niche()}:n.tagline`)}`;
+    const select = $('#lang');
+    if (select) select.value = lang;
+  }
+  $('#lang')?.addEventListener('change', (e) => {
+    if (!LANGS.includes(e.target.value)) return;
+    try { localStorage.setItem('lang', e.target.value); } catch { /* private mode */ }
+    location.reload(); // every text, including the ones built from storage, comes back in the new language
+  });
+  // Read by scripts/check-site.mjs (M10): keys used on the page without all three languages.
+  window.__i18n = {
+    missing: () => {
+      const keys = new Set();
+      $$('[data-i18n]').forEach((el) => keys.add(el.dataset.i18n));
+      $$('[data-i18n-html]').forEach((el) => keys.add(el.dataset.i18nHtml));
+      $$('[data-i18n-attr]').forEach((el) => el.dataset.i18nAttr.split(';').forEach((p) => keys.add(p.slice(p.indexOf(':') + 1))));
+      return [...keys].flatMap((k) => LANGS.filter((l, i) => !I18N.t[k]?.[i]).map((l) => `${l}:${k}`));
+    },
+  };
+
   // ---- theme: the system setting until the visitor uses the toggle (saved under the
   // same key as the rest of the portfolio; the head script applies it before paint)
-  const root = document.documentElement;
   const darkMedia = matchMedia('(prefers-color-scheme: dark)');
   const isDark = () => (root.dataset.theme ? root.dataset.theme === 'dark' : darkMedia.matches);
   const themeBtn = $('#theme');
   const labelTheme = () => {
     if (!themeBtn) return;
-    themeBtn.setAttribute('aria-label', isDark() ? 'Usar tema claro' : 'Usar tema escuro');
+    themeBtn.setAttribute('aria-label', t(isDark() ? 'ui.toLight' : 'ui.toDark'));
     themeBtn.setAttribute('aria-pressed', String(isDark()));
   };
   themeBtn?.addEventListener('click', () => {
@@ -37,11 +83,17 @@
     labelTheme();
   });
   darkMedia.addEventListener('change', labelTheme);
-  labelTheme();
 
   const catalogEl = $('#catalog');
   const CATALOG = catalogEl ? JSON.parse(catalogEl.textContent) : { colors: {}, products: [] };
   const product = (slug) => CATALOG.products.find((p) => p.s === slug);
+  const pname = (p) => (I18N.t[`p:${p.s}:name`] ? t(`p:${p.s}:name`) : p.n);
+  const colorLabel = (k) => (I18N.t[`col:${k}`] ? t(`col:${k}`) : CATALOG.colors[k] ?? k);
+  const sizeLabel = (s) => (I18N.t[`size.${s}`] ? t(`size.${s}`) : s);
+
+  applyLanguage();
+  labelTheme();
+  root.classList.remove('i18n-wait');
 
   // ---- cart: [{slug, color, size, qty}]
   const cart = () => read('cart', []);
@@ -62,7 +114,7 @@
     const f = favs().length;
     $$('[data-fav-count]').forEach((b) => { b.textContent = f; b.hidden = f === 0; });
     const profile = read('profile', null);
-    $$('[data-account-link]').forEach((a) => a.setAttribute('aria-label', profile ? `Minha conta (${profile.name})` : 'Minha conta'));
+    $$('[data-account-link]').forEach((a) => a.setAttribute('aria-label', profile ? t('js.accountOf', { name: profile.name }) : t('ico.account')));
   }
 
   const still = matchMedia('(prefers-reduced-motion: reduce)');
@@ -128,9 +180,8 @@
         // Photos show one colour only, so they stay as they are; drawings change colour.
         if (e.target.dataset.img) {
           img.src = e.target.dataset.img;
-          img.alt = img.alt.replace(/cor .*/, `cor ${e.target.dataset.name}`);
         }
-        $('[data-color-name]').textContent = e.target.dataset.name;
+        $('[data-color-name]').textContent = colorLabel(e.target.value);
       }
       if (e.target.name === 'size') $('[data-size-error]').hidden = true;
     });
@@ -147,21 +198,21 @@
         return;
       }
       addToCart({ slug, color: data.get('color'), size: data.get('size'), qty: Math.max(1, Math.min(10, Number(data.get('qty')) || 1)), price });
-      toast('Adicionado à sacola');
+      toast(t('js.added'));
       const add = $('[data-add]', form); // the button answers at once: tick, then back to normal
-      clearTimeout(add._t); add.classList.add('added'); add.textContent = '✓ Adicionado';
-      add._t = setTimeout(() => { add.classList.remove('added'); add.textContent = 'Adicionar à sacola'; }, 1600);
+      clearTimeout(add._t); add.classList.add('added'); add.textContent = t('js.addedBtn');
+      add._t = setTimeout(() => { add.classList.remove('added'); add.textContent = t('pdp.add'); }, 1600);
       /* FAULT: no feedback */
     });
   }
   $$('[data-fav]').forEach((b) => {
     const slug = b.dataset.fav;
-    const sync = () => { const on = favs().includes(slug); b.setAttribute('aria-pressed', String(on)); b.setAttribute('aria-label', on ? 'Remover dos favoritos' : 'Salvar nos favoritos'); };
+    const sync = () => { const on = favs().includes(slug); b.setAttribute('aria-pressed', String(on)); b.setAttribute('aria-label', t(on ? 'js.favRemove' : 'js.favAdd')); };
     sync();
     b.addEventListener('click', () => {
       const list = favs();
       write('favs', list.includes(slug) ? list.filter((s) => s !== slug) : [...list, slug]);
-      sync(); updateBadges(); toast(favs().includes(slug) ? 'Salvo nos favoritos' : 'Removido dos favoritos');
+      sync(); updateBadges(); toast(t(favs().includes(slug) ? 'js.favOn' : 'js.favOff'));
       b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop'); popBadges('[data-fav-count]');
     });
   });
@@ -198,7 +249,7 @@
   }
 
   // ---- card markup for pages rendered from storage
-  const cardHtml = (p) => `<article class="card" data-slug="${p.s}"><a href="${BASE}p/${p.s}/"><img src="${p.i}" srcset="${p.t} 300w, ${p.i} 600w" sizes="(max-width: 600px) 50vw, (max-width: 900px) 33vw, 300px" alt="${esc(p.n)}" width="600" height="750" loading="lazy"><h3>${esc(p.n)}</h3></a><span class="price">${p.k ? `<s>${brl(p.k)}</s> ` : ''}<b>${brl(p.p)}</b></span></article>`;
+  const cardHtml = (p) => `<article class="card" data-slug="${p.s}" data-i18n-live><a href="${BASE}p/${p.s}/"><img src="${p.i}" srcset="${p.t} 300w, ${p.i} 600w" sizes="(max-width: 600px) 50vw, (max-width: 900px) 33vw, 300px" alt="${esc(pname(p))}" width="600" height="750" loading="lazy"><h3>${esc(pname(p))}</h3></a><span class="price" translate="no">${p.k ? `<s>${brl(p.k)}</s> ` : ''}<b>${brl(p.p)}</b></span></article>`;
 
   // ---- search
   const results = $('[data-search-results]');
@@ -207,9 +258,9 @@
     const input = $('[data-search-input]'); input.value = q;
     const norm = (s) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
     const words = norm(q).split(/\s+/).filter(Boolean);
-    const found = CATALOG.products.filter((p) => words.every((w) => norm(`${p.n} ${p.c} ${p.cl.map((k) => CATALOG.colors[k]).join(' ')}`).includes(w)));
+    const found = CATALOG.products.filter((p) => words.every((w) => norm(`${p.n} ${pname(p)} ${p.c} ${p.cl.map((k) => `${CATALOG.colors[k]} ${colorLabel(k)}`).join(' ')}`).includes(w)));
     results.innerHTML = found.map(cardHtml).join('');
-    $('[data-search-status]').textContent = q ? `${found.length} resultado${found.length === 1 ? '' : 's'} para “${q}”` : `${found.length} produtos`;
+    $('[data-search-status]').dataset.i18nLive = ''; $('[data-search-status]').textContent = q ? t(found.length === 1 ? 'js.results1' : 'js.resultsN', { n: found.length, q }) : t('js.productsN', { n: found.length });
   }
 
   // ---- cart page
@@ -220,10 +271,10 @@
     $('[data-cart-empty]').hidden = items.length > 0;
     linesEl.innerHTML = items.map((i, n) => {
       const p = product(i.slug); if (!p) return '';
-      return `<div class="line" data-line="${n}"><a href="${BASE}p/${p.s}/"><img src="${p.im[i.color] ?? p.i}" alt="${esc(p.n)}" width="96" height="120"></a>
-<div><h3><a href="${BASE}p/${p.s}/">${esc(p.n)}</a></h3><p>Cor: ${esc(CATALOG.colors[i.color] ?? i.color)} · Tamanho: ${esc(i.size)}</p><p>${brl(p.p)} cada</p></div>
-<div class="end"><div class="qty"><button type="button" data-line-step="-1" aria-label="Diminuir quantidade de ${esc(p.n)}">−</button><input type="number" min="0" max="10" value="${i.qty}" aria-label="Quantidade de ${esc(p.n)}" data-line-qty><button type="button" data-line-step="1" aria-label="Aumentar quantidade de ${esc(p.n)}">+</button></div>
-<b data-line-total>${brl(p.p * i.qty)}</b><button class="link" type="button" data-remove>Remover</button></div></div>`;
+      return `<div class="line" data-line="${n}" data-i18n-live><a href="${BASE}p/${p.s}/"><img src="${p.im[i.color] ?? p.i}" alt="${esc(pname(p))}" width="96" height="120"></a>
+<div><h3><a href="${BASE}p/${p.s}/">${esc(pname(p))}</a></h3><p>${esc(t('js.lineColor', { color: colorLabel(i.color), size: sizeLabel(i.size) }))}</p><p translate="no">${esc(t('js.each', { price: brl(p.p) }))}</p></div>
+<div class="end"><div class="qty"><button type="button" data-line-step="-1" aria-label="${esc(t('js.lessOf', { name: pname(p) }))}">−</button><input type="number" min="0" max="10" value="${i.qty}" aria-label="${esc(t('js.qtyOf', { name: pname(p) }))}" data-line-qty><button type="button" data-line-step="1" aria-label="${esc(t('js.moreOf', { name: pname(p) }))}">+</button></div>
+<b data-line-total translate="no">${brl(p.p * i.qty)}</b><button class="link" type="button" data-remove>${esc(t('js.remove'))}</button></div></div>`;
     }).join('');
     $('[data-subtotal]').textContent = brl(subtotalOf(items));
   }
@@ -259,9 +310,9 @@
       const d = checkout.elements.delivery.value; const sub = subtotalOf(items); const ship = shippingOf(sub, d);
       $('[data-address]').hidden = d === 'pickup';
       $$('[data-address] input').forEach((i) => { i.disabled = d === 'pickup'; });
-      $('[data-summary-lines]').innerHTML = items.map((i) => { const p = product(i.slug); return p ? `<p class="sline"><span>${i.qty}× ${esc(p.n)} (${esc(i.size)}, ${esc(CATALOG.colors[i.color] ?? i.color)})</span><span>${brl(p.p * i.qty)}</span></p>` : ''; }).join('');
+      $('[data-summary-lines]').innerHTML = items.map((i) => { const p = product(i.slug); return p ? `<p class="sline" data-i18n-live><span>${i.qty}× ${esc(pname(p))} (${esc(sizeLabel(i.size))}, ${esc(colorLabel(i.color))})</span><span translate="no">${brl(p.p * i.qty)}</span></p>` : ''; }).join('');
       $('[data-subtotal]').textContent = brl(sub);
-      $('[data-shipping]').textContent = ship ? brl(ship) : 'Grátis';
+      $('[data-shipping]').textContent = ship ? brl(ship) : t('js.free');
       $('[data-total]').textContent = brl(sub + ship);
       return { sub, ship, d };
     };
@@ -291,7 +342,7 @@
       write('cart', []);
       window.open(link, '_blank', 'noopener');
       if (f.email) {
-        const btn = $('[type=submit]', checkout); btn.disabled = true; btn.textContent = 'Enviando a confirmação…';
+        const btn = $('[type=submit]', checkout); btn.disabled = true; btn.textContent = t('js.sending');
         const sent = await Promise.race([sendOrderEmail({ id, f, items, sub, ship, d, address }), new Promise((r) => setTimeout(() => r(false), 8000))]);
         write('orders', read('orders', []).map((o) => (o.id === id ? { ...o, email: f.email, emailSent: sent } : o)));
       }
@@ -304,17 +355,18 @@
     const mail = window.portfolioEmail;
     if (!mail) return Promise.resolve(false);
     const e = mail.esc, ACCENT = '#9a4a2b', td = 'padding:8px 0;border-bottom:1px solid #eee';
-    const rows = items.map((i) => { const p = product(i.slug); return p ? `<tr><td style="${td}">${i.qty}× ${e(p.n)}<br><small style="color:#666">tam. ${e(i.size)} · cor ${e(CATALOG.colors[i.color] ?? i.color)}</small></td><td style="${td};text-align:right;white-space:nowrap">${brl(p.p * i.qty)}</td></tr>` : ''; }).join('');
+    const rows = items.map((i) => { const p = product(i.slug); return p ? `<tr><td style="${td}">${i.qty}× ${e(pname(p))}<br><small style="color:#666">${e(t('js.mailLine', { size: sizeLabel(i.size), color: colorLabel(i.color) }))}</small></td><td style="${td};text-align:right;white-space:nowrap">${brl(p.p * i.qty)}</td></tr>` : ''; }).join('');
     const sum = (label, value, bold) => `<tr><td style="padding:4px 0${bold ? ';font-weight:700' : ''}">${label}</td><td style="padding:4px 0;text-align:right${bold ? ';font-weight:700' : ''}">${value}</td></tr>`;
+    const brand = brandName();
     return mail.send({
-      to: f.email, fromName: 'Sal & Linho', lang: 'pt', project: 'A Sal & Linho', color: ACCENT,
-      subject: `Recebemos seu pedido ${id} · Sal & Linho (demonstração)`,
-      header: `<div style="background:#f6f2ea;padding:24px 32px;border-radius:16px 16px 0 0;border:1px solid #eee;border-bottom:0"><span style="font:700 24px Georgia,serif;color:#1f1d1a">Sal &amp; Linho</span><span style="display:block;color:${ACCENT};font-size:13px;margin-top:2px">Roupas de linho para o verão</span></div>`,
-      body: `<p>Olá, ${e(f.name.split(' ')[0])}!</p>
-<p>Recebemos seu pedido <b>${id}</b>. Ele também foi montado no WhatsApp para você confirmar com a loja.</p>
+      to: f.email, fromName: brand, lang, project: t('js.mailProject'), color: ACCENT,
+      subject: t('js.mailSubject', { id }),
+      header: `<div style="background:#f6f2ea;padding:24px 32px;border-radius:16px 16px 0 0;border:1px solid #eee;border-bottom:0"><span style="font:700 24px Georgia,serif;color:#1f1d1a">${e(brand)}</span><span style="display:block;color:${ACCENT};font-size:13px;margin-top:2px">${e(t(`${niche()}:n.tagline`))}</span></div>`,
+      body: `<p>${e(t('js.mailHello', { name: f.name.split(' ')[0] }))}</p>
+<p>${t('js.mailBody', { id: `<b>${e(id)}</b>` })}</p>
 <table style="width:100%;border-collapse:collapse;font-size:15px;margin:16px 0">${rows}
-${sum('Subtotal', brl(sub))}${sum(`Frete (${DELIVERY_NAMES[d]})`, ship ? brl(ship) : 'grátis')}${sum('Total', brl(sub + ship), true)}</table>
-<p style="font-size:14px;color:#555;margin:0">Entrega: ${e(address)}<br>Pagamento: ${e(f.payment)}</p>`,
+${sum(e(t('cart.subtotal')), brl(sub))}${sum(`${e(t('cart.shipping'))} (${e(t(`js.deliv.${d}`))})`, ship ? brl(ship) : e(t('js.free')))}${sum(e(t('co.total')), brl(sub + ship), true)}</table>
+<p style="font-size:14px;color:#555;margin:0">${e(t('js.mailDelivery'))}: ${e(address)}<br>${e(t('js.mailPayment'))}: ${e(f.payment)}</p>`,
     }).then(() => true, () => false);
   }
 
@@ -326,10 +378,10 @@ ${sum('Subtotal', brl(sub))}${sum(`Frete (${DELIVERY_NAMES[d]})`, ship ? brl(shi
     orderEl.hidden = !order; $('[data-order-missing]').hidden = !!order;
     if (order) {
       $('[data-order-id]').textContent = order.id; $('[data-wa-link]').href = order.link; $('[data-wa-text]').textContent = order.text;
-      const status = $('[data-email-status]');
+      const status = $('[data-email-status]'); status.dataset.i18nLive = '';
       if (order.email) {
         status.hidden = false;
-        status.textContent = order.emailSent ? `Enviamos a confirmação para ${order.email}. Confira também o spam.` : `Não conseguimos enviar o e-mail para ${order.email} agora; o pedido continua salvo aqui e no WhatsApp.`;
+        status.textContent = t(order.emailSent ? 'js.emailSent' : 'js.emailFail', { email: order.email });
       }
     }
   }
@@ -355,7 +407,7 @@ ${sum('Subtotal', brl(sub))}${sum(`Frete (${DELIVERY_NAMES[d]})`, ship ? brl(shi
       $('[data-profile-name]').textContent = profile.name; $('[data-profile-email]').textContent = profile.email;
       const orders = read('orders', []);
       $('[data-orders-empty]').hidden = orders.length > 0;
-      $('[data-orders]').innerHTML = orders.map((o) => `<div class="order" data-order-row="${o.id}"><p><b>${o.id}</b> · ${new Date(o.date).toLocaleDateString('pt-BR')} · ${brl(o.total)}</p><p class="muted">${o.items.map((i) => `${i.qty}× ${esc(product(i.slug)?.n ?? i.slug)}`).join(', ')}</p><p><a class="link" href="${o.link}" target="_blank" rel="noopener">Reenviar no WhatsApp</a></p></div>`).join('');
+      $('[data-orders]').innerHTML = orders.map((o) => `<div class="order" data-order-row="${o.id}" data-i18n-live><p translate="no"><b>${o.id}</b> · ${new Date(o.date).toLocaleDateString(HTML_LANG[lang])} · ${brl(o.total)}</p><p class="muted">${o.items.map((i) => `${i.qty}× ${esc(product(i.slug) ? pname(product(i.slug)) : i.slug)}`).join(', ')}</p><p><a class="link" href="${o.link}" target="_blank" rel="noopener">${esc(t('js.resend'))}</a></p></div>`).join('');
       $('[data-fav-total]').textContent = favs().length;
     }
     $('[data-logout]')?.addEventListener('click', () => { drop('profile'); location.reload(); });
@@ -372,7 +424,7 @@ ${sum('Subtotal', brl(sub))}${sum(`Frete (${DELIVERY_NAMES[d]})`, ship ? brl(shi
   // ---- newsletter (demo: nothing is sent)
   $$('[data-newsletter]').forEach((f) => f.addEventListener('submit', (e) => {
     e.preventDefault();
-    $('.msg', f).textContent = 'Pronto! (demonstração: nenhum e-mail é enviado)';
+    $('.msg', f).textContent = t('js.newsDone');
     f.reset();
   }));
 

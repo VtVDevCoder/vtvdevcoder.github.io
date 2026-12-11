@@ -1,34 +1,67 @@
 {
-  "brand": "Sal & Linho",
+  "niches": {
+    "roupas": {
+      "brand": "Sal & Linho",
+      "palette": "linho",
+      "ctas": [
+        "vestidos",
+        "camisas"
+      ],
+      "photos": {
+        "hero": {
+          "file": "hero",
+          "credit": "https://www.pexels.com/photo/woman-in-summer-dress-near-sea-7292962/"
+        },
+        "about": {
+          "file": "sobre-atelie",
+          "credit": "https://www.pexels.com/photo/a-woman-looking-at-the-camera-8484131/"
+        }
+      }
+    }
+  },
   "currency": "BRL",
   "colors": {
     "areia": {
       "name": "Areia",
-      "hex": "#d9c8a9"
+      "hex": "#d9c8a9",
+      "en": "Sand",
+      "es": "Arena"
     },
     "oliva": {
       "name": "Oliva",
-      "hex": "#7d8160"
+      "hex": "#7d8160",
+      "en": "Olive",
+      "es": "Oliva"
     },
     "terracota": {
       "name": "Terracota",
-      "hex": "#b8643f"
+      "hex": "#b8643f",
+      "en": "Terracotta",
+      "es": "Terracota"
     },
     "off-white": {
       "name": "Off-white",
-      "hex": "#f2ede3"
+      "hex": "#f2ede3",
+      "en": "Off-white",
+      "es": "Blanco roto"
     },
     "azul-mar": {
       "name": "Azul-mar",
-      "hex": "#3f5f7a"
+      "hex": "#3f5f7a",
+      "en": "Sea blue",
+      "es": "Azul mar"
     },
     "preto": {
       "name": "Preto",
-      "hex": "#2a2a2a"
+      "hex": "#2a2a2a",
+      "en": "Black",
+      "es": "Negro"
     },
     "palha": {
       "name": "Palha natural",
-      "hex": "#cfae6e"
+      "hex": "#cfae6e",
+      "en": "Natural straw",
+      "es": "Paja natural"
     }
   },
   "categories": [
@@ -40,6 +73,17 @@
       "photo": {
         "file": "cat-vestidos",
         "credit": "https://www.pexels.com/photo/woman-in-dress-walking-along-seashore-8379306/"
+      },
+      "niche": "roupas",
+      "en": {
+        "name": "Dresses",
+        "title": "Linen dresses",
+        "description": "Linen and cotton dresses for hot days: midi, maxi and shirt dresses with a light drape and fabrics that breathe."
+      },
+      "es": {
+        "name": "Vestidos",
+        "title": "Vestidos de lino",
+        "description": "Vestidos de lino y algodón para días de calor: midi, largos y camiseros, con caída ligera y telas que respiran."
       }
     },
     {
@@ -50,6 +94,17 @@
       "photo": {
         "file": "cat-camisas",
         "credit": "https://www.pexels.com/photo/elegant-woman-posing-by-the-caribbean-sea-37166938/"
+      },
+      "niche": "roupas",
+      "en": {
+        "name": "Shirts",
+        "title": "Linen shirts",
+        "description": "Linen and organic cotton shirts, short or long sleeved, worn open on the beach or buttoned in town."
+      },
+      "es": {
+        "name": "Camisas",
+        "title": "Camisas de lino",
+        "description": "Camisas de lino y algodón orgánico, de manga corta o larga, abiertas en la playa o cerradas en la ciudad."
       }
     },
     {
@@ -60,6 +115,17 @@
       "photo": {
         "file": "cat-calcas-e-shorts",
         "credit": "https://www.pexels.com/photo/woman-in-beige-coat-and-trousers-standing-beside-wall-9823810/"
+      },
+      "niche": "roupas",
+      "en": {
+        "name": "Trousers & shorts",
+        "title": "Linen trousers and shorts",
+        "description": "Wide-leg trousers, light tailoring and linen shorts with elastic waists. Comfort from breakfast to sunset."
+      },
+      "es": {
+        "name": "Pantalones y shorts",
+        "title": "Pantalones y shorts de lino",
+        "description": "Pantalones palazzo, sastrería ligera y shorts de lino con cintura elástica. Comodidad del desayuno al atardecer."
       }
     },
     {
@@ -70,6 +136,17 @@
       "photo": {
         "file": "cat-acessorios",
         "credit": "https://www.pexels.com/photo/beach-essentials-against-white-background-20817639/"
+      },
+      "niche": "roupas",
+      "en": {
+        "name": "Accessories",
+        "title": "Straw and linen accessories",
+        "description": "Straw bags, hats and scarves made by hand to finish a summer look."
+      },
+      "es": {
+        "name": "Accesorios",
+        "title": "Accesorios de paja y lino",
+        "description": "Bolsos de paja, sombreros y pañuelos hechos a mano para completar el look de verano."
       }
     }
   ],
@@ -102,6 +179,19 @@
       "photo": {
         "file": "vestido-midi-mare",
         "credit": "https://www.pexels.com/photo/fashion-woman-girl-cute-8190290/"
+      },
+      "niche": "roupas",
+      "en": {
+        "name": "Maré Midi Dress",
+        "description": "Pure linen midi dress with thin adjustable straps and a discreet side slit. Pairs with flat sandals by day and heels at night.",
+        "composition": "100% linen",
+        "care": "Hand wash or use a gentle cycle in cold water. Dry in the shade. Iron at medium heat."
+      },
+      "es": {
+        "name": "Vestido Midi Maré",
+        "description": "Vestido midi de lino puro con tirantes finos regulables y una abertura lateral discreta. Queda bien con sandalias planas de día y con tacón de noche.",
+        "composition": "100% lino",
+        "care": "Lavar a mano o en ciclo delicado con agua fría. Secar a la sombra. Planchar a temperatura media."
       }
     },
     {
@@ -131,6 +221,19 @@
       "photo": {
         "file": "vestido-chemise-praia",
         "credit": "https://www.pexels.com/photo/pretty-woman-sitting-on-beach-in-white-summer-dress-11643623/"
+      },
+      "niche": "roupas",
+      "en": {
+        "name": "Praia Shirt Dress",
+        "description": "Linen shirt dress with coconut buttons, a waist tie and side pockets. Wear it closed, or open as a beach cover-up.",
+        "composition": "100% linen",
+        "care": "Hand wash or use a gentle cycle in cold water. Dry in the shade. Iron at medium heat."
+      },
+      "es": {
+        "name": "Vestido Camisero Praia",
+        "description": "Vestido camisero de lino con botones de coco, lazo en la cintura y bolsillos laterales. Se usa cerrado o abierto como salida de playa.",
+        "composition": "100% lino",
+        "care": "Lavar a mano o en ciclo delicado con agua fría. Secar a la sombra. Planchar a temperatura media."
       }
     },
     {
@@ -159,6 +262,19 @@
       "photo": {
         "file": "vestido-longo-brisa",
         "credit": "https://www.pexels.com/photo/woman-in-summer-dress-near-sea-7292962/"
+      },
+      "niche": "roupas",
+      "en": {
+        "name": "Brisa Maxi Dress",
+        "description": "Linen maxi dress with a V neckline, short puff sleeves and a tiered skirt that moves with you.",
+        "composition": "100% linen",
+        "care": "Hand wash or use a gentle cycle in cold water. Dry in the shade. Iron at medium heat."
+      },
+      "es": {
+        "name": "Vestido Largo Brisa",
+        "description": "Vestido largo de lino con escote en V, mangas cortas abullonadas y falda en capas que acompaña el movimiento.",
+        "composition": "100% lino",
+        "care": "Lavar a mano o en ciclo delicado con agua fría. Secar a la sombra. Planchar a temperatura media."
       }
     },
     {
@@ -187,6 +303,19 @@
       "photo": {
         "file": "vestido-curto-duna",
         "credit": "https://www.pexels.com/photo/woman-in-red-dress-coming-into-water-of-lake-7972473/"
+      },
+      "niche": "roupas",
+      "en": {
+        "name": "Duna Short Dress",
+        "description": "Short cotton dress with a linen texture, straps crossed at the back and a light lining.",
+        "composition": "100% linen",
+        "care": "Hand wash or use a gentle cycle in cold water. Dry in the shade. Iron at medium heat."
+      },
+      "es": {
+        "name": "Vestido Corto Duna",
+        "description": "Vestido corto de algodón con textura de lino, tirantes cruzados en la espalda y forro ligero.",
+        "composition": "100% lino",
+        "care": "Lavar a mano o en ciclo delicado con agua fría. Secar a la sombra. Planchar a temperatura media."
       }
     },
     {
@@ -218,6 +347,19 @@
       "photo": {
         "file": "camisa-linho-classica",
         "credit": "https://www.pexels.com/photo/elegant-woman-in-white-shirt-at-tropical-resort-38412867/"
+      },
+      "niche": "roupas",
+      "en": {
+        "name": "Classic Linen Shirt",
+        "description": "Pure linen long-sleeve shirt with an Italian collar and a straight cut. Our best seller, to wear with everything.",
+        "composition": "100% linen",
+        "care": "Hand wash or use a gentle cycle in cold water. Dry in the shade. Iron at medium heat."
+      },
+      "es": {
+        "name": "Camisa de Lino Clásica",
+        "description": "Camisa de lino puro de manga larga, cuello italiano y corte recto. La prenda que más vendemos, para usar con todo.",
+        "composition": "100% lino",
+        "care": "Lavar a mano o en ciclo delicado con agua fría. Secar a la sombra. Planchar a temperatura media."
       }
     },
     {
@@ -247,6 +389,19 @@
       "photo": {
         "file": "camisa-manga-curta-cais",
         "credit": "https://www.pexels.com/photo/long-sleeve-shirts-on-hangers-6461477/"
+      },
+      "niche": "roupas",
+      "en": {
+        "name": "Cais Short-Sleeve Shirt",
+        "description": "Short-sleeve shirt with a resort collar and a loose fit, in linen and cotton so it creases less.",
+        "composition": "55% linen, 45% cotton",
+        "care": "Hand wash or use a gentle cycle in cold water. Dry in the shade. Iron at medium heat."
+      },
+      "es": {
+        "name": "Camisa Manga Corta Cais",
+        "description": "Camisa de manga corta con cuello resort y caída suelta, en lino con algodón para que se arrugue menos.",
+        "composition": "55% lino, 45% algodón",
+        "care": "Lavar a mano o en ciclo delicado con agua fría. Secar a la sombra. Planchar a temperatura media."
       }
     },
     {
@@ -274,6 +429,19 @@
       "photo": {
         "file": "camisa-listrada-farol",
         "credit": "https://www.pexels.com/photo/women-s-black-and-white-striped-long-sleeve-shirt-1804228/"
+      },
+      "niche": "roupas",
+      "en": {
+        "name": "Farol Striped Shirt",
+        "description": "Organic cotton shirt with thin blue and white stripes, a chest pocket and a curved hem.",
+        "composition": "55% linen, 45% cotton",
+        "care": "Hand wash or use a gentle cycle in cold water. Dry in the shade. Iron at medium heat."
+      },
+      "es": {
+        "name": "Camisa a Rayas Farol",
+        "description": "Camisa de algodón orgánico con rayas finas azules y blancas, bolsillo en el pecho y bajo redondeado.",
+        "composition": "55% lino, 45% algodón",
+        "care": "Lavar a mano o en ciclo delicado con agua fría. Secar a la sombra. Planchar a temperatura media."
       }
     },
     {
@@ -301,6 +469,19 @@
       "photo": {
         "file": "bata-bordada-areia",
         "credit": "https://www.pexels.com/photo/crop-woman-in-white-linen-dress-with-embroidery-4256573/"
+      },
+      "niche": "roupas",
+      "en": {
+        "name": "Areia Embroidered Blouse",
+        "description": "Cotton blouse with broderie anglaise at the neckline and three-quarter sleeves. Made by embroiderers from the coast.",
+        "composition": "55% linen, 45% cotton",
+        "care": "Hand wash or use a gentle cycle in cold water. Dry in the shade. Iron at medium heat."
+      },
+      "es": {
+        "name": "Blusa Bordada Areia",
+        "description": "Blusa de algodón con bordado inglés en el escote y mangas tres cuartos. Hecha por bordadoras de la costa.",
+        "composition": "55% lino, 45% algodón",
+        "care": "Lavar a mano o en ciclo delicado con agua fría. Secar a la sombra. Planchar a temperatura media."
       }
     },
     {
@@ -331,6 +512,19 @@
       "photo": {
         "file": "calca-pantalona-ventania",
         "credit": "https://www.pexels.com/photo/fashionable-woman-in-beige-outfit-with-shadow-play-36100701/"
+      },
+      "niche": "roupas",
+      "en": {
+        "name": "Ventania Wide-Leg Trousers",
+        "description": "Linen wide-leg trousers with a high waist, front pleats and an elastic back waistband. Floor length.",
+        "composition": "100% linen",
+        "care": "Hand wash or use a gentle cycle in cold water. Dry in the shade. Iron at medium heat."
+      },
+      "es": {
+        "name": "Pantalón Palazzo Ventania",
+        "description": "Pantalón palazzo de lino de tiro alto, pinzas delanteras y cintura con elástico atrás. Largo hasta el suelo.",
+        "composition": "100% lino",
+        "care": "Lavar a mano o en ciclo delicado con agua fría. Secar a la sombra. Planchar a temperatura media."
       }
     },
     {
@@ -360,6 +554,19 @@
       "photo": {
         "file": "calca-reta-alfaiataria",
         "credit": "https://www.pexels.com/photo/new-women-s-pants-17135748/"
+      },
+      "niche": "roupas",
+      "en": {
+        "name": "Light Tailored Straight Trousers",
+        "description": "Tailored trousers in light linen, straight cut, slanted pockets and belt loops.",
+        "composition": "100% linen",
+        "care": "Hand wash or use a gentle cycle in cold water. Dry in the shade. Iron at medium heat."
+      },
+      "es": {
+        "name": "Pantalón Recto de Sastrería Ligera",
+        "description": "Pantalón de sastrería en lino ligero, corte recto, bolsillos al bies y presillas para cinturón.",
+        "composition": "100% lino",
+        "care": "Lavar a mano o en ciclo delicado con agua fría. Secar a la sombra. Planchar a temperatura media."
       }
     },
     {
@@ -390,6 +597,19 @@
       "photo": {
         "file": "short-linho-maresia",
         "credit": "https://www.pexels.com/photo/colorful-men-s-shorts-in-gradient-display-30710041/"
+      },
+      "niche": "roupas",
+      "en": {
+        "name": "Maresia Linen Shorts",
+        "description": "Linen shorts with an elastic drawstring waist, side pockets and a turned-up hem.",
+        "composition": "100% linen",
+        "care": "Hand wash or use a gentle cycle in cold water. Dry in the shade. Iron at medium heat."
+      },
+      "es": {
+        "name": "Short de Lino Maresia",
+        "description": "Short de lino con cintura elástica y cordón, bolsillos laterales y bajo vuelto.",
+        "composition": "100% lino",
+        "care": "Lavar a mano o en ciclo delicado con agua fría. Secar a la sombra. Planchar a temperatura media."
       }
     },
     {
@@ -418,6 +638,19 @@
       "photo": {
         "file": "bermuda-cordao-restinga",
         "credit": "https://www.pexels.com/photo/man-in-denim-shirt-and-shorts-19045898/"
+      },
+      "niche": "roupas",
+      "en": {
+        "name": "Restinga Drawstring Bermudas",
+        "description": "Linen and cotton bermuda shorts with a drawstring, knee length and a back pocket.",
+        "composition": "55% linen, 45% cotton",
+        "care": "Hand wash or use a gentle cycle in cold water. Dry in the shade. Iron at medium heat."
+      },
+      "es": {
+        "name": "Bermuda con Cordón Restinga",
+        "description": "Bermuda de lino y algodón con cordón, largo a la rodilla y bolsillo trasero.",
+        "composition": "55% lino, 45% algodón",
+        "care": "Lavar a mano o en ciclo delicado con agua fría. Secar a la sombra. Planchar a temperatura media."
       }
     },
     {
@@ -442,6 +675,19 @@
       "photo": {
         "file": "bolsa-palha-tramada",
         "credit": "https://www.pexels.com/photo/straw-beach-bag-on-rock-with-scenic-vista-39418320/"
+      },
+      "niche": "roupas",
+      "en": {
+        "name": "Woven Straw Bag",
+        "description": "Natural straw bag woven by hand, with leather handles and a cotton lining with an inner pocket.",
+        "composition": "Bag: natural straw and leather; lining 100% cotton.",
+        "care": "Wipe with a dry cloth. Keep away from damp."
+      },
+      "es": {
+        "name": "Bolso de Paja Trenzada",
+        "description": "Bolso de paja natural trenzada a mano, asas de cuero y forro de algodón con bolsillo interior.",
+        "composition": "Bolso: paja natural y cuero; forro 100% algodón.",
+        "care": "Limpiar con un paño seco. Guardar lejos de la humedad."
       }
     },
     {
@@ -467,6 +713,19 @@
       "photo": {
         "file": "chapeu-aba-larga",
         "credit": "https://www.pexels.com/photo/photo-of-woman-wearing-straw-hat-4036896/"
+      },
+      "niche": "roupas",
+      "en": {
+        "name": "Wide-Brim Hat",
+        "description": "Straw hat with a wide brim, a cotton ribbon and an inner fit band. Folds to go in your suitcase.",
+        "composition": "55% linen, 45% cotton",
+        "care": "Wipe with a dry cloth. Keep away from damp."
+      },
+      "es": {
+        "name": "Sombrero de Ala Ancha",
+        "description": "Sombrero de paja de ala ancha, cinta de algodón y ajuste interior. Plegable para llevar en la maleta.",
+        "composition": "55% lino, 45% algodón",
+        "care": "Limpiar con un paño seco. Guardar lejos de la humedad."
       }
     },
     {
@@ -492,6 +751,19 @@
       "photo": {
         "file": "lenco-linho-estampado",
         "credit": "https://www.pexels.com/photo/photo-of-woman-wearing-pink-silk-bandana-3204622/"
+      },
+      "niche": "roupas",
+      "en": {
+        "name": "Printed Linen Scarf",
+        "description": "Square linen scarf with a hand-painted shell print. Becomes a hair band, a bag strap or a small sarong.",
+        "composition": "100% linen",
+        "care": "Hand wash or use a gentle cycle in cold water. Dry in the shade. Iron at medium heat."
+      },
+      "es": {
+        "name": "Pañuelo de Lino Estampado",
+        "description": "Pañuelo cuadrado de lino con estampado de conchas pintado a mano. Sirve de cinta para el pelo, asa de bolso o pareo pequeño.",
+        "composition": "100% lino",
+        "care": "Lavar a mano o en ciclo delicado con agua fría. Secar a la sombra. Planchar a temperatura media."
       }
     },
     {
@@ -517,17 +789,20 @@
       "photo": {
         "file": "bolsa-ombro-linho",
         "credit": "https://www.pexels.com/photo/stylish-canvas-tote-bag-in-minimalist-setting-35685415/"
+      },
+      "niche": "roupas",
+      "en": {
+        "name": "Linen Shoulder Bag",
+        "description": "Heavy linen tote with a shoulder strap and a wooden button closure.",
+        "composition": "100% linen",
+        "care": "Wipe with a dry cloth. Keep away from damp."
+      },
+      "es": {
+        "name": "Bolso de Hombro de Lino",
+        "description": "Bolso tote de lino grueso con asa de hombro y cierre de botón de madera.",
+        "composition": "100% lino",
+        "care": "Limpiar con un paño seco. Guardar lejos de la humedad."
       }
     }
-  ],
-  "photos": {
-    "hero": {
-      "file": "hero",
-      "credit": "https://www.pexels.com/photo/woman-in-summer-dress-near-sea-7292962/"
-    },
-    "about": {
-      "file": "sobre-atelie",
-      "credit": "https://www.pexels.com/photo/a-woman-looking-at-the-camera-8484131/"
-    }
-  }
+  ]
 }

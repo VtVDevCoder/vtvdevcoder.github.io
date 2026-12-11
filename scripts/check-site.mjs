@@ -111,8 +111,7 @@ const SITE_PAGES = [
     checks: ['M4', 'M5', 'M6', 'M7', 'M8', 'M9', 'M10', 'M14', 'M15', 'M18'],
     lighthouse: { performance: 90, accessibility: 95, seo: 95 },
     palettes: SHOP_PALETTES,
-    themeOnly: true, // TEMP until the shop has its language selector
-    demoBanner: { selector: '.demo', pattern: 'demonstração' },
+    demoBanner: { selector: '.demo', pattern: 'demonstração|demo store|demostración' },
     seo: { origin: 'https://vtvdevcoder.github.io', sitemap: '/shop/sitemap.xml', productPath: '^/shop/p/', noindex: ['/shop/cart/', '/shop/checkout/', '/shop/order/', '/shop/login/', '/shop/account/', '/shop/favorites/', '/shop/search/'] },
     flow: { data: '/shop/data/products.json', login: 'login/', product: 'p/vestido-midi-mare/', cart: 'cart/', checkout: 'checkout/', account: 'account/', category: 'c/vestidos/', size: 'M', filterSizes: ['PP', 'M'] },
     motion: { home: './', category: 'c/vestidos/', product: 'p/vestido-midi-mare/', size: 'M' },
@@ -122,15 +121,16 @@ const SITE_PAGES = [
     checks: ['M4', 'M5', 'M6', 'M7', 'M8', 'M10'],
     lighthouse: { performance: 90, accessibility: 95, seo: 95 },
     palettes: SHOP_PALETTES,
-    themeOnly: true, // TEMP until the shop has its language selector
   },
   {
     path: '/shop/p/vestido-midi-mare/',
     checks: ['M4', 'M5', 'M6', 'M7', 'M8', 'M10'],
     lighthouse: { performance: 90, accessibility: 95, seo: 95 },
     palettes: SHOP_PALETTES,
-    themeOnly: true, // TEMP until the shop has its language selector
   },
+  // The rest of the shop: every text translated, both themes at AA.
+  ...['search/', 'cart/', 'checkout/', 'order/', 'login/', 'account/', 'favorites/', 'about/', 'contact/', 'shipping-returns/', 'privacy/', 'size-guide/']
+    .map((rel) => ({ path: `/shop/${rel}`, checks: ['M10'] })),
   {
     path: '/outcortex/',
     checks: ['M4', 'M5', 'M6', 'M7', 'M8', 'M9', 'M17'],
@@ -1048,7 +1048,7 @@ async function checkPrefs(ctx) { // M10
       // Text that would stay English in every language: neither a key nor
       // marked translate="no" (names, addresses, technology lists).
       const untagged = await page.evaluate(() => [...document.querySelectorAll('body *')].filter((el) => {
-        if (el.closest('script,style,[data-i18n],[translate="no"]')) return false;
+        if (el.closest('script,style,[data-i18n],[data-i18n-html],[data-i18n-live],[translate="no"]')) return false; // data-i18n-html: a key holding markup; data-i18n-live: built at run time from keys
         if (![...el.childNodes].some((n) => n.nodeType === 3 && /\p{L}/u.test(n.textContent))) return false;
         const r = el.getBoundingClientRect();
         return r.width > 0 && r.height > 0;
@@ -1057,7 +1057,8 @@ async function checkPrefs(ctx) { // M10
       const select = page.locator('#lang');
       if (await select.count()) {
         await select.selectOption('es');
-        await page.reload({ waitUntil: 'load' });
+        await page.waitForTimeout(600); // the page may reload itself on the change
+        await page.goto(page.url(), { waitUntil: 'load' });
         const kept = await page.evaluate(() => document.documentElement.lang);
         row('language choice', kept === 'es', `after choosing ES and reloading: ${kept}`, 'es');
       } else row('language choice', false, 'no #lang selector', 'present');
@@ -1523,7 +1524,7 @@ async function checkShopFlow(ctx) { // M15
   const rows = [];
   for (const vp of Object.keys(VIEWPORTS)) {
     const row = (name, pass, value, limit) => rows.push({ viewport: `${vp} ${name}`, pass, value, limit });
-    const context = await ctx.browser.newContext(VIEWPORTS[vp]);
+    const context = await ctx.browser.newContext({ ...VIEWPORTS[vp], locale: 'pt-BR' }); // the order text and e-mail checked below are the pt-BR ones
     await context.addInitScript(() => { window.open = (url) => { sessionStorage.setItem('__m15_opened', url); return null; }; }); // survives the move to the order page
     const emails = await catchEmails(context);
     const page = await context.newPage();
