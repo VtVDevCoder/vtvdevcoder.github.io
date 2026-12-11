@@ -20,6 +20,25 @@
   const write = (key, value) => { try { STORE.setItem(`sl_${key}`, JSON.stringify(value)); } catch { /* storage full or blocked */ } };
   const drop = (key) => { try { STORE.removeItem(`sl_${key}`); } catch { /* blocked */ } };
 
+  // ---- theme: the system setting until the visitor uses the toggle (saved under the
+  // same key as the rest of the portfolio; the head script applies it before paint)
+  const root = document.documentElement;
+  const darkMedia = matchMedia('(prefers-color-scheme: dark)');
+  const isDark = () => (root.dataset.theme ? root.dataset.theme === 'dark' : darkMedia.matches);
+  const themeBtn = $('#theme');
+  const labelTheme = () => {
+    if (!themeBtn) return;
+    themeBtn.setAttribute('aria-label', isDark() ? 'Usar tema claro' : 'Usar tema escuro');
+    themeBtn.setAttribute('aria-pressed', String(isDark()));
+  };
+  themeBtn?.addEventListener('click', () => {
+    root.dataset.theme = isDark() ? 'light' : 'dark';
+    try { localStorage.setItem('theme', root.dataset.theme); } catch { /* private mode: lasts this page */ }
+    labelTheme();
+  });
+  darkMedia.addEventListener('change', labelTheme);
+  labelTheme();
+
   const catalogEl = $('#catalog');
   const CATALOG = catalogEl ? JSON.parse(catalogEl.textContent) : { colors: {}, products: [] };
   const product = (slug) => CATALOG.products.find((p) => p.s === slug);
