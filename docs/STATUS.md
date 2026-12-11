@@ -1,6 +1,6 @@
 # Status
 
-Phase: **build** — release 2.5.0 live (story soundtrack, confirmation e-mails, shop motion). Next: owner tests on Pages, EmailJS template `{{{message}}}`, then the shop as a reusable client template.
+Phase: **plan** — release 2.5.0 live. Next project registered: booking demo for barber shops, salons, nail studios and pet care (`docs/design.md`, Booking demo); design pass pending owner answers.
 
 ## Done
 - 2026-12-10: inventory, baseline, metrics M1–M8 approved (`docs/design.md`).
@@ -31,6 +31,7 @@ Phase: **build** — release 2.5.0 live (story soundtrack, confirmation e-mails,
 - 2026-12-10: new 404 (big 404, man-and-cat loop, shop link); M8 checks the shop link on `/` and the 404 (negative control: link removed → FAIL).
 
 ## Next
+0. Booking demo: design pass (niches, owner view, brand preview, metrics), then build.
 1. Owner: test `/story/` locally or after the release (list in the session summary): Play, scroll to start, pause by clicking, demo buttons, stop at Work, seek bar.
 2. Owner's manual tests (below), then release develop → main by PR.
 
