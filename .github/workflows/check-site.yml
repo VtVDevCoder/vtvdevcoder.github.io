@@ -28,6 +28,8 @@ jobs:
         run: node scripts/build-shop.mjs --check
       - name: Booking pages match their data
         run: node scripts/build-booking.mjs --check
+      - name: Visit collector (apps-script/Code.gs on a fake sheet)
+        run: node scripts/check-collector.mjs && node scripts/check-collector.mjs --self-test
       - name: Self-test (every check can pass and fail)
         run: npm run check:self-test
       - name: Site checks (M1–M8, M10–M20)
