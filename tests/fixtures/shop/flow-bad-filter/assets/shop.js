@@ -57,7 +57,6 @@
     root.lang = HTML_LANG[lang];
     const otherNiche = root.dataset.niche !== root.dataset.pageNiche;
     if (lang !== 'pt' || brandPreview() || otherNiche) applyTexts();
-    if (otherNiche && !brandPreview()?.logo) $$('[data-logo]').forEach((img) => { img.src = I18N.logos[niche()] ?? img.src; });
     applyOwnTexts();
     const select = $('#lang');
     if (select) select.value = lang;
@@ -448,7 +447,9 @@ ${sum(e(t('cart.subtotal')), brl(sub))}${sum(`${e(t('cart.shipping'))} (${e(t(`j
     const blob = brandPreview()?.logo ? await files('readonly', (st) => st.get('logo')).catch(() => null) : null;
     if (logoSrc) URL.revokeObjectURL(logoSrc);
     logoSrc = blob instanceof Blob ? URL.createObjectURL(blob) : null;
-    $$('[data-logo]').forEach((img) => { img.src = logoSrc ?? I18N.logos[niche()] ?? img.src; });
+    // the visitor's logo replaces the store's mark (drawn in the palette's colours)
+    $$('[data-logo]').forEach((img) => { img.hidden = !logoSrc; if (logoSrc) img.src = logoSrc; else img.removeAttribute('src'); });
+    root.classList.toggle('has-logo', !!logoSrc);
     const prev = $('[data-bp-logo-preview]');
     if (prev) { prev.hidden = !logoSrc; if (logoSrc) prev.src = logoSrc; }
     const rm = $('[data-bp-logo-remove]'); if (rm) rm.hidden = !logoSrc;
