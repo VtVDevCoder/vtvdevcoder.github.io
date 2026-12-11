@@ -7,6 +7,7 @@
 //   node scripts/check-site.mjs                    # all checks, local copy of the repo
 //   node scripts/check-site.mjs --only=M5,M6       # some checks
 //   node scripts/check-site.mjs --pages=/,/onigloo/
+//   node scripts/check-site.mjs --pages-match=^/shop/   # pages whose path matches
 //   node scripts/check-site.mjs --base-url=https://vtvdevcoder.github.io
 //   node scripts/check-site.mjs --lh-runs=1 --json=reports/check.json
 //   node scripts/check-site.mjs --self-test
@@ -276,12 +277,13 @@ const SELF_TESTS = [
 // ---------------------------------------------------------------- utilities
 
 function parseArgs(argv) {
-  const args = { only: ALL_CHECKS, pages: null, baseUrl: null, lhRuns: 3, json: null, selfTest: false };
+  const args = { only: ALL_CHECKS, pages: null, pagesMatch: null, baseUrl: null, lhRuns: 3, json: null, selfTest: false };
   for (const arg of argv) {
     const [key, ...rest] = arg.replace(/^--/, '').split('=');
     const value = rest.join('=');
     if (key === 'only') args.only = value.split(',').map((s) => s.trim().toUpperCase());
     else if (key === 'pages') args.pages = value.split(',');
+    else if (key === 'pages-match') args.pagesMatch = new RegExp(value); // CI: one job per group of pages
     else if (key === 'base-url') args.baseUrl = value.replace(/\/$/, '');
     else if (key === 'lh-runs') args.lhRuns = Math.max(1, Number(value));
     else if (key === 'json') args.json = value;
@@ -2080,7 +2082,8 @@ async function main() {
       }
     } else {
       report = [];
-      const pages = args.pages ? SITE_PAGES.filter((p) => args.pages.includes(p.path)) : SITE_PAGES;
+      const pages = (args.pages ? SITE_PAGES.filter((p) => args.pages.includes(p.path)) : SITE_PAGES).filter((p) => !args.pagesMatch || args.pagesMatch.test(p.path));
+      if (!pages.length) throw new Error('no page matches --pages / --pages-match');
       for (const config of pages) report.push(...await runPage(browser, baseUrl, config, args.only, args));
       failed = report.some((r) => !r.pass);
       const failures = report.filter((r) => !r.pass).length;
