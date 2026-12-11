@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Measures the site against the acceptance metrics M1–M19 in docs/design.md.
+// Measures the site against the acceptance metrics M1–M20 in docs/design.md.
 // Exits 1 when any check fails. `--self-test` runs every check against the
 // fixtures in tests/fixtures/ and proves each one can both pass and fail.
 //
@@ -27,7 +27,7 @@ const { chromium, devices } = require('playwright');
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const LIGHTHOUSE_VERSION = '13.8.0';
-const ALL_CHECKS = ['M1', 'M2', 'M3', 'M4', 'M5', 'M6', 'M7', 'M8', 'M9', 'M10', 'M11', 'M12', 'M13', 'M14', 'M15', 'M16', 'M17', 'M18', 'M19'];
+const ALL_CHECKS = ['M1', 'M2', 'M3', 'M4', 'M5', 'M6', 'M7', 'M8', 'M9', 'M10', 'M11', 'M12', 'M13', 'M14', 'M15', 'M16', 'M17', 'M18', 'M19', 'M20'];
 const ANALYTICS_KEYS = ['v', 'type', 'path', 'src', 'depth', 'seconds', 'target'];
 
 // M10 on the shop: every niche palette, light and dark.
@@ -64,20 +64,36 @@ const LIMITS = {
   playAdvancePx: 50, // M13: the video has moved at least this 1 s after the input
   demoMs: 45000, // M13: the video clicks every demo button within this
   seekTolerance: 0.05, // M13: clicking 50% of the bar lands at 50% ± this
+  easeBinMs: 100, // M13: the video's speed is measured over windows this long
+  easeStep: 0.35, // M13: the speed changes by at most this share of full speed from one window to the next
 };
 
 // M19: what the check types into the brand preview panel.
 const BRAND_CHECK = { home: './', niche: 'semijoias', name: 'Ateliê Teste', palette: 'rose', other: 'Velas aromáticas',
   contact: { fill: { '#bc-name': 'Ana Teste', '#bc-email': 'ana@example.com', '#bc-msg': 'Quero uma loja assim' }, submit: '[data-bc-send]', done: '[data-bc-done]', error: '[data-bc-fail]', visitor: 'ana@example.com', message: 'Quero uma loja assim' } };
 
+// M20: the booking the check makes (barber shop, Tuesday 15 Dec 2026 at 10:10 in the page).
+const BOOKING_PALETTES = Object.values(JSON.parse(fs.readFileSync(path.join(ROOT, 'booking', 'data', 'palettes.json'), 'utf8'))).flatMap(Object.keys);
+const BOOKING_CHECK = {
+  home: './', admin: 'admin/', today: '2026-12-15', service: 'corte-barba', serviceName: 'Corte + barba', minutes: 60, price: '70,00',
+  pro: 'rafa', proName: 'Rafa', brand: 'Navalha Barbearia', customer: 'Ana Teste', email: 'ana@example.com', blockAt: 960,
+  niches: {
+    barbearia: { palette: 'carvao', firstService: 'Corte', brand: 'Navalha Barbearia' }, salao: { palette: 'rosa', firstService: 'Corte e escova', brand: 'Studio Íris Beleza' },
+    unhas: { palette: 'cereja', firstService: 'Manicure', brand: 'Ateliê Bia Nails' }, pet: { palette: 'grama', firstService: 'Banho (porte pequeno)', brand: 'Patas & Bolhas Pet' },
+  },
+};
+// M19 on the booking demo: the same brand preview as the shop.
+const BOOKING_BRAND = { home: './', niche: 'salao', name: 'Ateliê Teste', palette: 'malva', other: 'Estúdio de tatuagem', pages: ['./', 'admin/'],
+  contact: { fill: { '#bc-name': 'Ana Teste', '#bc-email': 'ana@example.com', '#bc-msg': 'Quero uma agenda assim' }, submit: '[data-bc-send]', done: '[data-bc-done]', error: '[data-bc-fail]', visitor: 'ana@example.com', message: 'Quero uma agenda assim' } };
+
 const SITE_PAGES = [
   {
     path: '/',
-    checks: ALL_CHECKS.filter((c) => !['M13', 'M14', 'M15', 'M16', 'M17', 'M18', 'M19'].includes(c)),
+    checks: ALL_CHECKS.filter((c) => !['M13', 'M14', 'M15', 'M16', 'M17', 'M18', 'M19', 'M20'].includes(c)),
     lighthouse: { performance: 90, accessibility: 95 },
     projectSelector: '#work',
     resume: { file: '/Aegon-Strahlend-Resume.pdf', download: '.dlCv' },
-    mustLinkTo: ['onigloo/', 'outcortex/', 'story/', 'shop/'],
+    mustLinkTo: ['onigloo/', 'outcortex/', 'story/', 'shop/', 'booking/'],
     notFound: true,
     analyticsClick: { selector: 'a[href^="mailto:"]', target: 'email' },
     align: { edge: '.top', items: ['.beam', '.portrait'] },
@@ -85,7 +101,7 @@ const SITE_PAGES = [
   {
     path: '/404.html',
     checks: ['M8', 'M10', 'M11'],
-    mustLinkTo: ['story/', 'onigloo/', 'outcortex/', 'shop/'],
+    mustLinkTo: ['story/', 'onigloo/', 'outcortex/', 'shop/', 'booking/'],
   },
   {
     path: '/story/',
@@ -141,6 +157,20 @@ const SITE_PAGES = [
   ...['search/', 'cart/', 'checkout/', 'order/', 'login/', 'account/', 'favorites/', 'about/', 'contact/', 'shipping-returns/', 'privacy/', 'size-guide/']
     .map((rel) => ({ path: `/shop/${rel}`, checks: ['M10'] })),
   {
+    path: '/booking/',
+    checks: ['M4', 'M5', 'M6', 'M7', 'M8', 'M9', 'M10', 'M19', 'M20'],
+    lighthouse: { performance: 90, accessibility: 95, seo: 95 },
+    demoBanner: { selector: '.demo', pattern: 'demonstração|demo booking|demostración' },
+    palettes: BOOKING_PALETTES,
+    booking: BOOKING_CHECK,
+    brand: BOOKING_BRAND,
+  },
+  {
+    path: '/booking/admin/',
+    checks: ['M5', 'M6', 'M7', 'M8', 'M10'],
+    palettes: BOOKING_PALETTES,
+  },
+  {
     path: '/outcortex/',
     checks: ['M4', 'M5', 'M6', 'M7', 'M8', 'M9', 'M17'],
     lighthouse: { performance: 70, accessibility: 95 },
@@ -165,7 +195,7 @@ function fixturePage(name, overrides = {}) {
 // Each negative fixture breaks exactly the check named; `good` must pass all
 // but M10 and M11, which `prefs` covers (it loads the real site.css and i18n.js).
 const SELF_TESTS = [
-  { page: fixturePage('good'), only: ALL_CHECKS.filter((c) => !['M10', 'M11', 'M12', 'M13', 'M14', 'M15', 'M16', 'M17', 'M18', 'M19'].includes(c)), expect: 'pass' },
+  { page: fixturePage('good'), only: ALL_CHECKS.filter((c) => !['M10', 'M11', 'M12', 'M13', 'M14', 'M15', 'M16', 'M17', 'M18', 'M19', 'M20'].includes(c)), expect: 'pass' },
   { page: fixturePage('prefs'), only: ['M10', 'M11'], expect: 'pass' },
   { page: fixturePage('prefs-untagged-text'), only: ['M10'], expect: 'fail' },
   { page: fixturePage('prefs-accent'), only: ['M11'], expect: 'fail' },
@@ -191,7 +221,7 @@ const SELF_TESTS = [
   },
   // Served from a root without 404.html: only the custom-404 result can fail.
   { page: fixturePage('no-404', { path: '/', resume: null }), root: 'tests/fixtures/no-404', only: ['M8'], expect: 'fail' },
-  ...[['good', 'pass'], ['hidden', 'fail'], ['autoplay', 'fail'], ['scroll-pauses', 'fail'], ['no-stop', 'fail'], ['no-demo', 'fail'], ['swipe-sideways', 'fail']].map(([name, expect]) => ({
+  ...[['good', 'pass'], ['hidden', 'fail'], ['autoplay', 'fail'], ['scroll-pauses', 'fail'], ['no-stop', 'fail'], ['no-demo', 'fail'], ['swipe-sideways', 'fail'], ['linear', 'fail']].map(([name, expect]) => ({
     page: fixturePage(`player/${name}`, { player: { button: '#pp', seek: '#seek', startHoldMs: 2000, movingAt: '#plain', freeFrom: '#work', demoButtons: '#backend .req', clickTarget: '#backend .req', sideStrip: '#strip' } }),
     only: ['M13'],
     expect,
@@ -211,6 +241,12 @@ const SELF_TESTS = [
   ...[['flow-good', 'pass'], ['brand-not-kept', 'fail'], ['brand-logo-upload', 'fail'], ['brand-low-contrast', 'fail'], ['brand-contact-no-choices', 'fail']].map(([name, expect]) => ({
     page: fixturePage(`shop/${name}`, { brand: { ...BRAND_CHECK, pages: ['./', 'c/vestidos/', 'p/vestido-midi-mare/', 'cart/', 'account/'] } }),
     only: ['M19'],
+    expect,
+  })),
+  // Copies of the booking demo with one fault each (scripts/build-booking.mjs).
+  ...[['good', 'pass'], ['double-booking', 'fail'], ['duration-ignored', 'fail'], ['past-slots', 'fail'], ['no-time', 'fail'], ['not-persisted', 'fail']].map(([name, expect]) => ({
+    page: fixturePage(`booking/${name}`, { booking: BOOKING_CHECK }),
+    only: ['M20'],
     expect,
   })),
   // Minimal contact forms: one sends through assets/portfolio-email.js, the others drop the footer or the error.
@@ -1176,6 +1212,26 @@ async function checkAlignment(ctx) { // M12
   return rows;
 }
 
+// M13: speed per window of binMs from a [time, scrollY] log, and the largest change
+// between neighbouring windows as a share of the top speed. Windows (not single
+// frames) keep whole-pixel scroll rounding from passing for a jerk.
+function easeProfile(log, binMs) {
+  if (!log || log.length < 2) return { cruise: 0, worst: 0 };
+  const t0 = log[0][0];
+  const end = log[log.length - 1][0];
+  const at = (t) => { // scrollY at time t, linear between frames
+    let i = 1; while (i < log.length - 1 && log[i][0] < t) i += 1;
+    const [ta, ya] = log[i - 1], [tb, yb] = log[i];
+    return tb === ta ? yb : ya + ((yb - ya) * (t - ta)) / (tb - ta);
+  };
+  const v = [];
+  for (let t = t0; t + binMs <= end; t += binMs) v.push((at(t + binMs) - at(t)) / binMs);
+  const cruise = Math.max(0, ...v);
+  let worst = 0;
+  for (let i = 1; i < v.length; i += 1) worst = Math.max(worst, Math.abs(v[i] - v[i - 1]));
+  return { cruise, worst: cruise > 0 ? worst / cruise : 0 };
+}
+
 // M13: the story player. The page up to the free zone is one video: the play
 // button is always on screen, the page starts paused, Play or any scroll starts
 // the video (scrolling never moves the page itself there), a click on a control
@@ -1379,6 +1435,11 @@ async function checkPlayer(ctx) { // M13
       const h = await page.evaluate(() => innerHeight);
       await jump(page, free - h * 0.5);
       await page.waitForTimeout(150);
+      await page.evaluate(() => { // log scroll position per frame, from rest to rest
+        window.__m13ease = [];
+        const log = (t) => { window.__m13ease.push([t, scrollY]); if (!window.__m13easeStop) requestAnimationFrame(log); };
+        window.__m13easeStop = false; requestAnimationFrame(log);
+      });
       await page.click(cfg.button, { force: true });
       for (let i = 0; i < 20 && (await state(page)) !== 'playing'; i += 1) await sleep(50); // the state shows on the next frame
       const limit = 2500 + LIMITS.startSlackMs;
@@ -1392,6 +1453,12 @@ async function checkPlayer(ctx) { // M13
       const top = await page.evaluate((sel) => document.querySelector(sel).getBoundingClientRect().top, cfg.freeFrom);
       const ys = await watchScroll(page, LIMITS.stillMs);
       const drift = Math.max(...ys) - Math.min(...ys);
+      // 7b. It speeds up from rest and brakes into the stop: no jump to full speed, no hard stop.
+      const log = await page.evaluate(() => { window.__m13easeStop = true; return window.__m13ease; });
+      const ease = easeProfile(log, LIMITS.easeBinMs);
+      row('motion eases in and out', ease.cruise > 0 && ease.worst <= LIMITS.easeStep,
+        ease.cruise > 0 ? `largest speed change ${Math.round(ease.worst * 100)}% of full speed per ${LIMITS.easeBinMs} ms (full ${round(ease.cruise * 1000)} px/s)` : 'the page did not move',
+        `≤ ${Math.round(LIMITS.easeStep * 100)}%`);
       row('video stops at the free zone', stopped !== null && stopped <= limit && Math.abs(top) <= 2 && drift <= 1,
         stopped === null ? `still playing after ${limit + 4000} ms, ${cfg.freeFrom} top ${Math.round(top)} px` : `stopped after ${stopped} ms with ${cfg.freeFrom} top at ${Math.round(top)} px, then moved ${Math.round(drift)} px`,
         `≤ ${limit} ms, ± 2 px, still`);
@@ -1804,6 +1871,144 @@ async function checkBrandPreview(ctx) { // M19
   return rows;
 }
 
+// M20: the booking demo. The browser clock is fixed (a Tuesday, 10:10) so every run
+// sees the same agenda. A booking takes ≤ 6 taps; the confirmation (WhatsApp text,
+// .ics, e-mail) carries service, professional, day, time, price and business; every
+// offered slot is checked by an independent copy of the rules (whole duration before
+// closing, outside lunch, bookings and blocks, ≥ 1 h ahead); a booked slot disappears;
+// the owner's view shows it, and "no-show" and a block survive a reload; each niche
+// renders its own services and palette.
+const BOOKING_CLOCK = '2026-12-15T10:10:00Z'; // with timezoneId UTC: Tuesday 10:10 in the page
+async function checkBooking(ctx) { // M20
+  const cfg = ctx.config.booking;
+  if (!cfg) return [{ viewport: '-', pass: false, value: 'page has no booking config', limit: 'config' }];
+  const base = new URL(ctx.url);
+  const rows = [];
+  for (const vp of Object.keys(VIEWPORTS)) {
+    const row = (name, pass, value, limit, detail) => rows.push({ viewport: `${vp} ${name}`, pass, value, limit, detail });
+    const context = await ctx.browser.newContext({ ...VIEWPORTS[vp], locale: 'pt-BR', timezoneId: 'UTC', reducedMotion: 'reduce' });
+    await context.addInitScript(() => { window.open = () => null; });
+    const emails = await catchEmails(context);
+    const page = await context.newPage();
+    await page.clock.setFixedTime(new Date(BOOKING_CLOCK));
+    const errors = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+    await page.goto(new URL(cfg.home, base).href, { waitUntil: 'load' });
+    await page.waitForTimeout(300);
+
+    // 1. a booking from the home page, counting taps
+    let taps = 0;
+    const tap = async (sel) => { await page.click(sel); taps += 1; };
+    await tap(`[data-service="${cfg.service}"]`);
+    await tap(`[data-pro="${cfg.pro}"]`);
+    await tap(`[data-day="${cfg.today}"]`);
+    const firstTime = await page.getAttribute('.time >> nth=0', 'data-time').catch(() => null);
+    await tap('.time >> nth=0');
+    await page.fill('[data-you] [name=name]', cfg.customer);
+    await page.fill('[data-you] [name=phone]', '(48) 99999-0000');
+    await page.fill('[data-you] [name=email]', cfg.email);
+    await tap('[data-you] button[type=submit]');
+    const done = await page.waitForSelector('[data-flow][data-step="done"]', { timeout: 3000 }).then(() => true, () => false);
+    row('booking taps', done && taps <= 6, done ? `confirmed in ${taps} taps` : `not confirmed after ${taps} taps`, '≤ 6 taps');
+
+    // 2. the confirmation carries everything, in WhatsApp, the .ics file and the e-mail
+    await page.waitForTimeout(800);
+    const startMin = Number(firstTime);
+    const time = `${String(Math.floor(startMin / 60)).padStart(2, '0')}:${String(startMin % 60).padStart(2, '0')}`;
+    const want = [cfg.serviceName, cfg.proName, time, cfg.price, cfg.brand];
+    const wa = done ? decodeURIComponent((await page.getAttribute('[data-wa]', 'href')).split('text=')[1] ?? '') : '';
+    const ics = done ? decodeURIComponent((await page.getAttribute('[data-ics]', 'href')).split(',').slice(1).join(',')).replace(/\\([,;\\])/g, '$1') : '';
+    const mail = emails.filter(Boolean).map((e) => `${e.subject}\n${e.message}`).join('\n');
+    for (const [name, text] of [['WhatsApp', wa], ['.ics', ics], ['e-mail', mail]]) {
+      const missing = want.filter((w) => !text.includes(w));
+      row(`confirmation ${name}`, done && missing.length === 0, missing.length ? `missing: ${missing.join(' | ')}` : 'service, professional, time, price and business present', 'all five');
+    }
+    if (ics) row('.ics times', /DTSTART:2026121\dT\d{6}/.test(ics) && ics.includes(`T${time.replace(':', '')}00`), `DTSTART ${(ics.match(/DTSTART:(\S+)/) ?? [])[1]}`, `at ${time}`);
+
+    // 3 + 4 + 5. every slot the page offers obeys the rules (independent copy of them)
+    const audit = await page.evaluate(({ booked, pro, today }) => {
+      const data = JSON.parse(document.querySelector('#niches').textContent);
+      const api = window.__booking;
+      const n = data.niches[api.niche()];
+      const toMin = (s) => { const [h, m] = s.split(':').map(Number); return h * 60 + m; };
+      const now = Date.now() / 60000;
+      const add = (d, k) => { const x = new Date(`${d}T00:00:00Z`); x.setUTCDate(x.getUTCDate() + k); return x.toISOString().slice(0, 10); };
+      const problems = [];
+      let checked = 0;
+      for (let k = 0; k < 14; k += 1) {
+        const date = add(today, k);
+        const dayStart = new Date(`${date}T00:00:00Z`).getTime() / 60000;
+        for (const s of n.services) for (const p of n.pros) {
+          for (const slot of api.slots(s.id, p.id, date)) {
+            checked += 1;
+            const start = slot.start, end = start + s.min;
+            const [l0, l1] = p.lunch.map(toMin);
+            const busy = [...api.bookings().filter((b) => b.pro === p.id && b.date === date && b.status !== 'cancelled'), ...api.blocks().filter((b) => b.pro === p.id && b.date === date)];
+            const day = new Date(`${date}T00:00:00Z`).getUTCDay();
+            if (!n.hours.days.includes(day) || p.off.includes(day)) problems.push(`${date} ${p.id} works a day off`);
+            if (end > toMin(n.hours.close)) problems.push(`${s.id} ${date} ${slot.time} runs past closing`);
+            if (start < l1 && l0 < end) problems.push(`${s.id} ${date} ${slot.time} ${p.id} runs into lunch`);
+            if (busy.some((b) => start < b.start + b.dur && b.start < end)) problems.push(`${s.id} ${date} ${slot.time} ${p.id} overlaps a booking`);
+            if (dayStart + start < now + 60) problems.push(`${s.id} ${date} ${slot.time} under 1 h ahead`);
+          }
+        }
+      }
+      const again = api.slots(booked.service, pro, today).map((x) => x.start);
+      return { checked, problems, rebooked: again.filter((x) => x < booked.start + booked.dur && booked.start < x + booked.dur) };
+    }, { booked: { service: cfg.service, start: startMin, dur: cfg.minutes }, pro: cfg.pro, today: cfg.today });
+    row('booked slot gone', done && audit.rebooked.length === 0, `${audit.rebooked.length} overlapping slots still offered to ${cfg.proName}`, '0');
+    const rule = (name, re) => { const bad = audit.problems.filter((p) => re.test(p)); row(name, audit.checked > 0 && bad.length === 0, `${bad.length} of ${audit.checked} slots break it`, '0', bad.slice(0, 4)); };
+    rule('slots: whole duration fits', /closing|lunch|day off/);
+    rule('slots: no double booking', /overlaps/);
+    rule('slots: none past or < 1 h', /ahead/);
+
+    // 6. the owner's view: the booking on the right day and professional; no-show and a block persist
+    await page.goto(new URL(cfg.admin, base).href, { waitUntil: 'load' });
+    await page.waitForTimeout(300);
+    const col = page.locator(`[data-col="${cfg.pro}"]`);
+    const shown = await col.locator('.slot', { hasText: cfg.customer }).count();
+    row('owner sees the booking', shown === 1, `${shown} in ${cfg.proName}'s column today`, '1');
+    if (shown) {
+      await col.locator('.slot', { hasText: cfg.customer }).click();
+      await page.click('[data-detail] [data-set="noshow"]');
+    }
+    await page.locator('.block-form summary').click();
+    await page.selectOption('[data-block] [name=pro]', cfg.pro);
+    await page.selectOption('[data-block] [name=day]', cfg.today);
+    await page.selectOption('[data-block] [name=time]', String(cfg.blockAt));
+    await page.selectOption('[data-block] [name=min]', '60');
+    await page.click('[data-block] button[type=submit]');
+    await page.reload({ waitUntil: 'load' });
+    await page.waitForTimeout(300);
+    const after = await page.evaluate(({ customer, pro, at }) => {
+      const api = window.__booking;
+      const b = api.bookings().find((x) => x.name === customer);
+      return { status: b?.status, block: api.blocks().some((x) => x.pro === pro && x.start === at), tag: !!document.querySelector(`[data-col="${pro}"] .st-noshow`), blockRow: !!document.querySelector(`[data-col="${pro}"] .blocked`) };
+    }, { customer: cfg.customer, pro: cfg.pro, at: cfg.blockAt });
+    row('no-show kept after reload', after.status === 'noshow' && after.tag, `status ${after.status}${after.tag ? ', shown' : ', not shown'}`, 'noshow, shown');
+    row('block kept after reload', after.block && after.blockRow, after.block ? 'block saved and shown' : 'block lost', 'saved and shown');
+    await page.goto(new URL(cfg.home, base).href, { waitUntil: 'load' });
+    const blockedOffered = await page.evaluate(({ service, pro, today, at }) => window.__booking.slots(service, pro, today).filter((x) => x.start < at + 60 && at < x.start + 30).map((x) => x.time), { service: 'corte', pro: cfg.pro, today: cfg.today, at: cfg.blockAt });
+    row('blocked time not offered', blockedOffered.length === 0, `${blockedOffered.length} slots offered inside the block`, '0', blockedOffered);
+
+    // 7. each niche preset: its own services and palette
+    const wrong = [];
+    for (const [id, n] of Object.entries(cfg.niches)) {
+      await page.evaluate((nid) => localStorage.setItem('bk_brand', JSON.stringify({ niche: nid })), id);
+      await page.reload({ waitUntil: 'load' });
+      await page.waitForTimeout(200);
+      const got = await page.evaluate(() => ({ pal: document.documentElement.dataset.pal, first: document.querySelector('[data-flow] .opt b')?.textContent, brand: document.querySelector('.logo [data-brand]')?.textContent }));
+      if (got.pal !== n.palette || got.first !== n.firstService || got.brand !== n.brand) wrong.push(`${id}: ${got.pal}, "${got.first}", ${got.brand}`);
+    }
+    row('niche presets', wrong.length === 0, `${Object.keys(cfg.niches).length - wrong.length} of ${Object.keys(cfg.niches).length} niches show their services, palette and name`, 'all', wrong);
+    const untranslated = await page.evaluate(() => window.__i18n?.missing() ?? ['no window.__i18n']);
+    row('texts', untranslated.length === 0, `${untranslated.length} keys without text`, '0', untranslated.slice(0, 6));
+    row('page errors', errors.length === 0, `${errors.length} errors`, '0', errors.slice(0, 4));
+    await context.close();
+  }
+  return rows;
+}
+
 const CHECKS = {
   M1: ['Page height', checkPageHeight],
   M2: ['First project position', checkFirstProject],
@@ -1824,6 +2029,7 @@ const CHECKS = {
   M17: ['Contact e-mail', checkContactEmail],
   M18: ['Shop motion', checkShopMotion],
   M19: ['Shop brand preview', checkBrandPreview],
+  M20: ['Booking demo', checkBooking],
 };
 
 // ---------------------------------------------------------------- runner

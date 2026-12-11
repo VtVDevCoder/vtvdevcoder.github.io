@@ -6,6 +6,7 @@
 //   no-stop       the video runs past the free zone
 //   no-demo       the video never clicks the demo buttons
 //   swipe-sideways a sideways swipe on a strip starts the video instead of scrolling the strip
+//   linear        the old motion: full speed at once, hard stop (no easing)
 (() => {
   const fault = document.documentElement.dataset.fault || '';
   const HOLD_MS = 2000; // the first stage plays this long before the page moves
@@ -13,14 +14,15 @@
   const $ = (s) => document.querySelector(s);
   const pp = $('#pp'), seek = $('#seek'), player = $('#player'), stage = $('#stage'), work = $('#work');
   const btns = [...document.querySelectorAll('#backend .req')];
-  const tour = { on: false, y: 0, held: 0 };
+  const tour = { on: false, y: 0, v: 0, held: 0 };
+  const EASE_MS = 900;
   const demo = { i: 0, running: false };
   const max = () => document.documentElement.scrollHeight - innerHeight;
   const end = () => (fault === 'no-stop' ? max() : Math.min(max(), work.getBoundingClientRect().top + scrollY));
   const inVideo = () => scrollY < end() - 1;
   const demoTop = () => Math.round(btns[0].parentElement.getBoundingClientRect().top + scrollY - innerHeight * 0.18);
   const set = (on) => {
-    tour.on = on; tour.y = scrollY;
+    tour.on = on; tour.y = scrollY; tour.v = 0;
     if (on && !inVideo()) { scrollTo(0, 0); tour.y = 0; tour.held = 0; demo.i = 0; }
     pp.dataset.state = on ? 'playing' : 'paused';
   };
@@ -70,14 +72,25 @@
       if (Math.abs(scrollY - tour.y) > 2) tour.y = scrollY;
       const atStage = Math.abs(stage.getBoundingClientRect().top) < 2;
       const atDemo = fault !== 'no-demo' && demo.i < btns.length && Math.abs(scrollY - demoTop()) < 2;
-      if (atStage && tour.held < HOLD_MS) tour.held += dt;
-      else if (atDemo) { if (!demo.running) runDemo(); }
-      else {
+      if (atStage && tour.held < HOLD_MS) { tour.held += dt; tour.v = 0; }
+      else if (atDemo) { tour.v = 0; if (!demo.running) runDemo(); }
+      else if (fault === 'linear') {
         let next = tour.y + innerHeight * dt / SCREEN_MS;
         const d = demoTop();
-        if (fault !== 'no-demo' && demo.i < btns.length && d > tour.y + 1 && d <= next) next = d;
+        if (demo.i < btns.length && d > tour.y + 1 && d <= next) next = d;
         if (next >= end()) { next = end(); scrollTo(0, next); set(false); }
         tour.y = next; scrollTo(0, next);
+      } else {
+        let stop = end();
+        const d = demoTop();
+        if (fault !== 'no-demo' && demo.i < btns.length && d > tour.y + 1 && d < stop) stop = d;
+        const cruise = innerHeight / SCREEN_MS, acc = cruise / EASE_MS;
+        tour.v = Math.min(cruise, tour.v + acc * dt, Math.sqrt(2 * acc * Math.max(0, stop - tour.y)));
+        let next = tour.y + Math.max(tour.v, acc * dt) * dt;
+        const last = next >= stop - 0.5;
+        if (last) { next = stop; tour.v = 0; }
+        tour.y = next; scrollTo(0, next);
+        if (last && stop === end()) set(false);
       }
     }
     if (btns[0].getBoundingClientRect().top >= innerHeight) demo.i = 0;

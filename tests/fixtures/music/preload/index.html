@@ -719,9 +719,7 @@ footer code{color:#e2e8f0}
 <section id="cv" class="ch pro" data-theme="pro" data-ch="">
   <div class="wrap grid">
     <div class="photo r">
-      <!-- PHOTO: uncomment and set the path -->
-      <!-- <img src="/photo.jpg" alt="Aegon Strahlend"> -->
-      <div class="ph"><i></i>photo</div>
+      <img src="/assets/photo-480.webp" width="480" height="480" alt="Portrait of Aegon Strahlend" loading="lazy" decoding="async">
     </div>
     <div>
       <p class="eyebrow r">résumé</p>
@@ -1190,21 +1188,21 @@ stickies.forEach(s=>{s._pl={t:0};});
 
 /* Player: the page up to #work is one video (owner 1A-4A). It starts paused;
    Play or any scroll starts it, and inside the video scrolling always plays and
-   never moves the page itself. The video moves one screen every SCREEN_MS, holds
+   never moves the page itself. The video eases in and out of each stop and cruises at one screen every SCREEN_MS, holds
    on each animated stage until its clock ends, clicks the back-end demo buttons
    one by one, and stops with #work at the top. From #work down, scrolling is free.
    Pause: the button, or a click on a link or control. Skip or go back: seek bar or nav. */
-const SCREEN_MS=5000, pp=$('#pp'), seek=$('#seek'), playerEl=$('#player'), work=$('#work');
+const SCREEN_MS=5000, EASE_MS=900, pp=$('#pp'), seek=$('#seek'), playerEl=$('#player'), work=$('#work');
 const demoBtns=$$('#backend .req'), demoEl=demoBtns[0]?.parentElement;
 const ICON={paused:'<path d="M7 4l13 8-13 8z"/>',playing:'<path d="M6 4h4v16H6zM14 4h4v16h-4z"/>'};
-const tour={on:false,y:0,dragging:false};
+const tour={on:false,y:0,v:0,dragging:false};
 const demo={i:0,running:false};
 const maxScroll=()=>document.documentElement.scrollHeight-innerHeight;
 const videoEnd=()=>Math.min(maxScroll(),work.getBoundingClientRect().top+scrollY);
 const inVideo=()=>scrollY<videoEnd()-1;
 const demoTop=()=>demoEl?Math.max(0,Math.round(demoEl.getBoundingClientRect().top+scrollY-innerHeight*.18)):Infinity;
 function setTour(on){
-  tour.on=on; tour.y=scrollY;
+  tour.on=on; tour.y=scrollY; tour.v=0;
   if(on&&!inVideo()){scrollTo({top:0,behavior:'instant'});tour.y=0;stickies.forEach(s=>{s._pl.t=0;});demo.i=0;}
 }
 function playTour(){ if(!tour.on&&inVideo()) setTour(true); }
@@ -1324,19 +1322,23 @@ async function playDemo(){
 }
 function stepTour(dt){
   if(!tour.on) return;
-  if(Math.abs(scrollY-tour.y)>2) tour.y=scrollY; // moved by something else (Tab focus, find in page): continue from there
+  if(Math.abs(scrollY-tour.y)>2){tour.y=scrollY;tour.v=0;} // moved by something else (Tab focus, find in page): continue from there
   for(const s of stickies){ // hold while an animated stage plays
-    if(Math.abs(s.getBoundingClientRect().top)<2&&s._pl.t<PLAY_MS[s.id]) return;
+    if(Math.abs(s.getBoundingClientRect().top)<2&&s._pl.t<PLAY_MS[s.id]){tour.v=0;return;}
   }
-  if(demo.i<demoBtns.length&&Math.abs(scrollY-demoTop())<2){ if(!demo.running) playDemo(); return; }
-  let next=tour.y+innerHeight*dt/SCREEN_MS;
-  for(const s of stickies){ // land exactly on the next stage
+  if(demo.i<demoBtns.length&&Math.abs(scrollY-demoTop())<2){ tour.v=0; if(!demo.running) playDemo(); return; }
+  // Eased like a camera: speeds up from rest, cruises at one screen per SCREEN_MS,
+  // and brakes to land exactly on the next stop (a stage, the demo, the free zone).
+  let stop=videoEnd();
+  for(const s of stickies){
     const top=s.getBoundingClientRect().top+scrollY;
-    if(top>tour.y+1&&top<=next&&s._pl.t<PLAY_MS[s.id]) next=top;
+    if(top>tour.y+1&&top<stop&&s._pl.t<PLAY_MS[s.id]) stop=top;
   }
-  const dTop=demoTop(); if(demo.i<demoBtns.length&&dTop>tour.y+1&&dTop<=next) next=dTop;
-  const end=videoEnd();
-  if(next>=end){next=end;tour.on=false;}
+  const dTop=demoTop(); if(demo.i<demoBtns.length&&dTop>tour.y+1&&dTop<stop) stop=dTop;
+  const cruise=innerHeight/SCREEN_MS, acc=cruise/EASE_MS; // px/ms, px/ms²
+  tour.v=Math.min(cruise,tour.v+acc*dt,Math.sqrt(2*acc*Math.max(0,stop-tour.y)));
+  let next=tour.y+Math.max(tour.v,acc*dt)*dt; // the floor finishes the last sub-pixel
+  if(next>=stop-.5){next=stop;tour.v=0;if(stop===videoEnd())tour.on=false;}
   tour.y=next; scrollTo({top:next,behavior:'instant'});
 }
 
