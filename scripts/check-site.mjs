@@ -33,6 +33,14 @@ const ANALYTICS_KEYS = ['v', 'type', 'path', 'src', 'depth', 'seconds', 'target'
 // M10 on the shop: every niche palette, light and dark.
 const SHOP_PALETTES = Object.values(JSON.parse(fs.readFileSync(path.join(ROOT, 'shop', 'data', 'palettes.json'), 'utf8'))).flatMap(Object.keys);
 
+// M8/M10: one résumé PDF per language. Written here, not read from
+// scripts/resume-text.mjs, so a wrong file name, title or language in the
+// source fails the check instead of moving it. The English path is already
+// shared in links and e-mails and must never change.
+const RESUME_FILES = { en: '/Aegon-Strahlend-Resume.pdf', pt: '/Aegon-Strahlend-Curriculo.pdf', es: '/Aegon-Strahlend-Curriculum-ES.pdf' };
+const RESUME_META = { en: { title: 'Aegon Strahlend — Resume', lang: 'en' }, pt: { title: 'Aegon Strahlend — Currículo', lang: 'pt-BR' }, es: { title: 'Aegon Strahlend — Currículum', lang: 'es' } };
+const SITE_ORIGIN = 'https://vtvdevcoder.github.io';
+
 const VIEWPORTS = {
   desktop: { viewport: { width: 1366, height: 768 } },
   mobile: devices['Pixel 7'],
@@ -51,6 +59,7 @@ const LIMITS = {
   horizontalDriftPx: 24, // M6
   minTargetPx: 24, // M7: strip arrow size
   resumeMinBytes: 10_000, // M8
+  resumeMaxPages: 2, // M8: a recruiter reads two pages; a third holding two lines looks broken
   contrastNormal: 4.5, // M10: WCAG AA body text
   contrastLarge: 3, // M10: WCAG AA text ≥ 24 px, or ≥ 18.66 px bold
   playerMinPx: 44, // M13: play button size
@@ -92,7 +101,8 @@ const SITE_PAGES = [
     checks: ALL_CHECKS.filter((c) => !['M13', 'M14', 'M15', 'M16', 'M17', 'M18', 'M19', 'M20'].includes(c)),
     lighthouse: { performance: 90, accessibility: 95 },
     projectSelector: '#work',
-    resume: { file: '/Aegon-Strahlend-Resume.pdf', download: '.dlCv' },
+    resume: { files: RESUME_FILES, download: '.dlCv' },
+    resumeLink: '.dlCv', // M10: the button follows the page language
     mustLinkTo: ['onigloo/', 'outcortex/', 'story/', 'shop/', 'booking/'],
     notFound: true,
     analyticsClick: { selector: 'a[href^="mailto:"]', target: 'email' },
@@ -107,7 +117,7 @@ const SITE_PAGES = [
     path: '/story/',
     checks: ['M4', 'M5', 'M6', 'M7', 'M8', 'M9', 'M13', 'M16'],
     lighthouse: { performance: 70, accessibility: 95 },
-    resume: { file: '/Aegon-Strahlend-Resume.pdf', download: '.dlCv' },
+    resume: { files: RESUME_FILES, download: '.dlCv', byLang: '.dlCv' }, // no M10 here: M8 checks the button's language
     mustLinkTo: ['onigloo/', 'outcortex/'],
     analyticsClick: { selector: 'a[href^="mailto:"]', target: 'email' },
     player: { button: '#pp', seek: '#seek', startHoldMs: 7000, movingAt: '#journey', freeFrom: '#work', demoButtons: '#backend .req', clickTarget: '#backend .req', sideStrip: '#nav', sideStripAt: '#today' },
@@ -184,7 +194,7 @@ function fixturePage(name, overrides = {}) {
     checks: ALL_CHECKS,
     lighthouse: { performance: 90, accessibility: 95, seo: 90 },
     projectSelector: '#work',
-    resume: { file: '/Aegon-Strahlend-Resume.pdf', download: '#dl' },
+    resume: { files: RESUME_FILES, download: '#dl' },
     mustLinkTo: [],
     notFound: true,
     analyticsClick: { selector: 'a[href^="mailto:"]', target: 'email' },
@@ -199,6 +209,14 @@ const SELF_TESTS = [
   { page: fixturePage('prefs'), only: ['M10', 'M11'], expect: 'pass' },
   { page: fixturePage('prefs-untagged-text'), only: ['M10'], expect: 'fail' },
   { page: fixturePage('prefs-accent'), only: ['M11'], expect: 'fail' },
+  // Résumé in the page's language: the button follows the language (M10), and
+  // each PDF is the right one (M8). One fault each.
+  { page: fixturePage('prefs-resume', { resumeLink: '#cv' }), only: ['M10'], expect: 'pass' },
+  { page: fixturePage('prefs-resume-en', { resumeLink: '#cv' }), only: ['M10'], expect: 'fail' }, // link stays English on a Portuguese page
+  { page: fixturePage('good', { resume: { byLang: '#dl' } }), only: ['M8'], expect: 'fail' }, // /story/ case: fixed English link
+  { page: fixturePage('good', { resume: { files: { pt: RESUME_FILES.en } } }), only: ['M8'], expect: 'fail' }, // English PDF behind the Portuguese link
+  { page: fixturePage('good', { resume: { files: { pt: '/tests/fixtures/resume/pt-english-text.pdf' } } }), only: ['M8'], expect: 'fail' }, // right title and tag, English text
+  { page: fixturePage('good', { resume: { files: { pt: '/tests/fixtures/resume/pt-three-pages.pdf' } } }), only: ['M8'], expect: 'fail' },
   { page: fixturePage('align', { align: { edge: '.top', items: ['.beam', '.portrait'] } }), only: ['M12'], expect: 'pass' },
   { page: fixturePage('misaligned', { align: { edge: '.top', items: ['.beam', '.portrait'] } }), only: ['M12'], expect: 'fail' },
   { page: fixturePage('prefs-missing-key'), only: ['M10'], expect: 'fail' },
@@ -255,6 +273,8 @@ const SELF_TESTS = [
     only: ['M17'],
     expect,
   })),
+  // An English e-mail checked as Portuguese: the footer's English résumé link must fail it.
+  { page: fixturePage('email/good', { contactEmail: { fill: { '#f-name': 'Ana Teste', '#f-email': 'ana@example.com', '#f-project': 'A website for my bakery' }, submit: '#form button', done: '#doneMsg', error: '#formErr', to: 'ana@example.com', mustInclude: ['A website for my bakery'], lang: 'pt' } }), only: ['M17'], expect: 'fail' },
   ...[['seo-good', 'pass'], ['seo-bad', 'fail']].map(([name, expect]) => ({
     page: fixturePage(`shop/${name}`, { seo: { origin: 'https://vtvdevcoder.github.io', sitemap: `/tests/fixtures/shop/${name}/sitemap.xml`, productPath: '/p/', noindex: [`/tests/fixtures/shop/${name}/cart/`] } }),
     only: ['M14'],
@@ -644,6 +664,67 @@ async function checkStrips(ctx) { // M7
   return results;
 }
 
+// Reads what M8 needs from a résumé PDF written by jsPDF (uncompressed):
+// title and language from the document dictionaries, the page count, and the
+// text drawn on the pages (WinAnsi strings in Tj operators).
+function pdfString(raw) {
+  const bytes = [];
+  for (let i = 0; i < raw.length; i++) {
+    let c = raw.charCodeAt(i);
+    if (c === 92) { // backslash escape
+      const n = raw[++i];
+      if (/[0-7]/.test(n)) { let o = n; while (o.length < 3 && /[0-7]/.test(raw[i + 1])) o += raw[++i]; c = parseInt(o, 8); }
+      else c = { n: 10, r: 13, t: 9, b: 8, f: 12 }[n] ?? n.charCodeAt(0);
+    }
+    bytes.push(c & 255);
+  }
+  const buf = Buffer.from(bytes);
+  return buf[0] === 0xfe && buf[1] === 0xff ? new TextDecoder('utf-16be').decode(buf.subarray(2)) : new TextDecoder('windows-1252').decode(buf);
+}
+const PDF_STR = String.raw`\(((?:\\.|[^\\)])*)\)`;
+function readPdf(buf) {
+  const src = buf.toString('latin1');
+  const one = (key) => { const m = src.match(new RegExp(`/${key} ${PDF_STR}`)); return m ? pdfString(m[1]) : null; };
+  const text = [...src.matchAll(new RegExp(`${PDF_STR} Tj`, 'g'))].map((m) => pdfString(m[1])).join('\n');
+  return { title: one('Title'), lang: one('Lang'), pages: (src.match(/\/Type \/Page\b(?!s)/g) ?? []).length, text };
+}
+// Which language a text is in, by its small function words (names and
+// technologies are the same in every language and do not count).
+const FUNCTION_WORDS = {
+  en: ['the', 'and', 'of', 'to', 'with', 'in', 'for', 'is', 'under'],
+  pt: ['e', 'em', 'com', 'dos', 'das', 'do', 'da', 'no', 'na', 'ao', 'uma', 'os', 'as'],
+  es: ['y', 'en', 'con', 'los', 'las', 'del', 'el', 'al', 'una', 'un', 'la'],
+};
+function textLanguage(text) {
+  const words = text.toLowerCase().match(/\p{L}+/gu) ?? [];
+  const score = Object.fromEntries(Object.entries(FUNCTION_WORDS).map(([l, list]) => [l, words.filter((w) => list.includes(w)).length]));
+  const [best] = Object.entries(score).sort((a, b) => b[1] - a[1]);
+  return { lang: best[1] ? best[0] : '?', score };
+}
+function resumeVerdict(body, lang) {
+  const want = RESUME_META[lang];
+  const limit = `PDF ≥ ${LIMITS.resumeMinBytes} bytes, ≤ ${LIMITS.resumeMaxPages} pages, title "${want.title}", language ${want.lang}, text in ${lang}`;
+  if (body.length < LIMITS.resumeMinBytes || body.subarray(0, 4).toString() !== '%PDF') return { pass: false, value: `${body.length} bytes, not a PDF of that size`, limit };
+  const pdf = readPdf(body);
+  const words = textLanguage(pdf.text);
+  const pass = pdf.title === want.title && pdf.lang === want.lang && words.lang === lang && pdf.pages >= 1 && pdf.pages <= LIMITS.resumeMaxPages;
+  return { pass, value: `${body.length} bytes, ${pdf.pages} pages, title "${pdf.title}", language ${pdf.lang}, text reads as ${words.lang} (${Object.entries(words.score).map(([l, n]) => `${l} ${n}`).join(', ')})`, limit };
+}
+// The résumé link a visitor gets for each browser language (pt, es, en; other
+// languages get English). Shared by M8 (/story/, no i18n.js) and M10 (/).
+async function resumeLinkRows(ctx, selector) {
+  const rows = [];
+  for (const [locale, lang] of [['en-US', 'en'], ['pt-BR', 'pt'], ['es-AR', 'es'], ['fr-FR', 'en']]) {
+    const context = await ctx.browser.newContext({ ...VIEWPORTS.desktop, locale });
+    const page = await context.newPage();
+    await page.goto(ctx.url, { waitUntil: 'load' });
+    const href = await page.locator(selector).first().evaluate((a) => new URL(a.href).pathname).catch(() => null);
+    rows.push({ viewport: `resume link, browser ${locale}`, pass: href === RESUME_FILES[lang], value: href ?? `no ${selector}`, limit: RESUME_FILES[lang] });
+    await context.close();
+  }
+  return rows;
+}
+
 async function checkRegressions(ctx) { // M8
   const results = [];
   const { context, page, errors, status } = await openPage(ctx.browser, ctx.url, 'desktop');
@@ -668,11 +749,12 @@ async function checkRegressions(ctx) { // M8
   }
 
   const resume = ctx.config.resume;
-  if (resume?.file) {
-    const r = await page.request.get(new URL(resume.file, ctx.url).href);
+  const files = resume?.files ?? (resume?.file ? { en: resume.file } : {});
+  for (const [lang, file] of Object.entries(files)) {
+    const r = await page.request.get(new URL(file, ctx.url).href);
     const body = r.ok() ? await r.body() : Buffer.alloc(0);
-    const ok = r.status() === 200 && body.length >= LIMITS.resumeMinBytes && body.subarray(0, 4).toString() === '%PDF';
-    results.push({ viewport: `resume file ${resume.file}`, pass: ok, value: `HTTP ${r.status()}, ${body.length} bytes`, limit: `200, PDF ≥ ${LIMITS.resumeMinBytes} bytes` });
+    const v = resumeVerdict(body, lang);
+    results.push({ viewport: `resume ${lang} ${file}`, pass: r.status() === 200 && v.pass, value: `HTTP ${r.status()}, ${v.value}`, limit: v.limit });
   }
   if (resume?.download) {
     let value;
@@ -683,15 +765,15 @@ async function checkRegressions(ctx) { // M8
         page.waitForEvent('download', { timeout: 10000 }),
         page.locator(resume.download).first().click({ timeout: 5000 }),
       ]);
-      const file = await download.path();
-      const bytes = fs.readFileSync(file);
-      ok = bytes.length >= LIMITS.resumeMinBytes && bytes.subarray(0, 4).toString() === '%PDF';
-      value = `${download.suggestedFilename()}, ${bytes.length} bytes`;
+      const v = resumeVerdict(fs.readFileSync(await download.path()), 'en'); // this browser is en-US
+      ok = v.pass;
+      value = `${download.suggestedFilename()}, ${v.value}`;
     } catch (e) {
       value = `download failed: ${e.message.split('\n')[0]}`;
     }
-    results.push({ viewport: 'resume download button', pass: ok, value, limit: `PDF ≥ ${LIMITS.resumeMinBytes} bytes` });
+    results.push({ viewport: 'resume download button', pass: ok, value, limit: 'the English PDF, as above' });
   }
+  if (resume?.byLang) results.push(...await resumeLinkRows(ctx, resume.byLang));
   await context.close();
   return results;
 }
@@ -882,11 +964,13 @@ async function catchEmails(context, status = 200) {
   });
   return sent;
 }
-function emailVerdict(sent, to, mustInclude) {
+// lang: the e-mail's language; its footer must link the résumé in that language and no other.
+function emailVerdict(sent, to, mustInclude, lang = 'en') {
   const p = sent[0];
   if (sent.length !== 1 || !p) return { pass: false, value: `${sent.length} e-mails sent` };
   const text = `${p.subject ?? ''}\n${p.message ?? ''}`;
-  const missing = [...mustInclude, 'https://vtvdevcoder.github.io/Aegon-Strahlend-Resume.pdf', 'href="https://vtvdevcoder.github.io/"'].filter((w) => !text.includes(w));
+  const otherResumes = Object.entries(RESUME_FILES).filter(([l]) => l !== lang).map(([, f]) => SITE_ORIGIN + f).filter((u) => text.includes(u));
+  const missing = [...mustInclude, SITE_ORIGIN + RESUME_FILES[lang], 'href="https://vtvdevcoder.github.io/"'].filter((w) => !text.includes(w)).concat(otherResumes.map((u) => `not ${u}`));
   const doubled = /&amp;(amp|lt|gt|quot|#39);/.test(p.message ?? ''); // text escaped twice shows as "&amp;" in the inbox
   const pass = p.to_email === to && p.bcc === OWNER_EMAIL && p.reply_to === OWNER_EMAIL && !!p.name && !!p.subject && missing.length === 0 && !doubled;
   return { pass, value: `to ${p.to_email}, bcc ${p.bcc}, from "${p.name}"${missing.length ? `, missing: ${missing.join(' | ')}` : ', all parts present'}${doubled ? ', text escaped twice' : ''}` };
@@ -912,7 +996,7 @@ async function checkContactEmail(ctx) { // M17
     const done = (await page.locator(cfg.done).innerText().catch(() => '')).trim();
     const error = (await page.locator(cfg.error).innerText().catch(() => '')).trim();
     if (status === 200) {
-      const mail = emailVerdict(emails, cfg.to, cfg.mustInclude);
+      const mail = emailVerdict(emails, cfg.to, cfg.mustInclude, cfg.lang);
       rows.push({ viewport: `desktop ${label}`, pass: mail.pass && done.includes(cfg.to), value: `${mail.value}; page ${done.includes(cfg.to) ? 'confirms' : 'does not confirm'}`, limit: `1 e-mail to ${cfg.to} with the message, demo notice, portfolio, résumé; bcc owner` });
     } else {
       rows.push({ viewport: `desktop ${label}`, pass: emails.length === 1 && error.length > 0 && !done.includes(cfg.to), value: error ? `error shown: "${error.slice(0, 60)}"` : 'no error shown', limit: 'error shown, no "sent"' });
@@ -1122,10 +1206,16 @@ async function checkPrefs(ctx) { // M10
         await page.goto(page.url(), { waitUntil: 'load' });
         const kept = await page.evaluate(() => document.documentElement.lang);
         row('language choice', kept === 'es', `after choosing ES and reloading: ${kept}`, 'es');
+        if (ctx.config.resumeLink) {
+          const href = await page.locator(ctx.config.resumeLink).first().evaluate((a) => new URL(a.href).pathname).catch(() => null);
+          row('resume link, ES chosen', href === RESUME_FILES.es, href ?? `no ${ctx.config.resumeLink}`, RESUME_FILES.es);
+        }
       } else row('language choice', false, 'no #lang selector', 'present');
     }
     await context.close();
   }
+
+  if (ctx.config.resumeLink && !ctx.config.themeOnly) rows.push(...await resumeLinkRows(ctx, ctx.config.resumeLink));
 
   for (const scheme of ['light', 'dark']) {
     const { context, page } = await prefsContext(ctx, { colorScheme: scheme });
@@ -1680,7 +1770,7 @@ async function checkShopFlow(ctx) { // M15
         href ? (missing.length ? `missing: ${missing.join(' | ')}` : `wa.me link with ${want.length} expected parts`) : 'no WhatsApp link', want.join(' | '));
       row('WhatsApp opens on submit', opened === href, opened ? 'opened the same link' : 'nothing opened', 'window.open(link)');
       const orderNo = new URL(page.url()).searchParams.get('id');
-      const mail = emailVerdict(emails, fill.email, [orderNo, name, brl(sub + ship), 'nada será cobrado']);
+      const mail = emailVerdict(emails, fill.email, [orderNo, name, brl(sub + ship), 'nada será cobrado'], 'pt');
       const told = await page.locator('[data-email-status]').isVisible() && (await page.locator('[data-email-status]').innerText()).includes(fill.email);
       row('confirmation e-mail', mail.pass && told, `${mail.value}; order page ${told ? 'says it was sent' : 'says nothing'}`, `1 e-mail to ${fill.email} with the order, total, demo notice, portfolio, résumé; bcc owner`);
 

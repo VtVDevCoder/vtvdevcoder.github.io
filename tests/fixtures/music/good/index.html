@@ -733,7 +733,7 @@ footer code{color:#e2e8f0}
       <div class="cvb r"><h3>Contact</h3><p><a href="mailto:VtV.Dev@tuta.io?subject=Contact%20from%20your%20portfolio&body=Hi%20Aegon%2C%0A%0AI%20saw%20your%20portfolio%20and%20I%27d%20like%20to%20talk%20with%20you.%0A%0APortfolio%3A%20https%3A//vtvdevcoder.github.io/%0AR%C3%A9sum%C3%A9%20%28PDF%29%3A%20https%3A//vtvdevcoder.github.io/Aegon-Strahlend-Resume.pdf%0A%0A">VtV.Dev@tuta.io</a> · <a href="https://www.linkedin.com/in/vtvdev" target="_blank" rel="noopener">linkedin.com/in/vtvdev</a></p></div>
       <div class="cta r">
         <button class="btn main mag" id="openCv">Preview résumé</button>
-        <button class="btn mag dlCv">Download PDF ↓</button>
+        <a class="btn mag dlCv" href="/Aegon-Strahlend-Resume.pdf" download>Download PDF ↓</a>
         <a class="btn mag" href="mailto:VtV.Dev@tuta.io?subject=Contact%20from%20your%20portfolio&body=Hi%20Aegon%2C%0A%0AI%20saw%20your%20portfolio%20and%20I%27d%20like%20to%20talk%20with%20you.%0A%0APortfolio%3A%20https%3A//vtvdevcoder.github.io/%0AR%C3%A9sum%C3%A9%20%28PDF%29%3A%20https%3A//vtvdevcoder.github.io/Aegon-Strahlend-Resume.pdf%0A%0A">Email</a>
         <a class="btn mag" href="https://www.linkedin.com/in/vtvdev" target="_blank" rel="noopener">LinkedIn</a>
         <button class="btn mag" id="shareBtn" data-track="share-open" aria-haspopup="dialog">Share</button>
@@ -754,7 +754,7 @@ footer code{color:#e2e8f0}
 </section>
 
 <div class="modal" id="cvModal" hidden role="dialog" aria-modal="true" aria-label="Résumé preview">
-  <div class="mbar"><span>Résumé preview · English · A4</span><div><button class="btn main dlCv">Download PDF ↓</button><button class="btn" id="closeCv">Close ✕</button></div></div>
+  <div class="mbar"><span>Résumé preview · English · A4</span><div><a class="btn main dlCv" href="/Aegon-Strahlend-Resume.pdf" download>Download PDF ↓</a><button class="btn" id="closeCv">Close ✕</button></div></div>
   <div class="mscroll"><article class="paper" id="paper"></article></div>
 </div>
 
@@ -763,67 +763,11 @@ footer code{color:#e2e8f0}
   <code><span style="color:#c084fc">print</span>(<span style="color:#86efac">"Hello World"</span>)</code> — where it all began. © <span id="yr"></span>
 </footer>
 
-<script src="/vendor/jspdf.umd.min.js" defer></script>
-<script>addEventListener("load",()=>{if(!window.jspdf){const s=document.createElement("script");s.src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js";document.head.appendChild(s);}});</script>
 <script>
-/* ================= RÉSUMÉ DATA (English) ================= */
-const CV={
-  name:"Aegon Strahlend",
-  title:"Full-Stack Developer | Python · Django · React · TypeScript · REST APIs",
-  location:"Santa Catarina, Brazil",
-  email:"VtV.Dev@tuta.io",
-  linkedin:"https://www.linkedin.com/in/vtvdev", linkedinLabel:"linkedin.com/in/vtvdev",
-  summary:"Full-Stack Developer specialized in building robust, scalable and efficient web applications with Python (Django) on the back end and JavaScript/TypeScript (React) on the front end. Solid experience delivering integrated RESTful APIs, relational data modeling (PostgreSQL/MySQL), state management and responsive, dynamic user interfaces. Committed to industry best practices such as Clean Code, rigorous Git version control and modular architectures that keep systems easy to maintain. Ready to join technology teams and bring efficient solutions to complex problems.",
-  skills:[
-    ["Languages","Python, JavaScript (ES6+), TypeScript, C#, SQL, HTML5, CSS3"],
-    ["Back End","Django, Django REST Framework, RESTful APIs, JWT authentication, microservices"],
-    ["Front End","React, Vite, responsive / mobile-first design, web accessibility, Core Web Vitals"],
-    ["Mobile & Games","React Native, Godot"],
-    ["Databases","PostgreSQL, MySQL, relational modeling, indexing and query optimization"],
-    ["DevOps & Tools","Docker, Git, Git Flow, CI/CD, CDN integration, Google APIs, Google Gemini"],
-    ["Practices","Clean Code, design patterns, Scrum / Agile"]
-  ],
-  experience:[
-    {role:"Full-Stack Developer",company:"OUTCORTEX LLC",location:"Delaware, United States",dates:"Jan 2024 – Mar 2026",
-     desc:"Technology consultancy delivering custom, scalable web software solutions for corporate clients.",
-     bullets:["Built end-to-end web applications connecting rich React (TypeScript) interfaces to Python (Django) back ends.",
-      "Designed and built efficient endpoints with Django REST Framework (DRF), ensuring smooth and secure client–server data exchange.",
-      "Applied design patterns and Clean Code principles across applications, reducing technical debt and improving maintainability.",
-      "Standardized and orchestrated isolated development and staging environments with Docker, accelerating onboarding of new engineers.",
-      "Collaborated in cross-functional Scrum teams with continuous delivery across sprint cycles."]},
-    {role:"Back-End Developer",company:"Onigloo",location:"",dates:"Feb 2025 – Jan 2026",
-     desc:"End-to-end engineering and architecture of a high-availability video streaming platform for the personal development niche.",
-     bullets:["Developed microservices and the API ecosystem in Python (Django), with secure JWT authentication and granular media access control.",
-      "Designed relational SQL database structures with advanced indexing, keeping query response times below critical thresholds.",
-      "Integrated external CDN services and media processing pipelines, optimizing server bandwidth and reducing video load times.",
-      "Containerized and isolated platform environments with Docker, ensuring strict parity between local development and cloud deployment.",
-      "Documented the data architecture and managed the code lifecycle with Git Flow under production-grade standards."],
-     note:"Source code is private under NDA."},
-    {role:"Full-Stack Web Developer",company:"SBCelulares",location:"",dates:"Jul 2024 – Apr 2025",
-     desc:"Technical lead for the brand's e-commerce platform, focused on code scalability and digital conversion strategies.",
-     bullets:["Built high-conversion interfaces and landing pages with HTML5, CSS3 and JavaScript (ES6+), applying semantic markup and web accessibility.",
-      "Implemented asynchronous loading, script minification and dynamic media compression, reducing load times and improving Core Web Vitals scores.",
-      "Delivered a mobile-first interface, removing friction points in the purchase journey and optimizing the checkout flow.",
-      "Configured tracking and analytics (Google Analytics / Meta Pixel) in code for accurate lead and behavioral data capture in real time.",
-      "Mapped business requirements and translated commercial needs into software architecture, delivering within market deadlines."]},
-    {role:"Software Developer",company:"Habitato Sofas",location:"",dates:"Feb 2023 – Oct 2024",
-     desc:"Institutional partnership with UFSC (Federal University of Santa Catarina) focused on intelligent automation and mathematical modeling for logistics efficiency.",
-     bullets:["Implemented route optimization in Python based on the Nearest Neighbor heuristic, reducing distances traveled by the delivery fleet.",
-      "Developed Python scripts integrated with the Google Sheets API, replacing error-prone manual processes with automated data flows.",
-      "Modeled complex logistics constraints: load prioritization, estimated furniture assembly time and transport capacity limits.",
-      "Reduced operational errors, directly lowering fuel costs and improving daily driver allocation."]},
-    {role:"Full-Stack Developer",company:"Freelance",location:"",dates:"Mar 2016 – Apr 2020",
-     desc:"Independent development of dynamic web applications and systems for small businesses and local digital entrepreneurs.",
-     bullets:["Built modular components and responsive pages with React and TypeScript, prioritizing usability and modern design patterns.",
-      "Built secure back ends and APIs with Python (Django), handling login flows, basic security and form processing.",
-      "Designed relational SQL schemas and optimized table indexing for faster queries.",
-      "Kept a traceable change history with Git and used Docker to run applications locally."]}
-  ],
-  education:[{school:"BYU-Pathway Worldwide",degree:"Bachelor's in Software Development, Computer Programming",dates:"Feb 2026 – Feb 2030 (expected)"}],
-  certifications:["HackerRank — SQL (Advanced)","HackerRank — Python (Basic)","HackerRank — React (Basic)","HackerRank — Software Engineer","EF SET English Certificate — B2 Upper Intermediate"],
-  languages:[["English","Professional working proficiency"],["Portuguese","Professional working proficiency"]]
-};
-
+/* RESUME:BEGIN (written by scripts/build-resume.mjs from scripts/resume-text.mjs; do not edit by hand) */
+const CV={"name":"Aegon Strahlend","title":"Full-Stack Developer | Python · Django · React · TypeScript · REST APIs","location":"Santa Catarina, Brazil","email":"VtV.Dev@tuta.io","linkedin":"https://www.linkedin.com/in/vtvdev","linkedinLabel":"linkedin.com/in/vtvdev","summary":"Full-Stack Developer specialized in building robust, scalable and efficient web applications with Python (Django) on the back end and JavaScript/TypeScript (React) on the front end. Solid experience delivering integrated RESTful APIs, relational data modeling (PostgreSQL/MySQL), state management and responsive, dynamic user interfaces. Committed to industry best practices such as Clean Code, rigorous Git version control and modular architectures that keep systems easy to maintain. Ready to join technology teams and bring efficient solutions to complex problems.","skills":[["Languages","Python, JavaScript (ES6+), TypeScript, C#, SQL, HTML5, CSS3"],["Back End","Django, Django REST Framework, RESTful APIs, JWT authentication, microservices"],["Front End","React, Vite, responsive / mobile-first design, web accessibility, Core Web Vitals"],["Mobile & Games","React Native, Godot"],["Databases","PostgreSQL, MySQL, relational modeling, indexing and query optimization"],["DevOps & Tools","Docker, Git, Git Flow, CI/CD, CDN integration, Google APIs, Google Gemini"],["Practices","Clean Code, design patterns, Scrum / Agile"]],"experience":[{"role":"Full-Stack Developer","company":"OUTCORTEX LLC","location":"Delaware, United States","dates":"Jan 2024 – Mar 2026","desc":"Technology consultancy delivering custom, scalable web software solutions for corporate clients.","bullets":["Built end-to-end web applications connecting rich React (TypeScript) interfaces to Python (Django) back ends.","Designed and built efficient endpoints with Django REST Framework (DRF), ensuring smooth and secure client–server data exchange.","Applied design patterns and Clean Code principles across applications, reducing technical debt and improving maintainability.","Standardized and orchestrated isolated development and staging environments with Docker, accelerating onboarding of new engineers.","Collaborated in cross-functional Scrum teams with continuous delivery across sprint cycles."]},{"role":"Back-End Developer","company":"Onigloo","location":"","dates":"Feb 2025 – Jan 2026","desc":"End-to-end engineering and architecture of a high-availability video streaming platform for the personal development niche.","bullets":["Developed microservices and the API ecosystem in Python (Django), with secure JWT authentication and granular media access control.","Designed relational SQL database structures with advanced indexing, keeping query response times below critical thresholds.","Integrated external CDN services and media processing pipelines, optimizing server bandwidth and reducing video load times.","Containerized and isolated platform environments with Docker, ensuring strict parity between local development and cloud deployment.","Documented the data architecture and managed the code lifecycle with Git Flow under production-grade standards."],"note":"Source code is private under NDA."},{"role":"Full-Stack Web Developer","company":"SBCelulares","location":"","dates":"Jul 2024 – Apr 2025","desc":"Technical lead for the brand's e-commerce platform, focused on code scalability and digital conversion strategies.","bullets":["Built high-conversion interfaces and landing pages with HTML5, CSS3 and JavaScript (ES6+), applying semantic markup and web accessibility.","Implemented asynchronous loading, script minification and dynamic media compression, reducing load times and improving Core Web Vitals scores.","Delivered a mobile-first interface, removing friction points in the purchase journey and optimizing the checkout flow.","Configured tracking and analytics (Google Analytics / Meta Pixel) in code for accurate lead and behavioral data capture in real time.","Mapped business requirements and translated commercial needs into software architecture, delivering within market deadlines."]},{"role":"Software Developer","company":"Habitato Sofas","location":"","dates":"Feb 2023 – Oct 2024","desc":"Institutional partnership with UFSC (Federal University of Santa Catarina) focused on intelligent automation and mathematical modeling for logistics efficiency.","bullets":["Implemented route optimization in Python based on the Nearest Neighbor heuristic, reducing distances traveled by the delivery fleet.","Developed Python scripts integrated with the Google Sheets API, replacing error-prone manual processes with automated data flows.","Modeled complex logistics constraints: load prioritization, estimated furniture assembly time and transport capacity limits.","Reduced operational errors, directly lowering fuel costs and improving daily driver allocation."]},{"role":"Full-Stack Developer","company":"Freelance","location":"","dates":"Mar 2016 – Apr 2020","desc":"Independent development of dynamic web applications and systems for small businesses and local digital entrepreneurs.","bullets":["Built modular components and responsive pages with React and TypeScript, prioritizing usability and modern design patterns.","Built secure back ends and APIs with Python (Django), handling login flows, basic security and form processing.","Designed relational SQL schemas and optimized table indexing for faster queries.","Kept a traceable change history with Git and used Docker to run applications locally."]}],"education":[{"school":"BYU-Pathway Worldwide","degree":"Bachelor's in Software Development, Computer Programming","dates":"Feb 2026 – Feb 2030 (expected)"}],"certifications":["HackerRank — SQL (Advanced)","HackerRank — Python (Basic)","HackerRank — React (Basic)","HackerRank — Software Engineer","EF SET English Certificate — B2 Upper Intermediate"],"languages":[["English","Professional working proficiency"],["Portuguese","Professional working proficiency"]]};
+const RESUME_FILES={"en":"/Aegon-Strahlend-Resume.pdf","pt":"/Aegon-Strahlend-Curriculo.pdf","es":"/Aegon-Strahlend-Curriculum-ES.pdf"};
+/* RESUME:END */
 (()=>{
 const $=s=>document.querySelector(s), esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
 /* site section */
@@ -854,41 +798,6 @@ $('#closeCv').addEventListener('click',close);
 modal.addEventListener('click',e=>{if(e.target===modal||e.target.classList.contains('mscroll'))close();});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!modal.hidden)close();});
 
-/* PDF (real text, ATS-friendly) */
-function buildPDF(){
-  const {jsPDF}=window.jspdf, doc=new jsPDF({unit:'pt',format:'a4'});
-  const PW=595.28, PH=841.89, M=50, W=PW-2*M, BLUE=[30,58,138], INK=[26,26,26], GRAY=[90,90,90];
-  let y=M;
-  const font=(size,style='normal',color=INK)=>{doc.setFont('helvetica',style);doc.setFontSize(size);doc.setTextColor(...color);};
-  const need=h=>{if(y+h>PH-M){doc.addPage();y=M;}};
-  const para=(t,size,style,color,indent=0,lh=1.38)=>{font(size,style,color);doc.splitTextToSize(t,W-indent).forEach(l=>{need(size*lh);doc.text(l,M+indent,y+size);y+=size*lh;});};
-  const section=t=>{need(48);y+=12;font(10.5,'bold',BLUE);doc.text(t.toUpperCase(),M,y+10.5,{charSpace:1});y+=15;doc.setDrawColor(...BLUE);doc.setLineWidth(1);doc.line(M,y,M+W,y);y+=8;};
-  const bullets=(arr,size=9.8)=>arr.forEach(b=>{font(size,'normal',INK);const ls=doc.splitTextToSize(b,W-12);need(size*1.38*Math.min(ls.length,2));ls.forEach((l,i)=>{need(size*1.38);if(i===0)doc.text('•',M+2,y+size);doc.text(l,M+12,y+size);y+=size*1.38;});y+=1.5;});
-  const headRow=(left,right,size=11)=>{font(size,'bold',INK);doc.text(left,M,y+size);font(9.5,'normal',GRAY);doc.text(right,M+W,y+size,{align:'right'});y+=size*1.4;};
-
-  font(23,'bold',INK);doc.text(CV.name,M,y+23);y+=31;
-  para(CV.title,11.5,'bold',BLUE);
-  y+=2;font(9.5,'normal',GRAY);
-  let x=M;const piece=(t,url)=>{if(url){doc.setTextColor(...BLUE);doc.textWithLink(t,x,y+9.5,{url});}else{doc.setTextColor(...GRAY);doc.text(t,x,y+9.5);}x+=doc.getTextWidth(t);};
-  piece(CV.location);piece('   |   ');piece(CV.email,'mailto:'+CV.email);piece('   |   ');piece(CV.linkedinLabel,CV.linkedin);
-  y+=16;
-
-  section('Professional Summary');para(CV.summary,10,'normal',INK);
-  section('Technical Skills');
-  CV.skills.forEach(([k,v])=>{font(9.8,'bold',INK);const ls=(doc.setFont('helvetica','normal'),doc.splitTextToSize(v,W-110));need(ls.length*13.5);font(9.8,'bold',INK);doc.text(k,M,y+9.8);font(9.8,'normal',INK);ls.forEach((l,i)=>doc.text(l,M+110,y+9.8+i*13.5));y+=ls.length*13.5+1.5;});
-  section('Professional Experience');
-  CV.experience.forEach((j,idx)=>{need(70);headRow(j.role,j.dates);para(j.company+(j.location?' — '+j.location:''),10,'italic',GRAY);y+=1;para(j.desc,9.8,'normal',INK);y+=2;bullets(j.bullets);if(j.note)para(j.note,9,'italic',GRAY);y+=idx<CV.experience.length-1?8:0;});
-  section('Education');
-  CV.education.forEach(e=>{headRow(e.degree,e.dates,10.5);para(e.school,10,'italic',GRAY);});
-  section('Certifications');bullets(CV.certifications);
-  section('Languages');bullets(CV.languages.map(([l,v])=>`${l} — ${v}`));
-
-  const n=doc.getNumberOfPages();
-  for(let i=1;i<=n;i++){doc.setPage(i);font(8,'normal',[150,150,150]);doc.text(`${CV.name} — Page ${i} of ${n}`,PW/2,PH-24,{align:'center'});}
-  doc.setProperties({title:CV.name+' — Resume',author:CV.name,subject:'Resume',keywords:'Full-Stack, Python, Django, React, TypeScript'});
-  return doc;
-}
-window.__buildResumePDF=buildPDF;
 /* share */
 const SHARE_URL='https://vtvdevcoder.github.io/story/';
 /* each share channel gets its own ?src= tag for the visit counter */
@@ -906,10 +815,13 @@ $('#shareBtn').addEventListener('click',async()=>{
   if(navigator.share&&matchMedia('(pointer:coarse)').matches){try{await navigator.share({title:"Aegon Strahlend — Portfolio",text:SHARE_TEXT,url:tagged('native')});return;}catch(e){if(e.name==='AbortError')return;}}
   const p=$('#sharePanel');p.hidden=!p.hidden;
 });
-document.querySelectorAll('.dlCv').forEach(b=>b.addEventListener('click',()=>{
-  if(!window.jspdf){open();setTimeout(()=>print(),300);return;}
-  buildPDF().save('Aegon-Strahlend-Resume.pdf');
-}));
+/* résumé PDF in the visitor's language: the choice saved on / (same key), else the browser's, else English */
+const cvLang=(()=>{let saved=null;try{saved=localStorage.getItem('lang');}catch(e){}
+  if(RESUME_FILES[saved])return saved;
+  for(const l of navigator.languages?.length?navigator.languages:[navigator.language]){const b=String(l).slice(0,2).toLowerCase();if(RESUME_FILES[b])return b;}
+  return 'en';})();
+const CV_LABEL={en:'Download PDF ↓',pt:'Baixar PDF em português ↓',es:'Descargar PDF en español ↓'};
+document.querySelectorAll('.dlCv').forEach(a=>{a.href=RESUME_FILES[cvLang];a.textContent=CV_LABEL[cvLang];a.lang=cvLang==='pt'?'pt-BR':cvLang;});
 })();
 </script>
 <script>

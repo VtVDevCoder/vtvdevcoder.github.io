@@ -1,0 +1,1396 @@
+%PDF-1.3
+%ºß¬à
+3 0 obj
+<</Type /Page
+/Parent 1 0 R
+/Resources 2 0 R
+/MediaBox [0 0 595.2799999999999727 841.8899999999999864]
+/Annots [
+<</Type /Annot /Subtype /Link /Rect [160.2000000000000455 742.2599999999999909 228.9800000000000182 731.3350000000000364] /Border [0 0 0] /A <</S /URI /URI (mailto:VtV.Dev@tuta.io) >> >>
+<</Type /Annot /Subtype /Link /Rect [247.410000000000025 742.2599999999999909 339.8450000000000273 731.3350000000000364] /Border [0 0 0] /A <</S /URI /URI (https://www.linkedin.com/in/vtvdev) >> >>
+]
+/Contents 4 0 R
+>>
+endobj
+4 0 obj
+<<
+/Length 9267
+>>
+stream
+0.200025 w
+0 G
+BT
+/F2 23 Tf
+26.4499999999999993 TL
+0.102 g
+50. 768.8899999999999864 Td
+(Aegon Strahlend) Tj
+ET
+BT
+/F2 11.5 Tf
+13.2249999999999996 TL
+0.118 0.227 0.541 rg
+50. 749.3899999999999864 Td
+(Full-Stack Developer | Python · Django · React · TypeScript · REST APIs) Tj
+ET
+BT
+/F1 9.5 Tf
+10.9249999999999989 TL
+0.353 g
+50. 733.5199999999999818 Td
+(Santa Catarina, Brazil) Tj
+ET
+BT
+/F1 9.5 Tf
+10.9249999999999989 TL
+0.353 g
+141.7700000000000387 733.5199999999999818 Td
+(   |   ) Tj
+ET
+BT
+/F1 9.5 Tf
+10.9249999999999989 TL
+0.118 0.227 0.541 rg
+160.2000000000000455 733.5199999999999818 Td
+(VtV.Dev@tuta.io) Tj
+ET
+BT
+/F1 9.5 Tf
+10.9249999999999989 TL
+0.353 g
+228.9800000000000182 733.5199999999999818 Td
+(   |   ) Tj
+ET
+BT
+/F1 9.5 Tf
+10.9249999999999989 TL
+0.118 0.227 0.541 rg
+247.410000000000025 733.5199999999999818 Td
+(linkedin.com/in/vtvdev) Tj
+ET
+BT
+/F2 10.5 Tf
+12.0749999999999993 TL
+0.118 0.227 0.541 rg
+1. Tc
+50. 704.5199999999999818 Td
+(PROFESSIONAL SUMMARY) Tj
+ET
+0.12 0.23 0.54 RG
+1. w
+50. 700.0199999999999818 m
+545.2799999999999727 700.0199999999999818 l
+S
+BT
+/F1 10 Tf
+11.5 TL
+0.102 g
+0. Tc
+50. 682.0199999999999818 Td
+(Full-Stack Developer specialized in building robust, scalable and efficient web applications with Python \(Django\)) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0.102 g
+0. Tc
+50. 668.2200000000000273 Td
+(on the back end and JavaScript/TypeScript \(React\) on the front end. Solid experience delivering integrated) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0.102 g
+0. Tc
+50. 654.4199999999999591 Td
+(RESTful APIs, relational data modeling \(PostgreSQL/MySQL\), state management and responsive, dynamic user) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0.102 g
+0. Tc
+50. 640.6199999999998909 Td
+(interfaces. Committed to industry best practices such as Clean Code, rigorous Git version control and modular) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0.102 g
+0. Tc
+50. 626.8199999999999363 Td
+(architectures that keep systems easy to maintain. Ready to join technology teams and bring efficient solutions to) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0.102 g
+0. Tc
+50. 613.0199999999999818 Td
+(complex problems.) Tj
+ET
+BT
+/F2 10.5 Tf
+12.0749999999999993 TL
+0.118 0.227 0.541 rg
+1. Tc
+50. 586.7199999999999136 Td
+(TECHNICAL SKILLS) Tj
+ET
+0.12 0.23 0.54 RG
+1. w
+50. 582.2199999999999136 m
+545.2799999999999727 582.2199999999999136 l
+S
+BT
+/F2 9.8 Tf
+11.2699999999999996 TL
+0.102 g
+0. Tc
+50. 564.4199999999998454 Td
+(Languages) Tj
+ET
+BT
+/F1 9.8 Tf
+11.2699999999999996 TL
+0.102 g
+0. Tc
+160. 564.4199999999998454 Td
+(Python, JavaScript \(ES6+\), TypeScript, C#, SQL, HTML5, CSS3) Tj
+ET
+BT
+/F2 9.8 Tf
+11.2699999999999996 TL
+0.102 g
+0. Tc
+50. 549.4199999999998454 Td
+(Back End) Tj
+ET
+BT
+/F1 9.8 Tf
+11.2699999999999996 TL
+0.102 g
+0. Tc
+160. 549.4199999999998454 Td
+(Django, Django REST Framework, RESTful APIs, JWT authentication, microservices) Tj
+ET
+BT
+/F2 9.8 Tf
+11.2699999999999996 TL
+0.102 g
+0. Tc
+50. 534.4199999999998454 Td
+(Front End) Tj
+ET
+BT
+/F1 9.8 Tf
+11.2699999999999996 TL
+0.102 g
+0. Tc
+160. 534.4199999999998454 Td
+(React, Vite, responsive / mobile-first design, web accessibility, Core Web Vitals) Tj
+ET
+BT
+/F2 9.8 Tf
+11.2699999999999996 TL
+0.102 g
+0. Tc
+50. 519.4199999999998454 Td
+(Mobile & Games) Tj
+ET
+BT
+/F1 9.8 Tf
+11.2699999999999996 TL
+0.102 g
+0. Tc
+160. 519.4199999999998454 Td
+(React Native, Godot) Tj
+ET
+BT
+/F2 9.8 Tf
+11.2699999999999996 TL
+0.102 g
+0. Tc
+50. 504.4199999999999022 Td
+(Databases) Tj
+ET
+BT
+/F1 9.8 Tf
+11.2699999999999996 TL
+0.102 g
+0. Tc
+160. 504.4199999999999022 Td
+(PostgreSQL, MySQL, relational modeling, indexing and query optimization) Tj
+ET
+BT
+/F2 9.8 Tf
+11.2699999999999996 TL
+0.102 g
+0. Tc
+50. 489.4199999999999022 Td
+(DevOps & Tools) Tj
+ET
+BT
+/F1 9.8 Tf
+11.2699999999999996 TL
+0.102 g
+0. Tc
+160. 489.4199999999999022 Td
+(Docker, Git, Git Flow, CI/CD, CDN integration, Google APIs, Google Gemini) Tj
+ET
+BT
+/F2 9.8 Tf
+11.2699999999999996 TL
+0.102 g
+0. Tc
+50. 474.4199999999999022 Td
+(Practices) Tj
+ET
+BT
+/F1 9.8 Tf
+11.2699999999999996 TL
+0.102 g
+0. Tc
+160. 474.4199999999999022 Td
+(Clean Code, design patterns, Scrum / Agile) Tj
+ET
+BT
+/F2 10.5 Tf
+12.0749999999999993 TL
+0.118 0.227 0.541 rg
+1. Tc
+50. 446.7199999999999136 Td
+(PROFESSIONAL EXPERIENCE) Tj
+ET
+0.12 0.23 0.54 RG
+1. w
+50. 442.2199999999999136 m
+545.2799999999999727 442.2199999999999136 l
+S
+BT
+/F1 9.5 Tf
+10.9249999999999989 TL
+0.353 g
+0. Tc
+456.1699999999999591 423.2199999999999136 Td
+(Jan 2024 – Mar 2026) Tj
+ET
+BT
+/F2 11 Tf
+12.6499999999999986 TL
+0.102 g
+0. Tc
+50. 423.2199999999999136 Td
+(Full-Stack Developer) Tj
+ET
+BT
+/F3 10 Tf
+11.5 TL
+0.353 g
+0. Tc
+50. 408.8199999999999363 Td
+(OUTCORTEX LLC — Delaware, United States) Tj
+ET
+BT
+/F1 9.8 Tf
+11.2699999999999996 TL
+0.102 g
+0. Tc
+50. 394.2199999999999136 Td
+(Technology consultancy delivering custom, scalable web software solutions for corporate clients.) Tj
+ET
+BT
+/F1 9.8 Tf
+11.2699999999999996 TL
+0.102 g
+0. Tc
+52. 378.6959999999999127 Td
+(•) Tj
+ET
+BT
+/F1 9.8 Tf
+11.2699999999999996 TL
+0.102 g
+0. Tc
+62. 378.6959999999999127 Td
+(Built end-to-end web applications connecting rich React \(TypeScript\) interfaces to Python \(Django\) back ends.) Tj
+ET
+BT
+/F1 9.8 Tf
+11.2699999999999996 TL
+0.102 g
+0. Tc
+52. 363.6719999999999118 Td
+(•) Tj
+ET
+BT
+/F1 9.8 Tf
+11.2699999999999996 TL
+0.102 g
+0. Tc
+62. 363.6719999999999118 Td
+(Designed and built efficient endpoints with Django REST Framework \(DRF\), ensuring smooth and secure) Tj
+ET
+BT
+/F1 9.8 Tf
+11.2699999999999996 TL
+0.102 g
+0. Tc
+62. 350.1479999999999109 Td
+(client–server data exchange.) Tj
+ET
+BT
+/F1 9.8 Tf
+11.2699999999999996 TL
+0.102 g
+0. Tc
+52. 335.12399999999991 Td
+(•) Tj
+ET
+BT
+/F1 9.8 Tf
+11.2699999999999996 TL
+0.102 g
+0. Tc
+62. 335.12399999999991 Td
+(Applied design patterns and Clean Code principles across applications, reducing technical debt and improving) Tj
+ET
+BT
+/F1 9.8 Tf
+11.2699999999999996 TL
+0.102 g
+0. Tc
+62. 321.5999999999999091 Td
+(maintainability.) Tj
+ET
+BT
+/F1 9.8 Tf
+11.2699999999999996 TL
+0.102 g
+0. Tc
+52. 306.5760000000000218 Td
+(•) Tj
+ET
+BT
+/F1 9.8 Tf
+11.2699999999999996 TL
+0.102 g
+0. Tc
+62. 306.5760000000000218 Td
+(Standardized and orchestrated isolated development and staging environments with Docker, accelerating) Tj
+ET
+BT
+/F1 9.8 Tf
+11.2699999999999996 TL
+0.102 g
+0. Tc
+62. 293.0520000000000209 Td
+(onboarding of new engineers.) Tj
+ET
+BT
+/F1 9.8 Tf
+11.2699999999999996 TL
+0.102 g
+0. Tc
+52. 278.02800000000002 Td
+(•) Tj
+ET
+BT
+/F1 9.8 Tf
+11.2699999999999996 TL
+0.102 g
+0. Tc
+62. 278.02800000000002 Td
+(Collaborated in cross-functional Scrum teams with continuous delivery across sprint cycles.) Tj
+ET
+BT
+/F1 9.5 Tf
+10.9249999999999989 TL
+0.353 g
+0. Tc
+456.1699999999999591 253.8039999999999736 Td
+(Feb 2025 – Jan 2026) Tj
+ET
+BT
+/F2 11 Tf
+12.6499999999999986 TL
+0.102 g
+0. Tc
+50. 253.8039999999999736 Td
+(Back-End Developer) Tj
+ET
+BT
+/F3 10 Tf
+11.5 TL
+0.353 g
+0. Tc
+50. 239.4039999999999964 Td
+(Onigloo) Tj
+ET
+BT
+/F1 9.8 Tf
+11.2699999999999996 TL
+0.102 g
+0. Tc
+50. 224.8040000000000873 Td
+(End-to-end engineering and architecture of a high-availability video streaming platform for the personal) Tj
+ET
+BT
+/F1 9.8 Tf
+11.2699999999999996 TL
+0.102 g
+0. Tc
+50. 211.2800000000000864 Td
+(development niche.) Tj
+ET
+BT
+/F1 9.8 Tf
+11.2699999999999996 TL
+0.102 g
+0. Tc
+52. 195.7560000000000855 Td
+(•) Tj
+ET
+BT
+/F1 9.8 Tf
+11.2699999999999996 TL
+0.102 g
+0. Tc
+62. 195.7560000000000855 Td
+(Developed microservices and the API ecosystem in Python \(Django\), with secure JWT authentication and) Tj
+ET
+BT
+/F1 9.8 Tf
+11.2699999999999996 TL
+0.102 g
+0. Tc
+62. 182.2320000000000846 Td
+(granular media access control.) Tj
+ET
+BT
+/F1 9.8 Tf
+11.2699999999999996 TL
+0.102 g
+0. Tc
+52. 167.2080000000000837 Td
+(•) Tj
+ET
+BT
+/F1 9.8 Tf
+11.2699999999999996 TL
+0.102 g
+0. Tc
+62. 167.2080000000000837 Td
+(Designed relational SQL database structures with advanced indexing, keeping query response times below) Tj
+ET
+BT
+/F1 9.8 Tf
+11.2699999999999996 TL
+0.102 g
+0. Tc
+62. 153.6840000000000828 Td
+(critical thresholds.) Tj
+ET
+BT
+/F1 9.8 Tf
+11.2699999999999996 TL
+0.102 g
+0. Tc
+52. 138.6600000000000819 Td
+(•) Tj
+ET
+BT
+/F1 9.8 Tf
+11.2699999999999996 TL
+0.102 g
+0. Tc
+62. 138.6600000000000819 Td
+(Integrated external CDN services and media processing pipelines, optimizing server bandwidth and reducing) Tj
+ET
+BT
+/F1 9.8 Tf
+11.2699999999999996 TL
+0.102 g
+0. Tc
+62. 125.1360000000000809 Td
+(video load times.) Tj
+ET
+BT
+/F1 9.8 Tf
+11.2699999999999996 TL
+0.102 g
+0. Tc
+52. 110.11200000000008 Td
+(•) Tj
+ET
+BT
+/F1 9.8 Tf
+11.2699999999999996 TL
+0.102 g
+0. Tc
+62. 110.11200000000008 Td
+(Containerized and isolated platform environments with Docker, ensuring strict parity between local development) Tj
+ET
+BT
+/F1 9.8 Tf
+11.2699999999999996 TL
+0.102 g
+0. Tc
+62. 96.5880000000000791 Td
+(and cloud deployment.) Tj
+ET
+BT
+/F1 9.8 Tf
+11.2699999999999996 TL
+0.102 g
+0. Tc
+52. 81.5640000000000782 Td
+(•) Tj
+ET
+BT
+/F1 9.8 Tf
+11.2699999999999996 TL
+0.102 g
+0. Tc
+62. 81.5640000000000782 Td
+(Documented the data architecture and managed the code lifecycle with Git Flow under production-grade) Tj
+ET
+BT
+/F1 9.8 Tf
+11.2699999999999996 TL
+0.102 g
+0. Tc
+62. 68.0400000000000773 Td
+(standards.) Tj
+ET
+BT
+/F3 9 Tf
+10.3499999999999996 TL
+0.353 g
+0. Tc
+50. 53.8160000000000309 Td
+(Source code is private under NDA.) Tj
+ET
+BT
+/F1 8 Tf
+9.1999999999999993 TL
+0.588 g
+0. Tc
+241.5599999999999739 24. Td
+(Aegon Strahlend — Page 1 of 2) Tj
+ET
+endstream
+endobj
+5 0 obj
+<</Type /Page
+/Parent 1 0 R
+/Resources 2 0 R
+/MediaBox [0 0 595.2799999999999727 841.8899999999999864]
+/Contents 6 0 R
+>>
+endobj
+6 0 obj
+<<
+/Length 9010
+>>
+stream
+1. w
+0.12 0.23 0.54 RG
+BT
+/F1 9.5 Tf
+10.9249999999999989 TL
+0.353 g
+0. Tc
+460.9199999999999591 780.8899999999999864 Td
+(Jul 2024 – Apr 2025) Tj
+ET
+BT
+/F2 11 Tf
+12.6499999999999986 TL
+0.102 g
+0. Tc
+50. 780.8899999999999864 Td
+(Full-Stack Web Developer) Tj
+ET
+BT
+/F3 10 Tf
+11.5 TL
+0.353 g
+0. Tc
+50. 766.4900000000000091 Td
+(SBCelulares) Tj
+ET
+BT
+/F1 9.8 Tf
+11.2699999999999996 TL
+0.102 g
+0. Tc
+50. 751.8899999999999864 Td
+(Technical lead for the brand's e-commerce platform, focused on code scalability and digital conversion strategies.) Tj
+ET
+BT
+/F1 9.8 Tf
+11.2699999999999996 TL
+0.102 g
+0. Tc
+52. 736.3659999999999854 Td
+(•) Tj
+ET
+BT
+/F1 9.8 Tf
+11.2699999999999996 TL
+0.102 g
+0. Tc
+62. 736.3659999999999854 Td
+(Built high-conversion interfaces and landing pages with HTML5, CSS3 and JavaScript \(ES6+\), applying) Tj
+ET
+BT
+/F1 9.8 Tf
+11.2699999999999996 TL
+0.102 g
+0. Tc
+62. 722.8419999999999845 Td
+(semantic markup and web accessibility.) Tj
+ET
+BT
+/F1 9.8 Tf
+11.2699999999999996 TL
+0.102 g
+0. Tc
+52. 707.8179999999999836 Td
+(•) Tj
+ET
+BT
+/F1 9.8 Tf
+11.2699999999999996 TL
+0.102 g
+0. Tc
+62. 707.8179999999999836 Td
+(Implemented asynchronous loading, script minification and dynamic media compression, reducing load times) Tj
+ET
+BT
+/F1 9.8 Tf
+11.2699999999999996 TL
+0.102 g
+0. Tc
+62. 694.2939999999999827 Td
+(and improving Core Web Vitals scores.) Tj
+ET
+BT
+/F1 9.8 Tf
+11.2699999999999996 TL
+0.102 g
+0. Tc
+52. 679.2699999999999818 Td
+(•) Tj
+ET
+BT
+/F1 9.8 Tf
+11.2699999999999996 TL
+0.102 g
+0. Tc
+62. 679.2699999999999818 Td
+(Delivered a mobile-first interface, removing friction points in the purchase journey and optimizing the checkout) Tj
+ET
+BT
+/F1 9.8 Tf
+11.2699999999999996 TL
+0.102 g
+0. Tc
+62. 665.7459999999999809 Td
+(flow.) Tj
+ET
+BT
+/F1 9.8 Tf
+11.2699999999999996 TL
+0.102 g
+0. Tc
+52. 650.72199999999998 Td
+(•) Tj
+ET
+BT
+/F1 9.8 Tf
+11.2699999999999996 TL
+0.102 g
+0. Tc
+62. 650.72199999999998 Td
+(Configured tracking and analytics \(Google Analytics / Meta Pixel\) in code for accurate lead and behavioral data) Tj
+ET
+BT
+/F1 9.8 Tf
+11.2699999999999996 TL
+0.102 g
+0. Tc
+62. 637.1979999999999791 Td
+(capture in real time.) Tj
+ET
+BT
+/F1 9.8 Tf
+11.2699999999999996 TL
+0.102 g
+0. Tc
+52. 622.1739999999999782 Td
+(•) Tj
+ET
+BT
+/F1 9.8 Tf
+11.2699999999999996 TL
+0.102 g
+0. Tc
+62. 622.1739999999999782 Td
+(Mapped business requirements and translated commercial needs into software architecture, delivering within) Tj
+ET
+BT
+/F1 9.8 Tf
+11.2699999999999996 TL
+0.102 g
+0. Tc
+62. 608.6499999999999773 Td
+(market deadlines.) Tj
+ET
+BT
+/F1 9.5 Tf
+10.9249999999999989 TL
+0.353 g
+0. Tc
+456.5499999999999545 584.4259999999999309 Td
+(Feb 2023 – Oct 2024) Tj
+ET
+BT
+/F2 11 Tf
+12.6499999999999986 TL
+0.102 g
+0. Tc
+50. 584.4259999999999309 Td
+(Software Developer) Tj
+ET
+BT
+/F3 10 Tf
+11.5 TL
+0.353 g
+0. Tc
+50. 570.0260000000000673 Td
+(Habitato Sofas) Tj
+ET
+BT
+/F1 9.8 Tf
+11.2699999999999996 TL
+0.102 g
+0. Tc
+50. 555.4259999999999309 Td
+(Institutional partnership with UFSC \(Federal University of Santa Catarina\) focused on intelligent automation and) Tj
+ET
+BT
+/F1 9.8 Tf
+11.2699999999999996 TL
+0.102 g
+0. Tc
+50. 541.9020000000000437 Td
+(mathematical modeling for logistics efficiency.) Tj
+ET
+BT
+/F1 9.8 Tf
+11.2699999999999996 TL
+0.102 g
+0. Tc
+52. 526.3779999999999291 Td
+(•) Tj
+ET
+BT
+/F1 9.8 Tf
+11.2699999999999996 TL
+0.102 g
+0. Tc
+62. 526.3779999999999291 Td
+(Implemented route optimization in Python based on the Nearest Neighbor heuristic, reducing distances traveled) Tj
+ET
+BT
+/F1 9.8 Tf
+11.2699999999999996 TL
+0.102 g
+0. Tc
+62. 512.8540000000000418 Td
+(by the delivery fleet.) Tj
+ET
+BT
+/F1 9.8 Tf
+11.2699999999999996 TL
+0.102 g
+0. Tc
+52. 497.8299999999999841 Td
+(•) Tj
+ET
+BT
+/F1 9.8 Tf
+11.2699999999999996 TL
+0.102 g
+0. Tc
+62. 497.8299999999999841 Td
+(Developed Python scripts integrated with the Google Sheets API, replacing error-prone manual processes with) Tj
+ET
+BT
+/F1 9.8 Tf
+11.2699999999999996 TL
+0.102 g
+0. Tc
+62. 484.3059999999999832 Td
+(automated data flows.) Tj
+ET
+BT
+/F1 9.8 Tf
+11.2699999999999996 TL
+0.102 g
+0. Tc
+52. 469.2819999999999823 Td
+(•) Tj
+ET
+BT
+/F1 9.8 Tf
+11.2699999999999996 TL
+0.102 g
+0. Tc
+62. 469.2819999999999823 Td
+(Modeled complex logistics constraints: load prioritization, estimated furniture assembly time and transport) Tj
+ET
+BT
+/F1 9.8 Tf
+11.2699999999999996 TL
+0.102 g
+0. Tc
+62. 455.7579999999999814 Td
+(capacity limits.) Tj
+ET
+BT
+/F1 9.8 Tf
+11.2699999999999996 TL
+0.102 g
+0. Tc
+52. 440.7339999999999804 Td
+(•) Tj
+ET
+BT
+/F1 9.8 Tf
+11.2699999999999996 TL
+0.102 g
+0. Tc
+62. 440.7339999999999804 Td
+(Reduced operational errors, directly lowering fuel costs and improving daily driver allocation.) Tj
+ET
+BT
+/F1 9.5 Tf
+10.9249999999999989 TL
+0.353 g
+0. Tc
+456.7399999999999523 416.5099999999999909 Td
+(Mar 2016 – Apr 2020) Tj
+ET
+BT
+/F2 11 Tf
+12.6499999999999986 TL
+0.102 g
+0. Tc
+50. 416.5099999999999909 Td
+(Full-Stack Developer) Tj
+ET
+BT
+/F3 10 Tf
+11.5 TL
+0.353 g
+0. Tc
+50. 402.1100000000000136 Td
+(Freelance) Tj
+ET
+BT
+/F1 9.8 Tf
+11.2699999999999996 TL
+0.102 g
+0. Tc
+50. 387.5099999999999909 Td
+(Independent development of dynamic web applications and systems for small businesses and local digital) Tj
+ET
+BT
+/F1 9.8 Tf
+11.2699999999999996 TL
+0.102 g
+0. Tc
+50. 373.98599999999999 Td
+(entrepreneurs.) Tj
+ET
+BT
+/F1 9.8 Tf
+11.2699999999999996 TL
+0.102 g
+0. Tc
+52. 358.4619999999999891 Td
+(•) Tj
+ET
+BT
+/F1 9.8 Tf
+11.2699999999999996 TL
+0.102 g
+0. Tc
+62. 358.4619999999999891 Td
+(Built modular components and responsive pages with React and TypeScript, prioritizing usability and modern) Tj
+ET
+BT
+/F1 9.8 Tf
+11.2699999999999996 TL
+0.102 g
+0. Tc
+62. 344.9379999999999882 Td
+(design patterns.) Tj
+ET
+BT
+/F1 9.8 Tf
+11.2699999999999996 TL
+0.102 g
+0. Tc
+52. 329.9139999999999873 Td
+(•) Tj
+ET
+BT
+/F1 9.8 Tf
+11.2699999999999996 TL
+0.102 g
+0. Tc
+62. 329.9139999999999873 Td
+(Built secure back ends and APIs with Python \(Django\), handling login flows, basic security and form processing.) Tj
+ET
+BT
+/F1 9.8 Tf
+11.2699999999999996 TL
+0.102 g
+0. Tc
+52. 314.8900000000001 Td
+(•) Tj
+ET
+BT
+/F1 9.8 Tf
+11.2699999999999996 TL
+0.102 g
+0. Tc
+62. 314.8900000000001 Td
+(Designed relational SQL schemas and optimized table indexing for faster queries.) Tj
+ET
+BT
+/F1 9.8 Tf
+11.2699999999999996 TL
+0.102 g
+0. Tc
+52. 299.8660000000000991 Td
+(•) Tj
+ET
+BT
+/F1 9.8 Tf
+11.2699999999999996 TL
+0.102 g
+0. Tc
+62. 299.8660000000000991 Td
+(Kept a traceable change history with Git and used Docker to run applications locally.) Tj
+ET
+BT
+/F2 10.5 Tf
+12.0749999999999993 TL
+0.118 0.227 0.541 rg
+1. Tc
+50. 272.1420000000000528 Td
+(EDUCATION) Tj
+ET
+0.12 0.23 0.54 RG
+1. w
+50. 267.6420000000000528 m
+545.2799999999999727 267.6420000000000528 l
+S
+BT
+/F1 9.5 Tf
+10.9249999999999989 TL
+0.353 g
+0. Tc
+407.9099999999999682 249.1420000000000528 Td
+(Feb 2026 – Feb 2030 \(expected\)) Tj
+ET
+BT
+/F2 10.5 Tf
+12.0749999999999993 TL
+0.102 g
+0. Tc
+50. 249.1420000000000528 Td
+(Bachelor's in Software Development, Computer Programming) Tj
+ET
+BT
+/F3 10 Tf
+11.5 TL
+0.353 g
+0. Tc
+50. 234.9420000000000073 Td
+(BYU-Pathway Worldwide) Tj
+ET
+BT
+/F2 10.5 Tf
+12.0749999999999993 TL
+0.118 0.227 0.541 rg
+1. Tc
+50. 208.6420000000000528 Td
+(CERTIFICATIONS) Tj
+ET
+0.12 0.23 0.54 RG
+1. w
+50. 204.1420000000000528 m
+545.2799999999999727 204.1420000000000528 l
+S
+BT
+/F1 9.8 Tf
+11.2699999999999996 TL
+0.102 g
+0. Tc
+52. 186.3420000000000982 Td
+(•) Tj
+ET
+BT
+/F1 9.8 Tf
+11.2699999999999996 TL
+0.102 g
+0. Tc
+62. 186.3420000000000982 Td
+(HackerRank — SQL \(Advanced\)) Tj
+ET
+BT
+/F1 9.8 Tf
+11.2699999999999996 TL
+0.102 g
+0. Tc
+52. 171.3180000000000973 Td
+(•) Tj
+ET
+BT
+/F1 9.8 Tf
+11.2699999999999996 TL
+0.102 g
+0. Tc
+62. 171.3180000000000973 Td
+(HackerRank — Python \(Basic\)) Tj
+ET
+BT
+/F1 9.8 Tf
+11.2699999999999996 TL
+0.102 g
+0. Tc
+52. 156.2940000000000964 Td
+(•) Tj
+ET
+BT
+/F1 9.8 Tf
+11.2699999999999996 TL
+0.102 g
+0. Tc
+62. 156.2940000000000964 Td
+(HackerRank — React \(Basic\)) Tj
+ET
+BT
+/F1 9.8 Tf
+11.2699999999999996 TL
+0.102 g
+0. Tc
+52. 141.2700000000000955 Td
+(•) Tj
+ET
+BT
+/F1 9.8 Tf
+11.2699999999999996 TL
+0.102 g
+0. Tc
+62. 141.2700000000000955 Td
+(HackerRank — Software Engineer) Tj
+ET
+BT
+/F1 9.8 Tf
+11.2699999999999996 TL
+0.102 g
+0. Tc
+52. 126.2460000000000946 Td
+(•) Tj
+ET
+BT
+/F1 9.8 Tf
+11.2699999999999996 TL
+0.102 g
+0. Tc
+62. 126.2460000000000946 Td
+(EF SET English Certificate — B2 Upper Intermediate) Tj
+ET
+BT
+/F2 10.5 Tf
+12.0749999999999993 TL
+0.118 0.227 0.541 rg
+1. Tc
+50. 98.5220000000000482 Td
+(LANGUAGES) Tj
+ET
+0.12 0.23 0.54 RG
+1. w
+50. 94.0220000000000482 m
+545.2799999999999727 94.0220000000000482 l
+S
+BT
+/F1 9.8 Tf
+11.2699999999999996 TL
+0.102 g
+0. Tc
+52. 76.2220000000000937 Td
+(•) Tj
+ET
+BT
+/F1 9.8 Tf
+11.2699999999999996 TL
+0.102 g
+0. Tc
+62. 76.2220000000000937 Td
+(English — Professional working proficiency) Tj
+ET
+BT
+/F1 9.8 Tf
+11.2699999999999996 TL
+0.102 g
+0. Tc
+52. 61.1980000000000928 Td
+(•) Tj
+ET
+BT
+/F1 9.8 Tf
+11.2699999999999996 TL
+0.102 g
+0. Tc
+62. 61.1980000000000928 Td
+(Portuguese — Professional working proficiency) Tj
+ET
+BT
+/F1 8 Tf
+9.1999999999999993 TL
+0.588 g
+0. Tc
+241.5599999999999739 24. Td
+(Aegon Strahlend — Page 2 of 2) Tj
+ET
+endstream
+endobj
+1 0 obj
+<</Type /Pages
+/Kids [3 0 R 5 0 R ]
+/Count 2
+>>
+endobj
+7 0 obj
+<<
+/Type /Font
+/BaseFont /Helvetica
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+8 0 obj
+<<
+/Type /Font
+/BaseFont /Helvetica-Bold
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+9 0 obj
+<<
+/Type /Font
+/BaseFont /Helvetica-Oblique
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+10 0 obj
+<<
+/Type /Font
+/BaseFont /Helvetica-BoldOblique
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+11 0 obj
+<<
+/Type /Font
+/BaseFont /Courier
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+12 0 obj
+<<
+/Type /Font
+/BaseFont /Courier-Bold
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+13 0 obj
+<<
+/Type /Font
+/BaseFont /Courier-Oblique
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+14 0 obj
+<<
+/Type /Font
+/BaseFont /Courier-BoldOblique
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+15 0 obj
+<<
+/Type /Font
+/BaseFont /Times-Roman
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+16 0 obj
+<<
+/Type /Font
+/BaseFont /Times-Bold
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+17 0 obj
+<<
+/Type /Font
+/BaseFont /Times-Italic
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+18 0 obj
+<<
+/Type /Font
+/BaseFont /Times-BoldItalic
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+19 0 obj
+<<
+/Type /Font
+/BaseFont /ZapfDingbats
+/Subtype /Type1
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+20 0 obj
+<<
+/Type /Font
+/BaseFont /Symbol
+/Subtype /Type1
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+2 0 obj
+<<
+/ProcSet [/PDF /Text /ImageB /ImageC /ImageI]
+/Font <<
+/F1 7 0 R
+/F2 8 0 R
+/F3 9 0 R
+/F4 10 0 R
+/F5 11 0 R
+/F6 12 0 R
+/F7 13 0 R
+/F8 14 0 R
+/F9 15 0 R
+/F10 16 0 R
+/F11 17 0 R
+/F12 18 0 R
+/F13 19 0 R
+/F14 20 0 R
+>>
+/XObject <<
+>>
+>>
+endobj
+21 0 obj
+<<
+/Producer (jsPDF 2.5.1)
+/Title (þÿ A e g o n   S t r a h l e n d      C u r r í c u l o)
+/Subject (Currículo)
+/Author (Aegon Strahlend)
+/Keywords (Full-Stack, Python, Django, React, TypeScript)
+/CreationDate (D:20261211000000+00'00')
+>>
+endobj
+22 0 obj
+<<
+/Type /Catalog
+/Pages 1 0 R
+/OpenAction [3 0 R /FitH null]
+/PageLayout /OneColumn
+/Lang (pt-BR)
+>>
+endobj
+xref
+0 23
+0000000000 65535 f 
+0000019067 00000 n 
+0000020892 00000 n 
+0000000015 00000 n 
+0000000549 00000 n 
+0000009868 00000 n 
+0000010005 00000 n 
+0000019130 00000 n 
+0000019255 00000 n 
+0000019385 00000 n 
+0000019518 00000 n 
+0000019656 00000 n 
+0000019780 00000 n 
+0000019909 00000 n 
+0000020041 00000 n 
+0000020177 00000 n 
+0000020305 00000 n 
+0000020432 00000 n 
+0000020561 00000 n 
+0000020694 00000 n 
+0000020796 00000 n 
+0000021142 00000 n 
+0000021399 00000 n 
+trailer
+<<
+/Size 23
+/Root 22 0 R
+/Info 21 0 R
+/ID [ <46E7D30FC07D13F9C4D20A2531FDB8EE> <46E7D30FC07D13F9C4D20A2531FDB8EE> ]
+>>
+startxref
+21517
+%%EOF
