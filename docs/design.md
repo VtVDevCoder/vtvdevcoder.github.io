@@ -219,9 +219,40 @@ a monthly maintenance fee. A digital menu with WhatsApp ordering is the second p
 **Out of scope now:** server, real accounts, payments, multi-tenant subscription platform (`docs/future-ideas.md`).
 Static, zero cost, data on the visitor's device, like the shop.
 
-**To decide in the design pass:** niches in v1, owner's view (today's agenda) yes/no, where the brand preview lives
-(this project only or also the shop), metrics with negative controls (booking flow, slot conflicts, preview speed,
-"I want this" clicks per visit in analytics).
+**Decided (owner, 2026-12-11: "faça todas as suas recomendações"):**
+- Niches in v1: barber shop, beauty salon, nail studio, pet care. One engine; each niche is a data preset.
+- Owner's view: yes, in v1, simple, no login: today's agenda and the week, stored on the device like the shop.
+- Confirmation: WhatsApp and e-mail. The WhatsApp message goes from the visitor to the demo business with no number
+  (WhatsApp asks which contact, as in the shop), so it never points to the owner's number. E-mail through
+  `assets/portfolio-email.js` with the demo footer.
+- Shop checkout e-mail stays optional.
+
+**Draft design (Claude, 2026-12-11; owner to review):**
+- Lives at `/booking/` on this site, static, pt-BR, generated from one data file per niche like the shop.
+- Customer flow, one screen per step with a progress bar: service (name, duration, price) → professional or "any"
+  → day (next 14 days, closed days greyed) → time (slots from opening hours, service duration and bookings already
+  made) → name, WhatsApp, optional e-mail and note → confirmation (summary, add to calendar `.ics`, WhatsApp, e-mail).
+- Rules a real agenda needs: no double booking of one professional; a service fits only where its whole duration is
+  free; no slots in the past or less than 1 h ahead; lunch break and closed days per professional; cancel a booking
+  from "my bookings" on the device.
+- Owner's view (`/booking/admin/`, demo banner, no password): today's timeline per professional, the week as a grid,
+  tap a booking to see the customer, mark "done" or "no-show", block a slot. Seeded with sample bookings so it is
+  never empty.
+- Brand preview: the same piece as the shop (pending the brand preview answers).
+
+**Proposed metrics (M19, desktop and Pixel 7, each with a fixture that must fail):**
+- A booking from the home page to confirmation takes ≤ 6 taps after choosing the niche.
+- No double booking: after booking a slot, the same professional's overlapping slots are gone (fixture: slot left
+  available).
+- Duration fits: a 90-minute service is never offered in a slot that runs into a break, closing time or another
+  booking (fixture: duration ignored).
+- No slot in the past or under 1 h ahead (fixture: past slots shown).
+- Confirmation carries service, professional, day, time, price and business name in the WhatsApp text, the `.ics`
+  file and the e-mail (fixture: time missing).
+- The booking appears in the owner's view on the right day and professional; "no-show" and "block slot" persist after
+  a reload (fixture: not persisted).
+- Each niche preset renders with its own services and palette; Lighthouse mobile ≥ 90/95/95 on the customer flow.
+
 
 ## Brand preview for every demo (proposed by the owner 2026-12-11, scope pending answers)
 
