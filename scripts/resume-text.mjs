@@ -101,7 +101,7 @@ export const RESUME = {
     ],
     education: [{ school: 'BYU-Pathway Worldwide', degree: "Bachelor's in Software Development, Computer Programming", dates: 'Feb 2026 – Feb 2030 (expected)' }],
     certifications: ['HackerRank — SQL (Advanced)', 'HackerRank — Python (Basic)', 'HackerRank — React (Basic)', 'HackerRank — Software Engineer', 'EF SET English Certificate — B2 Upper Intermediate'],
-    languages: [['English', 'Professional working proficiency'], ['Portuguese', 'Professional working proficiency']],
+    languages: [['English', 'Professional working proficiency'], ['Portuguese', 'Native']],
   },
 
   pt: {
@@ -183,7 +183,7 @@ export const RESUME = {
     ],
     education: [{ school: 'BYU-Pathway Worldwide — em andamento', degree: 'Bacharelado em Desenvolvimento de Software, Programação de Computadores', dates: 'fev 2026 – fev 2030' }],
     certifications: ['HackerRank — SQL (Advanced)', 'HackerRank — Python (Basic)', 'HackerRank — React (Basic)', 'HackerRank — Software Engineer', 'EF SET English Certificate — B2 (intermediário superior)'],
-    languages: [['Inglês', 'Proficiência profissional'], ['Português', 'Proficiência profissional']],
+    languages: [['Inglês', 'Proficiência profissional'], ['Português', 'Nativo']],
   },
 
   es: {
@@ -265,6 +265,6 @@ export const RESUME = {
     ],
     education: [{ school: 'BYU-Pathway Worldwide — en curso', degree: 'Licenciatura en Desarrollo de Software, Programación de Computadoras', dates: 'feb 2026 – feb 2030' }],
     certifications: ['HackerRank — SQL (Advanced)', 'HackerRank — Python (Basic)', 'HackerRank — React (Basic)', 'HackerRank — Software Engineer', 'EF SET English Certificate — B2 (intermedio alto)'],
-    languages: [['Inglés', 'Competencia profesional'], ['Portugués', 'Competencia profesional']],
+    languages: [['Inglés', 'Competencia profesional'], ['Portugués', 'Nativo']],
   },
 };

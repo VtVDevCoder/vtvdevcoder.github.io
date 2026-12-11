@@ -131,6 +131,7 @@ M5 bans **every** pinned stage on every page, vertical-only animations included.
 | 2026-12-10 | Site served without Jekyll (`.nojekyll`). | A GitHub API 503 inside Jekyll failed a Pages build; the site is plain HTML. |
 | 2026-12-10 | Banner on Onigloo copy login/signup: "Portfolio demo — not the real Onigloo. Do not enter real passwords." | Owner (7A); avoids phishing flags. |
 | 2026-12-11 | Résumé in EN, PT-BR and ES: one source (`scripts/resume-text.mjs`), `scripts/build-resume.mjs` writes three PDFs with jsPDF in Node (same layout as before, byte-for-byte repeatable; `--check` in CI) and the English data on `/story/`. The English file name never changes (already shared); PT `Aegon-Strahlend-Curriculo.pdf`, ES `Aegon-Strahlend-Curriculum-ES.pdf`. Buttons on `/` and `/story/` and the e-mail footer link the visitor's language; `/story/` no longer loads jsPDF (364 KB). Every PDF stays ≤ 2 pages: PT/ES wording tightened, "(expected)" moved to the school line so the degree fits beside the dates. | Owner: résumé in three languages before the digital menu. |
+| 2026-12-11 | Résumé languages (owner 1A/2A): Portuguese is "Native" / "Nativo" in all three PDFs (was "professional working proficiency"); Spanish is not listed. | A Brazilian listing Portuguese as a working language reads as a mistake to a recruiter; no Spanish level was declared, so none is claimed. |
 
 ## Check script
 
