@@ -82,5 +82,14 @@ and the total; item with required option cannot be added without it; closed hour
 loads fast on a phone (Lighthouse mobile ≥ 90); brand preview applies in ≤ 1 s; "I want this" clicks per visit in
 analytics.
 
+**Table QR codes (owner, 2026-12-11):** the owner prints one QR code per table; it opens the menu with the table
+in the link (e.g. `?mesa=7`). A dine-in customer scans it, orders from the phone, and the order reaches the owner
+already tagged with the table ("Mesa 7: 2× X-burger…"), so the owner knows which table asked for what. To settle in
+the design pass: where the table order goes (WhatsApp like delivery orders, or an owner's view like the booking
+demo's, listing open orders per table); a printable sheet of QR codes for N tables in the owner's view; dine-in skips
+address and delivery fee; a table link cannot be typed into another table's number by mistake (show the table on
+every screen and in the order). Candidate metric: an order placed from `?mesa=7` carries "Mesa 7" in the message
+and in the owner's view (fixture: table dropped).
+
 **Open decisions (ask in its design pass):** which niches in v1; delivery fee by distance, by neighbourhood or flat;
 show "most ordered"; photos source (Pexels, as the shop).
