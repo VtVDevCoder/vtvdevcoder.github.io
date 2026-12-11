@@ -40,6 +40,8 @@ Phase: **build** — shop brand preview done on `develop` (release pending), the
 - 2026-12-11: owner: the shop card on `/` is named "Loja online" / "Online store" / "Tienda online" instead of the brand (also in the 404). Menu plan gets the owner's table QR code idea (`docs/future-ideas.md`). M8, M10 pass on `/` and the 404.
 - 2026-12-11: owner: "não pare, siga suas recomendações até o projeto acabar; só pergunte se for divisor de águas". Claude decides colours, copy and other routine choices.
 
+- 2026-12-11: hotfix (`hotfix/analytics-source-prefix`): a known source alias also works as a prefix (`?src=ig-story` → `instagram-story`, `ig-dm` → `instagram-dm`), asked by the owner after a Story already used `ig-story`. M9 row "alias prefix"; fixture `no-prefix-alias` (the old code) must fail. M9 and its self-test pass.
+
 ## Next
 0. Booking demo: decisions recorded (4 niches, solo mode, lean owner's view, WhatsApp + e-mail confirmation, reuse the shop's brand preview, EN/PT/ES, light/dark); draft design and metrics M20 in `docs/design.md`, then build.
 0b. **Reminder: when the booking demo ships, the next step is the digital menu** (plan in `docs/future-ideas.md`). Remind the owner before starting anything else.
