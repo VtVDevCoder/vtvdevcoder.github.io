@@ -22,7 +22,12 @@
     name: 'Aegon Strahlend',
     email: 'VtV.Dev@tuta.io',
     portfolio: 'https://vtvdevcoder.github.io/',
-    resume: 'https://vtvdevcoder.github.io/Aegon-Strahlend-Resume.pdf',
+    // One PDF per language (scripts/resume-text.mjs FILES); the footer links the e-mail's language.
+    resume: {
+      en: 'https://vtvdevcoder.github.io/Aegon-Strahlend-Resume.pdf',
+      pt: 'https://vtvdevcoder.github.io/Aegon-Strahlend-Curriculo.pdf',
+      es: 'https://vtvdevcoder.github.io/Aegon-Strahlend-Curriculum-ES.pdf',
+    },
     instagram: 'https://www.instagram.com/aegon.dev/',
     linkedin: 'https://www.linkedin.com/in/vtvdev',
   };
@@ -45,10 +50,11 @@
 
   function footer(lang, project, color) {
     const t = TEXT[lang] ?? TEXT.en;
+    const resume = OWNER.resume[lang] ?? OWNER.resume.en;
     return `<div style="margin-top:28px;padding:18px 20px;background:#f6f6f4;border-radius:12px;font-size:14px;line-height:1.55;color:#444">
 <p style="margin:0 0 10px">${t.demo(esc(project))}</p>
 <p style="margin:0 0 6px"><b>${t.who} ${OWNER.name}</b> · ${link(`mailto:${OWNER.email}`, OWNER.email, color)}</p>
-<p style="margin:0 0 10px">${link(OWNER.portfolio, t.portfolio, color)} · ${link(OWNER.resume, t.resume, color)} · ${link(OWNER.instagram, 'Instagram @aegon.dev', color)} · ${link(OWNER.linkedin, 'LinkedIn', color)}</p>
+<p style="margin:0 0 10px">${link(OWNER.portfolio, t.portfolio, color)} · ${link(resume, t.resume, color)} · ${link(OWNER.instagram, 'Instagram @aegon.dev', color)} · ${link(OWNER.linkedin, 'LinkedIn', color)}</p>
 <p style="margin:0">${t.want}</p></div>`;
   }
 
