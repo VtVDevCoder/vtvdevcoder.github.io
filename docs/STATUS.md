@@ -44,6 +44,7 @@ Phase: **build** — shop brand preview live (2.6.x); booking demo built (releas
 - 2026-12-11: owner: "não pare, siga suas recomendações até o projeto acabar; só pergunte se for divisor de águas". Claude decides colours, copy and other routine choices.
 
 ## Next
+- Owner (later, not 2026-12-11): replace `assets/photo-480.webp` with a photo ≥ 1200 px wide; Claude then makes 480/800/1200 px versions with `srcset` for `/` and `/story/` (480 px looks soft on Retina screens).
 0. Booking demo: built on `develop` (release 2.7.0 pending). Owner's phone test: book a time in `/booking/`, open "Visão do dono", mark "Faltou", block a time; pass: the booking shows in the right column and both survive a reload.
 0b. **Reminder: when the booking demo ships, the next step is the digital menu** (plan in `docs/future-ideas.md`). Remind the owner before starting anything else.
 1. Owner: test `/story/` locally or after the release (list in the session summary): Play, scroll to start, pause by clicking, demo buttons, stop at Work, seek bar.
