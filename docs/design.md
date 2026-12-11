@@ -242,7 +242,7 @@ Static, zero cost, data on the visitor's device, like the shop.
   never empty.
 - Brand preview: the same piece as the shop (pending the brand preview answers).
 
-**Proposed metrics (M19, desktop and Pixel 7, each with a fixture that must fail):**
+**Proposed metrics (M20, desktop and Pixel 7, each with a fixture that must fail; renumbered from M19, which the shop brand preview took):**
 - A booking from the home page to confirmation takes ≤ 6 taps after choosing the niche.
 - No double booking: after booking a slot, the same professional's overlapping slots are gone (fixture: slot left
   available).
