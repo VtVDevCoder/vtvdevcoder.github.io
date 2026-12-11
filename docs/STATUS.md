@@ -45,6 +45,8 @@ Phase: **build** — shop brand preview (decided 2026-12-11, `docs/design.md`), 
 
 - 2026-12-10: release 2.4.1 live (PR #10, new 404) and 2.5.0 live (PR #11). M16–M18 pass against the live site; CI now runs M16–M18.
 
+- 2026-12-11: shop brand preview handed off to the conversation "Portfolio · Shop brand preview" (built there from a standalone prompt with the AA-checked palettes).
+
 ## Waiting on the owner
 - No WhatsApp link to the owner until the new number exists.
 - EmailJS template: Content must be `{{{message}}}` (three braces) or the e-mail arrives as raw HTML; then place one real test order and one OutCortex message.
