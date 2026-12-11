@@ -98,6 +98,7 @@ const SITE_PAGES = [
     notFound: true,
     analyticsClick: { selector: 'a[href^="mailto:"]', target: 'email' },
     align: { edge: '.top', items: ['.beam', '.portrait'] },
+    iconScan: '.',
   },
   {
     path: '/404.html',
@@ -220,6 +221,9 @@ const SELF_TESTS = [
     only: ['M8'],
     expect: 'fail',
   },
+  // A page with no browser icon, and a folder where one page has none.
+  { page: fixturePage('no-icon'), only: ['M8'], expect: 'fail' },
+  { page: fixturePage('good', { iconScan: 'tests/fixtures/icon-scan' }), only: ['M8'], expect: 'fail' },
   // Served from a root without 404.html: only the custom-404 result can fail.
   { page: fixturePage('no-404', { path: '/', resume: null }), root: 'tests/fixtures/no-404', only: ['M8'], expect: 'fail' },
   ...[['good', 'pass'], ['hidden', 'fail'], ['autoplay', 'fail'], ['scroll-pauses', 'fail'], ['no-stop', 'fail'], ['no-demo', 'fail'], ['swipe-sideways', 'fail'], ['linear', 'fail']].map(([name, expect]) => ({
@@ -650,6 +654,49 @@ async function checkRegressions(ctx) { // M8
   const results = [];
   const { context, page, errors, status } = await openPage(ctx.browser, ctx.url, 'desktop');
   results.push({ viewport: 'load', pass: status === 200 && errors.length === 0, value: `HTTP ${status}, ${errors.length} console errors`, limit: '200, 0 errors', detail: errors.slice(0, 5) });
+
+  // Browser icon: the page names at least one and every one loads as an image.
+  const icon = await page.evaluate(async () => {
+    const links = [...document.querySelectorAll('link[rel]')].filter((l) => l.rel.split(/\s+/).includes('icon'));
+    if (!links.length) return { ok: false, value: 'no <link rel="icon">' };
+    const bad = [];
+    for (const l of links) {
+      const img = new Image(); img.src = l.href;
+      try { await img.decode(); } catch { bad.push(l.getAttribute('href')); }
+    }
+    return { ok: bad.length === 0, value: bad.length ? `does not load: ${bad.join(', ')}` : links.map((l) => l.getAttribute('href')).join(', ') };
+  });
+  results.push({ viewport: 'browser icon', pass: icon.ok, value: icon.value, limit: '≥ 1 icon, each loads as an image' });
+
+  // Every HTML file under the folder names an icon that exists (the site itself: all pages, not only the ones listed here).
+  if (ctx.config.iconScan) {
+    const base = path.join(ROOT, ctx.config.iconScan);
+    const files = [];
+    const walk = (dir) => {
+      for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+        if (e.name.startsWith('.') || e.name === 'node_modules' || (dir === ROOT && e.name === 'tests')) continue;
+        const full = path.join(dir, e.name);
+        if (e.isDirectory()) walk(full); else if (e.name.endsWith('.html')) files.push(full);
+      }
+    };
+    walk(base);
+    const bad = [];
+    for (const file of files) {
+      const html = fs.readFileSync(file, 'utf8');
+      const hrefs = [...html.matchAll(/<link\b[^>]*>/g)].map((m) => m[0])
+        .filter((tag) => (/\brel="([^"]*)"/.exec(tag)?.[1] ?? '').split(/\s+/).includes('icon'))
+        .map((tag) => /\bhref="([^"]*)"/.exec(tag)?.[1] ?? '');
+      const rel = path.relative(ROOT, file);
+      if (!hrefs.length) { bad.push(`${rel}: none`); continue; }
+      for (const href of hrefs) {
+        const clean = href.split(/[?#]/)[0];
+        const target = clean.startsWith('/') ? path.join(ROOT, clean) : path.join(path.dirname(file), clean);
+        if (!fs.existsSync(target)) bad.push(`${rel}: ${href} missing`);
+      }
+    }
+    results.push({ viewport: `browser icon in every page under ${ctx.config.iconScan}`, pass: files.length > 0 && bad.length === 0,
+      value: bad.length ? `${bad.length}/${files.length} pages without a working icon: ${bad.slice(0, 6).join('; ')}` : `${files.length}/${files.length} pages`, limit: 'every page' });
+  }
 
   for (const target of ctx.config.mustLinkTo ?? []) {
     const linked = await page.evaluate((t) => [...document.querySelectorAll('a[href]')].some((a) => new URL(a.href).pathname.startsWith(`/${t}`)), target);
