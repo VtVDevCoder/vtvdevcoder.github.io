@@ -31,7 +31,7 @@ Phase: **plan** — release 2.5.0 live. Next project registered: booking demo fo
 - 2026-12-10: new 404 (big 404, man-and-cat loop, shop link); M8 checks the shop link on `/` and the 404 (negative control: link removed → FAIL).
 
 ## Next
-0. Booking demo: design pass (niches, owner view, brand preview, metrics), then build.
+0. Booking demo: decisions recorded (4 niches, owner's view, WhatsApp + e-mail confirmation); draft design and metrics M19 in `docs/design.md` wait for the owner's review, then build.
 0b. **Reminder: when the booking demo ships, the next step is the digital menu** (plan in `docs/future-ideas.md`). Remind the owner before starting anything else.
 1. Owner: test `/story/` locally or after the release (list in the session summary): Play, scroll to start, pause by clicking, demo buttons, stop at Work, seek bar.
 2. Owner's manual tests (below), then release develop → main by PR.
