@@ -1,6 +1,6 @@
 # Status
 
-Phase: **build** — shop brand preview done on `develop` (release pending), then the booking demo, then the digital menu.
+Phase: **build** — shop brand preview live (2.6.x); booking demo built (release pending); next: the digital menu.
 
 ## Done
 - 2026-12-10: inventory, baseline, metrics M1–M8 approved (`docs/design.md`).
@@ -37,10 +37,11 @@ Phase: **build** — shop brand preview done on `develop` (release pending), the
 - 2026-12-11: "Falar com Aegon" contact in the brand panel (`feature/shop-brand-contact`): name, e-mail and message; the owner gets one e-mail with niche, palette, shop name, texts and message (reply-to the visitor, no bcc), the visitor a copy in their language; no WhatsApp link anywhere in the panel. `portfolio-email.js` takes optional `replyTo`/`bcc` and Spanish; it now loads on every shop page. M19 extended: 1 + 1 e-mails with the choices in the body, error shown when EmailJS answers 400, 0 WhatsApp links, 0 keys without text after the whole flow, AA once sent; fixture `brand-contact-no-choices` fails as it must. Bugs found on the way: panel strings used only by JavaScript (and the theme button's "light" label) were missing from every page, so EN/ES visitors saw raw keys; the niche logo did not follow a niche change; the green "sent" text was 4.10–4.22:1. The first version of the new "texts" row could not fail (it read the list after leaving the page): moved and proven with the bug put back. Shop + OutCortex: 0 failures (Lighthouse shop 99–100, OutCortex 82/97); self-test OK (M10, M15, M17, M18, M19).
 - 2026-12-11: release 2.6.0 live (PR #12): shop themes, PT/EN/ES, brand preview, semi-jewellery, "Falar com Aegon" (checked on the live site: panel button on `/shop/`, jewellery pages 200).
 - 2026-12-11: the store's mark follows the palette (owner: "a cor da logo mude seguindo o padrão do site"): both niche marks are inline SVG in `--accent`/`--on-accent`, so they change with the visitor's palette and the dark theme; an uploaded logo replaces them. M19 row "logo follows the palette" (mark colour = `--accent`, light and dark; fails with the old fixed-colour file, shown). Lighthouse shop 99–100; M4–M8, M10, M14, M15, M18, M19 pass; self-test OK.
+- 2026-12-11: booking demo (`feature/booking`): `/booking/` + `/booking/admin/` for barber shop, beauty salon, nail studio (solo) and pet grooming; booking in 5 taps; WhatsApp (no number) + `.ics` + optional e-mail; owner's view with today, week, done/no-show and blocks; brand preview and "Falar com Aegon" reused; PT/EN/ES, 15 AA palettes light/dark. New M20: 32/32 on desktop and Pixel 7 (1,676 slots audited, 0 breaking a rule); fixtures `double-booking`, `duration-ignored`, `past-slots`, `no-time`, `not-persisted` fail as they must. Lighthouse mobile `/booking/` 100/100/100; M5–M10, M19 pass on both pages. M10 caught the flow and owner's view built at run time without their "built from keys" marker.
 - 2026-12-11: owner: "não pare, siga suas recomendações até o projeto acabar; só pergunte se for divisor de águas". Claude decides colours, copy and other routine choices.
 
 ## Next
-0. Booking demo: decisions recorded (4 niches, solo mode, lean owner's view, WhatsApp + e-mail confirmation, reuse the shop's brand preview, EN/PT/ES, light/dark); draft design and metrics M20 in `docs/design.md`, then build.
+0. Booking demo: built on `develop` (release 2.7.0 pending). Owner's phone test: book a time in `/booking/`, open "Visão do dono", mark "Faltou", block a time; pass: the booking shows in the right column and both survive a reload.
 0b. **Reminder: when the booking demo ships, the next step is the digital menu** (plan in `docs/future-ideas.md`). Remind the owner before starting anything else.
 1. Owner: test `/story/` locally or after the release (list in the session summary): Play, scroll to start, pause by clicking, demo buttons, stop at Work, seek bar.
 2. Owner's manual tests (below), then release develop → main by PR.

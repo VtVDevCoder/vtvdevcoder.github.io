@@ -210,7 +210,7 @@ function generate() {
 </section>`)}
 <section class="wrap block" id="book" aria-labelledby="flow-h">
   ${el('h2', 'flow.h', ' id="flow-h"')}
-  <div class="flow" data-flow aria-live="polite"></div>
+  <div class="flow" data-flow data-i18n-live aria-live="polite"></div>
 </section>
 <section class="wrap block" id="mine" aria-labelledby="mine-h">
   ${el('h2', 'mine.h', ' id="mine-h"')}
@@ -226,7 +226,7 @@ function generate() {
   ${el('h1', 'adm.title')}
   ${el('p', 'adm.lead', ' class="muted"')}
   <div class="tabs" role="tablist">${el('button', 'adm.today', ' type="button" role="tab" aria-selected="true" data-tab="today"')}${el('button', 'adm.week', ' type="button" role="tab" aria-selected="false" data-tab="week"')}</div>
-  <div class="adm-view" data-adm-view></div>
+  <div class="adm-view" data-adm-view data-i18n-live></div>
   <details class="block-form"><summary data-i18n="adm.block">${tx('adm.block')}</summary>
     <form data-block novalidate>
       <label>${span('adm.blockPro')}<select name="pro"></select></label>
