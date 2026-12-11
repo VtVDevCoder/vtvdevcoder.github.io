@@ -36,18 +36,26 @@
   const fmt = (s, vars = {}) => s.replace(/\{(\w+)\}/g, (m, k) => (k === 'brand' ? brandName() : vars[k] ?? m));
   const t = (key, vars) => { const v = I18N.t[key]; return v ? fmt(v[L] ?? v[0], vars) : key; };
 
-  function applyTexts(scope = document) {
-    $$('[data-i18n]', scope).forEach((el) => { el.textContent = t(el.dataset.i18n, { amount: el.dataset.amount }); });
-    $$('[data-i18n-html]', scope).forEach((el) => { el.innerHTML = t(el.dataset.i18nHtml); });
+  function applyTexts(scope = document, onlyBrand = false) {
+    const pick = (k) => !onlyBrand || I18N.t[k]?.[L]?.includes('{brand}');
+    $$('[data-i18n]', scope).forEach((el) => { if (pick(el.dataset.i18n)) el.textContent = t(el.dataset.i18n, { amount: el.dataset.amount }); });
+    $$('[data-i18n-html]', scope).forEach((el) => { if (pick(el.dataset.i18nHtml)) el.innerHTML = t(el.dataset.i18nHtml); });
     $$('[data-i18n-attr]', scope).forEach((el) => el.dataset.i18nAttr.split(';').forEach((pair) => {
-      const i = pair.indexOf(':'); el.setAttribute(pair.slice(0, i), t(pair.slice(i + 1)));
+      const i = pair.indexOf(':'); if (pick(pair.slice(i + 1))) el.setAttribute(pair.slice(0, i), t(pair.slice(i + 1)));
     }));
     $$('[data-brand]', scope).forEach((el) => { el.textContent = brandName(); });
+  }
+  // The visitor's own texts (brand preview) win over the store's.
+  function applyOwnTexts() {
+    const b = brandPreview();
+    $$('[data-headline]').forEach((el) => { el.textContent = b?.headline?.trim() || t(el.dataset.i18n); });
+    $$('[data-about]').forEach((el) => { el.textContent = b?.about?.trim() || t(el.dataset.i18n); });
+    document.title = I18N.title ? `${t(I18N.title)} | ${brandName()}` : `${brandName()} · ${t(`${niche()}:n.tagline`)}`;
   }
   function applyLanguage() {
     root.lang = HTML_LANG[lang];
     if (lang !== 'pt' || brandPreview()) applyTexts();
-    document.title = I18N.title ? `${t(I18N.title)} | ${brandName()}` : `${brandName()} · ${t(`${niche()}:n.tagline`)}`;
+    applyOwnTexts();
     const select = $('#lang');
     if (select) select.value = lang;
   }
@@ -419,6 +427,93 @@ ${sum(e(t('cart.subtotal')), brl(sub))}${sum(`${e(t('cart.shipping'))} (${e(t(`j
     const list = favs().map(product).filter(Boolean);
     favList.innerHTML = list.map(cardHtml).join('');
     $('[data-fav-empty]').hidden = list.length > 0;
+  }
+
+  // ---- brand preview ("see it with your brand"): niche, name, palette, logo and
+  // three texts, applied at once on every page and kept on this device only. The
+  // logo is stored in IndexedDB and shown from a local blob: URL; it is never sent.
+  const LOGO_MAX = 1024 * 1024;
+  const LOGO_TYPES = ['image/png', 'image/jpeg', 'image/webp', 'image/svg+xml'];
+  const openDb = () => new Promise((resolve, reject) => {
+    const req = indexedDB.open('sl', 1);
+    req.onupgradeneeded = () => req.result.createObjectStore('files');
+    req.onsuccess = () => resolve(req.result); req.onerror = () => reject(req.error);
+  });
+  const files = async (mode, fn) => { const db = await openDb(); return new Promise((resolve, reject) => { const tr = db.transaction('files', mode); const req = fn(tr.objectStore('files')); tr.oncomplete = () => resolve(req.result); tr.onerror = () => reject(tr.error); }); };
+  let logoSrc = null;
+  async function applyLogo() {
+    const blob = brandPreview()?.logo ? await files('readonly', (st) => st.get('logo')).catch(() => null) : null;
+    if (logoSrc) URL.revokeObjectURL(logoSrc);
+    logoSrc = blob instanceof Blob ? URL.createObjectURL(blob) : null;
+    $$('[data-logo]').forEach((img) => { img.src = logoSrc ?? I18N.logos[niche()] ?? img.src; });
+    const prev = $('[data-bp-logo-preview]');
+    if (prev) { prev.hidden = !logoSrc; if (logoSrc) prev.src = logoSrc; }
+    const rm = $('[data-bp-logo-remove]'); if (rm) rm.hidden = !logoSrc;
+  }
+  function applyBrand() {
+    const b = brandPreview();
+    if (b) { root.dataset.niche = b.niche === 'semijoias' ? 'semijoias' : 'roupas'; root.dataset.pal = b.pal; }
+    applyTexts(document, true);
+    $$('[data-brand]').forEach((el) => { el.textContent = brandName(); });
+    applyOwnTexts();
+  }
+  if (brandPreview()?.logo) applyLogo();
+
+  const panel = $('#bp');
+  const panelForm = $('[data-bp-form]');
+  if (panel && panelForm) {
+    const els = panelForm.elements;
+    const pageNiche = root.dataset.niche;
+    const palsOf = (n) => $$(`.pal[data-pal-for="${n}"] input`, panelForm).map((i) => i.value);
+    const showPals = (n) => $$('.pal', panelForm).forEach((l) => { l.hidden = l.dataset.palFor !== n; });
+    const track = (target) => window.__analytics?.track('niche', target);
+    function fill() {
+      const b = brandPreview() ?? {};
+      const n = b.niche ?? pageNiche;
+      els.niche.value = n; showPals(n);
+      els.pal.value = b.pal ?? root.dataset.pal;
+      for (const k of ['name', 'other', 'headline', 'about']) els[k].value = b[k] ?? '';
+      $('[data-bp-other]').hidden = n !== 'outro';
+    }
+    function save() {
+      const old = brandPreview() ?? {};
+      const n = els.niche.value || pageNiche;
+      let pal = els.pal.value;
+      if (!palsOf(n).includes(pal)) { pal = palsOf(n)[0]; els.pal.value = pal; }
+      showPals(n);
+      $('[data-bp-other]').hidden = n !== 'outro';
+      write('brand', { niche: n, pal, name: els.name.value.trim(), other: els.other.value.trim(), headline: els.headline.value.trim(), about: els.about.value.trim(), logo: !!old.logo });
+      applyBrand();
+      $('[data-bp-saved]').textContent = t('bp.saved');
+    }
+    $$('[data-bp-open]').forEach((btn) => btn.addEventListener('click', () => { fill(); panel.showModal(); }));
+    panel.addEventListener('click', (e) => { if (e.target === panel) panel.close(); }); // a click on the backdrop
+    panelForm.addEventListener('input', (e) => { if (e.target.type !== 'file') save(); });
+    panelForm.addEventListener('change', (e) => {
+      if (e.target.name === 'niche') track(e.target.value);
+      if (e.target.name === 'other' && e.target.value.trim()) track(`outro-${e.target.value.trim()}`);
+    });
+    els.logo.addEventListener('change', async () => {
+      const file = els.logo.files[0]; const err = $('[data-bp-logo-error]');
+      err.hidden = true;
+      if (!file) return;
+      if (!LOGO_TYPES.includes(file.type)) { err.textContent = t('bp.logoType'); err.hidden = false; els.logo.value = ''; return; }
+      if (file.size > LOGO_MAX) { err.textContent = t('bp.logoBig'); err.hidden = false; els.logo.value = ''; return; }
+      try { await files('readwrite', (st) => st.put(file, 'logo')); } catch { return; }
+      save(); write('brand', { ...brandPreview(), logo: true });
+      els.logo.value = '';
+      applyLogo();
+    });
+    $('[data-bp-logo-remove]').addEventListener('click', async () => {
+      await files('readwrite', (st) => st.delete('logo')).catch(() => {});
+      write('brand', { ...(brandPreview() ?? {}), logo: false });
+      applyLogo();
+    });
+    $('[data-bp-reset]').addEventListener('click', async () => {
+      drop('brand');
+      await files('readwrite', (st) => st.delete('logo')).catch(() => {});
+      location.reload();
+    });
   }
 
   // ---- newsletter (demo: nothing is sent)
