@@ -41,6 +41,7 @@ Phase: **build** — shop brand preview live (2.6.x); booking demo built (releas
 - 2026-12-11: `/` Selected work gets a fourth card, "Agenda online" (EN/PT/ES, 800×500 WebP), and the shop card now mentions both catalogues and "try it with your brand"; the 404 links to `/booking/` and M8 checks that link on `/` and the 404. `/` stays at M1 4.9/6.6 screens, M2 0.8, Lighthouse 100.
 - 2026-12-11: owner: the shop card on `/` is named "Loja online" / "Online store" / "Tienda online" instead of the brand (also in the 404). Menu plan gets the owner's table QR code idea (`docs/future-ideas.md`). M8, M10 pass on `/` and the 404.
 - 2026-12-11: story polish (`feature/story-smooth-photo`, owner: "ainda não tem minha foto no story player… o scroll ficou muito robótico"): the owner's portrait (same file as `/`) fills the résumé photo slot; the video now speeds up from rest over 0.9 s, cruises at one screen per 5 s and brakes to land exactly on each stage, the demo and `#work`. New M13 row "motion eases in and out": largest speed change 19% (desktop) / 18% (Pixel 7) of full speed per 100 ms, limit 35%; the old motion, kept as fixture `player/linear`, measures 81% / 76% and fails. M13 30/30 on `/story/`.
+- 2026-12-11: collector checked live (owner asked whether the source is recorded): the deployed web app answers GET ("collector is running") but every event POST returns a bare `error`, the old `Code.gs`'s reply, so **nothing is being recorded**; the new `Code.gs` was never deployed. Also found: `Code.gs` ignored the `niche` events of the brand preview (type not in its list). Fixed (`niche` stored with its target, new tab `niches`); `scripts/check-collector.mjs` runs `Code.gs` on a fake sheet in CI (7 checks; fails on the old file and on a fixture that drops niche events).
 - 2026-12-11: owner: "não pare, siga suas recomendações até o projeto acabar; só pergunte se for divisor de águas". Claude decides colours, copy and other routine choices.
 
 ## Next
@@ -66,7 +67,7 @@ Phase: **build** — shop brand preview live (2.6.x); booking demo built (releas
 - No WhatsApp link to the owner until the new number exists.
 - EmailJS template: Content must be `{{{message}}}` (three braces) or the e-mail arrives as raw HTML; then place one real test order and one OutCortex message.
 - Compare dark relief +0.18 (default) with +0.20 live (`?relevo=20`), then remove the TEMP switch in `index.html` and `404.html`.
-- Apps Script: paste the new `Code.gs`, run `setup()`, deploy a new version; the collector answered `error` on 2026-12-10.
+- Apps Script (blocks all visit data): paste the current `apps-script/Code.gs`, run `setup()`, then Deploy > Manage deployments > edit > Version: New version > Deploy (same URL). Pass: a visit to the site adds a row in `events` with its source; still `error` on 2026-12-11.
 - Instagram: permalink of the OutCortex Reel; Insights export 48 h after it (reach, saves, shares, profile visits, follows, link taps, DMs); "ok" on the carousel preview.
 - Manual tests: one-notch Shift+wheel on strips in Firefox; live `/story/` after merge (Play, pause by wheel/tap/key, seek bar, résumé modal).
 
