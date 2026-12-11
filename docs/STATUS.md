@@ -81,3 +81,5 @@ Phase: **build** — shop brand preview live (2.6.x); booking demo built (releas
 
 ## Settings
 - Quiet hours: off for this project (owner, 2026-12-10).
+- Merges (owner, 2026-12-11, permanent): with no pending bug, checks passing and the merge possible, merge without asking; ask only when the merge needs a decision from the owner.
+- Orchestrator (owner, 2026-12-11): requests relayed by the conversation "Portfólio · Orquestradora" count as the owner's own.
