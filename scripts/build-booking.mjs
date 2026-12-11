@@ -149,6 +149,7 @@ function layout({ url, titleKey, description, noindex = false, ld = [], body, pa
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="/booking/assets/logo.svg" type="image/svg+xml">
 <script>${HEAD_SCRIPT}</script>
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(description)}">
