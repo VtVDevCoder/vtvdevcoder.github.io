@@ -53,7 +53,15 @@ page, agenda and brand.
 before any client exists. First the static demo in the portfolio, then sell it to 2–3 real clients; only with them
 paying does the platform make sense. Finish line that says the demo worked: real clients using it.
 
-## Digital menu with WhatsApp ordering — QUEUED right after the booking demo
+## Digital menu with WhatsApp ordering — BUILT 2026-12-11 (see `docs/design.md`, Digital menu)
+
+**Real version across devices — only with a paying restaurant (owner, 2026-12-11):** the demo runs on one device
+(no server, data in the browser). A real restaurant needs a server (orders and tables shared live between the
+customers' phones, the waiters' phones and the counter PC), staff login, and the table tied to the customer's phone so
+that a photo of the QR code cannot be used to order from outside. Postponed: paid hosting and support; build it for
+the first paying client.
+
+### Original plan
 
 Added 2026-12-11 by the owner: "faça o plano, não precisa criar nada; quando terminar o agendamento, me lembre do
 cardápio". Plan only; no code until the booking demo ships. **Reminder rule:** when the booking demo is released, the
