@@ -329,3 +329,72 @@ palette and name, and shows an error when sending fails; every palette passes AA
 theme follow the device on first visit. Fixtures: preview lost on another page, logo uploaded to a server, palette
 below AA in dark, contact without the choices.
 
+
+## Digital menu (`/menu/`) — built 2026-12-11/12
+
+**Decided (owner, "1A", then the scope relayed on 2026-12-11 evening, which replaces the owner's view):** everything
+is simulated on one device (localStorage, like the booking demo), simple to run but complete. Channels: counter,
+table by QR code, delivery and pick-up. The niche (brand preview selector) sets the channels: with tables (burger
+bar, pizzeria: QR codes, waiter, counter, tip jars) or without (açaí shop: counter, pick-up and delivery only, and
+then no table, QR code, waiter or tip appears anywhere). Pages:
+- `/menu/` — customer. Delivery and pick-up send the complete order to the business's WhatsApp with no number
+  (items, options, notes, total, neighbourhood and fee, address, payment, change), pt-BR; while closed it is
+  scheduled for the next opening, never "now". At a table (`?mesa=N`): the first name typed holds the table until a
+  waiter or the counter frees it; table and name show on every screen; orders go to the kitchen panels, not to
+  WhatsApp; anyone else scanning the same code sees the menu and "Mesa N ocupada por <nome>", with no way to order.
+  Optional tip: the customer picks the waiter, the amount and a comment; no payment in the app; the tip goes on the
+  table's bill, into that waiter's jar.
+- `/menu/garcom/` — waiter, phone: pending orders by table with the time and waiting minutes, mark delivered, order
+  for any table, free a table, tip jars. No prices.
+- `/menu/balcao/` — counter, PC: every table (free/taken, who, since when), orders with time and author (customer or
+  staff), bill with values and tips per waiter, counter, pick-up and delivery orders, new counter order, free a
+  table, tip jars, link to the QR sheet.
+- `/menu/balcao/qr/` — printable QR codes for tables 1–10 (SVG drawn at build time with npm `qrcode`), each with
+  "Peça por aqui para agilizar seu atendimento".
+- No owner's view (owner: "foi engano"). Staff only, all at the same level, all data open to all; "login" is picking
+  your own name (no password). Tips go to each staff member's jar; everyone sees every jar; the logged-in one is
+  highlighted.
+
+**Built:** "Brasa Burger" (tables; waiters Rafa, Bia; counter Léo), "Forno da Vila" (tables; half-and-half charges
+the dearer flavour; closed on Mondays), "Açaí do Morro" (no tables; 3 free toppings, paid extras); 13 Pexels photos.
+Brand preview, palettes, language, theme and "Falar com Aegon" (e-mail only) reused from the booking demo (`mn_*`
+keys); "Outro" shows the burger menu and logs `outro-…`. Sample tables, orders and tips tagged "exemplo" keep the
+panels from looking empty. A table's holder is the tab that typed the name (sessionStorage token): one browser can
+play every phone.
+
+**Look (owner, 2026-12-12: no flat lifeless backgrounds):** a Pexels photo on every item (9 added: fries, onion rings,
+cola, juice, grapes, veggie, bacon combo, two açaí cups; credits in `photoCredits`), a photo band on every category
+under a soft gradient, and accent-coloured glows behind the hero and the staff panels, drawn by pseudo-elements so
+every text keeps a solid background the contrast check can measure. WebP 600/300 px with `srcset`, lazy below the fold.
+
+**Metric M21 (desktop and Pixel 7, browser clock fixed: Tuesday 20:00 open, 15:00 closed; prices recomputed from the
+data by the check; each row has a fixture that must fail):**
+| Row | Fixture |
+|---|---|
+| WhatsApp text has every item, option, note, fee and total | `option-dropped` |
+| Required group refused; half-and-half = dearer flavour, needs two | `required-skipped`, `halves-summed` |
+| Each neighbourhood's fee shown and totalled, pick-up free | `wrong-fee` |
+| Closed → "Agendado para: hoje às 18:00", stored | `sent-now` |
+| Table and name on menu, item, bag and sent screens | `table-lost` |
+| Second phone at a taken table: holder shown, 0 ways to order | `lock-ignored` |
+| Order reaches waiter and counter with table, name, time, author | `table-lost` |
+| Waiter panel and composer: 0 prices | `waiter-prices` |
+| Waiting time = minutes since the order (12 min) | `wait-wrong` |
+| Tip +R$ 10 in the chosen waiter's jar and on the bill; own jar highlighted | `tip-wrong-staff` |
+| "Delivered" kept after a reload | `delivered-lost` |
+| Waiter frees the table: free on the counter, a new name takes it | `release-lost` |
+| 10 QR codes decode (jsQR) to their own `?mesa=N`, with the message | `qr-wrong` |
+| Niche without tables: 0 table, QR, waiter or tip elements on menu, counter, QR page | `tables-everywhere` |
+| Each niche shows its items, palette and name; 0 keys without text; 0 page errors | — |
+Also on the menu: M4 (mobile ≥ 90/95/95), M5–M10 and M19 (config `MENU_BRAND`); M5–M8 and M10 on the three staff pages.
+- M19's panel-contrast rows now use the page's own palettes (they always used the shop's, so on `/booking/` they set
+  palette names that do not exist there and measured the default palette only).
+- Bugs the checks caught while building: two orders in the same millisecond got the same id (the "sent" screen showed
+  the older one); the panel hook `[data-tables]` matched `<html data-tables>` and replaced the whole page; the
+  delivery-only preset still said "mesas" in the login hint, the QR page and the counter lead.
+
+**Live checks never pollute the sheet (owner, 2026-12-11):** when `check-site` runs against the published site
+(`--base-url`), every page it opens gets `?src=teste-claude` before the analytics script reads the URL (Lighthouse
+gets it in its URL), every collector request is recorded, and each page reports a `LIVE` row that fails when an event
+left without that source. Self-test: the same run on a local fixture with the collector answered locally, tagged
+(must pass) and untagged (must fail).

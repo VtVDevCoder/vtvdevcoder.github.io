@@ -1,6 +1,6 @@
 # Status
 
-Phase: **build** — shop brand preview live (2.6.x); booking demo built (release pending); next: the digital menu.
+Phase: **build** — shop, booking and résumé live (2.7.1); digital menu built on `feature/menu`; next: release 2.8.0 (menu), check it live, then the corrections conversation.
 
 ## Done
 - 2026-12-10: inventory, baseline, metrics M1–M8 approved (`docs/design.md`).
@@ -53,13 +53,17 @@ Phase: **build** — shop brand preview live (2.6.x); booking demo built (releas
 
 - 2026-12-11: release 2.7.1 live (PR #15): résumé in PT/EN/ES and browser icons. Checked on the live site (M8, M10 on `/`, `/story/`, `/shop/`, `/booking/`): 123 PASS, 0 FAIL; the 3 PDFs answer 200 with the right title, language and text; the button follows the language on `/` and `/story/`; icons on all 65 pages.
 
+- 2026-12-12: digital menu (`feature/menu`), scope as relayed by the orchestrator: one device simulates the whole restaurant. `/menu/` (customer: delivery/pick-up complete to WhatsApp; at a table the first name holds it, others see who holds it and cannot order; tip to a waiter on the bill), `/menu/garcom/` (waiter, phone: pending orders by table with waiting time, delivered, order for any table, free a table, tip jars, no prices), `/menu/balcao/` (counter, PC: tables with holder and since, orders with time and author, bills with tips, counter/pick-up/delivery, free a table, jars) and `/menu/balcao/qr/` (10 QR codes with "Peça por aqui para agilizar seu atendimento"). Niche sets the channels: burger and pizza with tables, açaí delivery-only (0 table/QR/waiter/tip elements). No owner's view (owner). New M21: 46/46 on desktop and Pixel 7, QR codes decoded with jsQR; 14 fixtures that must fail (see `docs/design.md`). Bugs the checks caught: duplicate order ids within one millisecond; `[data-tables]` matching `<html>` and wiping the page; "mesas" still written in the delivery-only preset. M19's panel contrast now measures the page's own palettes. `/` gets a fifth card "Cardápio digital" (EN/PT/ES, 800×500 WebP); the 404 links `/menu/`; M8 requires both.
+- 2026-12-12: rule (owner): every Claude test visit to the published site reaches the sheet as `src=teste-claude`. `check-site --base-url` tags every page it opens (and Lighthouse's URL) and adds a `LIVE` row per page that fails if any collector event left without that source; self-test: tagged passes, untagged fails.
+
 ## Next
 - Owner (later, not 2026-12-11): replace `assets/photo-480.webp` with a photo ≥ 1200 px wide; Claude then makes 480/800/1200 px versions with `srcset` for `/` and `/story/` (480 px looks soft on Retina screens).
 0. Booking demo: built on `develop` (release 2.7.0 pending). Owner's phone test: book a time in `/booking/`, open "Visão do dono", mark "Faltou", block a time; pass: the booking shows in the right column and both survive a reload.
-0b. **Reminder: when the booking demo ships, the next step is the digital menu** (plan in `docs/future-ideas.md`). Remind the owner before starting anything else.
+0b. Digital menu: release 2.8.0 (develop → main), then owner's phone test: scan a printed code from `/menu/balcao/qr/`, type a name, order; open `/menu/garcom/` and `/menu/balcao/` on the same phone/PC browser; pass: the order shows on both with table, name and time; "Entregue" and "Liberar mesa" survive a reload. (Same browser only: the demo has no server.)
 1. Owner: test `/story/` locally or after the release (list in the session summary): Play, scroll to start, pause by clicking, demo buttons, stop at Work, seek bar.
 2. Owner's manual tests (below), then release develop → main by PR.
 3. Owner, on a phone after the release: open `/shop/`, "Ver com a minha marca", pick Semijoias, type a name, pick Rosé, upload your real logo; browse 3 pages (name, colours, logo kept); "Falar com Aegon" with your own e-mail. Pass: the store changes at once, the logo shows, and two e-mails arrive (yours: the copy; VtV.Dev@tuta.io: niche, palette, name, message).
+4. Bring the shop and the booking demo to life visually (photos, subtle gradients in the spirit of OutCortex), as the menu now does — last priority, after every correction (owner, 2026-12-12: "minimalistas e sem vida").
 
 
 - 2026-12-10: story soundtrack v2 (`feature/story-music`): 3 layers mixed by chapter + 12 sound effects on story events, Web Audio. M16 12/12 on `/story/` (thunder −17 ms from the text on desktop, −16 ms on Pixel 7; sound stops 209–317 ms after the video); self-test M16: 4 fault fixtures fail as they must (`late-thunder` +334 ms).
@@ -82,5 +86,6 @@ Phase: **build** — shop brand preview live (2.6.x); booking demo built (releas
 
 ## Settings
 - Quiet hours: off for this project (owner, 2026-12-10).
+- Live test visits (owner, 2026-12-11, permanent): every Claude visit to the published site reaches the sheet as `src=teste-claude` (`check-site --base-url` does it and fails otherwise).
 - Merges (owner, 2026-12-11, permanent): with no pending bug, checks passing and the merge possible, merge without asking; ask only when the merge needs a decision from the owner.
 - Orchestrator (owner, 2026-12-11): requests relayed by the conversation "Portfólio · Orquestradora" count as the owner's own.

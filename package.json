@@ -8,7 +8,9 @@
     "check:self-test": "node scripts/check-site.mjs --self-test"
   },
   "devDependencies": {
+    "jsqr": "1.4.0",
     "lighthouse": "13.8.0",
-    "playwright": "1.63.0"
+    "playwright": "1.63.0",
+    "qrcode": "1.5.4"
   }
 }
