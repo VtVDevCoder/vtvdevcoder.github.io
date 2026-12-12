@@ -2353,10 +2353,10 @@ async function checkMenu(ctx) { // M21
     await page.click('[data-item="onion"]:visible'); await page.waitForSelector('#item[open]');
     await shows('item', holder);
     await page.click('#item [data-close]');
-    await page.click('[data-bag-open]'); await page.waitForSelector('#bag[open]');
+    await page.click('[data-bag-open]', { timeout: 3000 }).catch(() => {}); await page.waitForSelector('#bag[open]', { timeout: 3000 }).catch(() => {});
     await shows('bag', holder);
     const fields = await page.locator('#bag select[name=hood], #bag input[name=address]').count();
-    await page.click('#bag [data-send]'); await page.waitForTimeout(250);
+    await page.click('#bag [data-send]', { timeout: 3000 }).catch(() => {}); await page.waitForTimeout(250);
     await shows('sent', holder);
     await page.keyboard.press('Escape');
     row('table and name on every screen', seen.length === 4 && fields === 0, `"${holder}" on ${seen.join(', ') || 'no screen'}, ${fields} address fields`, 'menu, item, bag, sent; no address');
@@ -2373,7 +2373,7 @@ async function checkMenu(ctx) { // M21
     // ---- waiter panel: the order with table, name and time; 0 prices; wait time
     const waiter = await context.page();
     await go(waiter, at(cfg.waiter));
-    await waiter.click(`[data-login-as="${waiter2.id}"]`);
+    await waiter.click(`[data-login-as="${waiter2.id}"]`, { timeout: 3000 }).catch(() => {});
     const card = () => waiter.locator(`[data-pending-order][data-table-n="${T}"]`, { hasText: cfg.tableCustomer });
     const pendingText = flat(await card().first().textContent().catch(() => ''));
     const placedAt = MENU_OPEN.slice(11, 16);
@@ -2381,11 +2381,11 @@ async function checkMenu(ctx) { // M21
     const jarBefore = flat(await waiter.textContent(`[data-jar="${waiter2.id}"] [data-jar-total]`).catch(() => ''));
     const highlighted = await waiter.evaluate(() => [...document.querySelectorAll('.jar.me')].map((j) => j.dataset.jar));
     // a staff order for table 3, built in the waiter's composer: no prices anywhere on the way
-    await waiter.click('[data-compose="3"]'); await waiter.waitForSelector('#compose[open]');
-    await addItem(waiter, 'classico', [['ponto', 'bem'], ['extras', 'cheddar']], { from: '#compose [data-cpick="classico"]' });
+    await waiter.click('[data-compose="3"]', { timeout: 3000 }).catch(() => {}); await waiter.waitForSelector('#compose[open]', { timeout: 3000 }).catch(() => {});
+    await addItem(waiter, 'classico', [['ponto', 'bem'], ['extras', 'cheddar']], { from: '#compose [data-cpick="classico"]' }).catch(() => {});
     const prices = await priceCount(waiter);
-    await waiter.click('#compose [data-csend]'); await waiter.waitForTimeout(150);
-    await waiter.click('#compose [data-close]');
+    await waiter.click('#compose [data-csend]', { timeout: 3000 }).catch(() => {}); await waiter.waitForTimeout(150);
+    await waiter.click('#compose [data-close]', { timeout: 3000 }).catch(() => {});
     const panelPrices = await priceCount(waiter);
     row('waiter panel: no prices', prices + panelPrices === 0, `${panelPrices} prices on the panel, ${prices} in the order composer`, '0');
     await waiter.clock.setFixedTime(new Date(new Date(MENU_OPEN).getTime() + 12 * 60000));
@@ -2395,11 +2395,14 @@ async function checkMenu(ctx) { // M21
     await waiter.clock.setFixedTime(new Date(MENU_OPEN));
 
     // ---- tip: on the table's bill, in the chosen waiter's jar; the logged-in jar highlighted
-    await page.click('[data-tip-open]'); await page.waitForSelector('#tip[open]');
-    await page.click(`#tip label:has(input[name=staff][value="${waiter2.id}"])`);
-    await page.click('#tip label:has(input[name=amount][value="10"])');
-    await page.fill('#tip input[name=comment]', 'Valeu!');
-    await page.click('#tip [data-tip-send]'); await page.waitForTimeout(150);
+    const tipOk = await (async () => {
+      await page.click('[data-tip-open]', { timeout: 3000 }); await page.waitForSelector('#tip[open]', { timeout: 3000 });
+      await page.click(`#tip label:has(input[name=staff][value="${waiter2.id}"])`);
+      await page.click('#tip label:has(input[name=amount][value="10"])');
+      await page.fill('#tip input[name=comment]', 'Valeu!');
+      await page.click('#tip [data-tip-send]'); await page.waitForTimeout(150);
+      return true;
+    })().catch(() => false);
     await page.keyboard.press('Escape');
     await go(waiter, at(cfg.waiter));
     const jarAfter = flat(await waiter.textContent(`[data-jar="${waiter2.id}"] [data-jar-total]`).catch(() => ''));
@@ -2408,7 +2411,7 @@ async function checkMenu(ctx) { // M21
     await go(counter, at(cfg.counter));
     const tcard = counter.locator(`[data-table-card="${T}"]`);
     const tipLine = flat(await tcard.locator(`[data-tip-line="${waiter2.id}"]`).first().textContent().catch(() => ''));
-    row('tip to the chosen waiter', toNumber(jarAfter) - toNumber(jarBefore) === 10 && tipLine.includes(waiter2.name) && tipLine.includes(money(10)), `${waiter2.name}'s jar ${jarBefore} → ${jarAfter}; bill: "${tipLine || 'no tip line'}"`, `+${money(10)} in ${waiter2.name}'s jar and on the bill`);
+    row('tip to the chosen waiter', toNumber(jarAfter) - toNumber(jarBefore) === 10 && tipLine.includes(waiter2.name) && tipLine.includes(money(10)), `${tipOk ? '' : 'no tip form for the table; '}${waiter2.name}'s jar ${jarBefore} → ${jarAfter}; bill: "${tipLine || 'no tip line'}"`, `+${money(10)} in ${waiter2.name}'s jar and on the bill`);
     row('logged-in jar highlighted', highlighted.length === 1 && highlighted[0] === waiter2.id, `highlighted: ${highlighted.join(', ') || 'none'}`, waiter2.id);
 
     // ---- counter: table, holder, order time and author, the waiter's order on table 3
@@ -2418,13 +2421,13 @@ async function checkMenu(ctx) { // M21
       `${tableName}: ${counterText.includes(cfg.tableCustomer) ? 'holder and order shown' : 'not shown'}; table 3: ${t3.includes(waiter2.name) ? `${waiter2.name}'s order shown` : `no order by ${waiter2.name}`}`, 'table, name, time, author');
 
     // ---- delivered, then the waiter frees the table: free on the counter, a new name can take it
-    await card().first().locator('[data-delivered]').click().catch(() => {});
+    await card().first().locator('[data-delivered]').click({ timeout: 3000 }).catch(() => {});
     await go(waiter, at(cfg.waiter));
     const stillPending = await card().count();
     await go(counter, at(cfg.counter));
     const deliveredTag = await counter.locator(`[data-table-card="${T}"] .st-delivered`).count();
     row('delivered kept', stillPending === 0 && deliveredTag >= 1, `after a reload: ${stillPending} still pending, ${deliveredTag} marked delivered on the counter`, '0 pending, delivered');
-    await waiter.click(`[data-release="${T}"]`).catch(() => {});
+    await waiter.click(`[data-release="${T}"]`, { timeout: 3000 }).catch(() => {});
     await go(counter, at(cfg.counter));
     const freeOnCounter = !(await counter.locator(`[data-table-card="${T}"] [data-occupant]`).count());
     await go(other, at(cfg.home, `?mesa=${T}`));
