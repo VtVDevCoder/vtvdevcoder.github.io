@@ -13,6 +13,8 @@
       "palette": "brasa",
       "photo": { "file": "burger-hero", "credit": "https://www.pexels.com/photo/11812583/" },
       "hours": { "open": "18:00", "close": "23:30", "days": [0, 1, 2, 3, 4, 5, 6] },
+      "tables": true,
+      "staff": [{ "id": "rafa", "name": "Rafa", "role": "waiter" }, { "id": "bia", "name": "Bia", "role": "waiter" }, { "id": "leo", "name": "Léo", "role": "counter" }],
       "text": {
         "tagline": ["Hamburgueria artesanal", "Craft burger bar", "Hamburguesería artesanal"],
         "headline": ["Burger na brasa, pedido em poucos toques.", "Flame-grilled burgers, ordered in a few taps.", "Hamburguesas a la brasa, en pocos toques."],
@@ -53,6 +55,8 @@
       "palette": "tomate",
       "photo": { "file": "pizza-hero", "credit": "https://www.pexels.com/photo/2271196/" },
       "hours": { "open": "18:00", "close": "23:30", "days": [0, 2, 3, 4, 5, 6] },
+      "tables": true,
+      "staff": [{ "id": "nina", "name": "Nina", "role": "waiter" }, { "id": "caio", "name": "Caio", "role": "waiter" }, { "id": "duda", "name": "Duda", "role": "counter" }],
       "text": {
         "tagline": ["Pizzaria de forno a lenha", "Wood-fired pizzeria", "Pizzería a la leña"],
         "headline": ["Pizza de forno a lenha, meio a meio sem confusão.", "Wood-fired pizza, half-and-half without the mix-ups.", "Pizza a la leña, mitad y mitad sin confusiones."],
@@ -88,6 +92,8 @@
       "palette": "roxo",
       "photo": { "file": "acai-hero", "credit": "https://www.pexels.com/photo/6637835/" },
       "hours": { "open": "10:00", "close": "22:00", "days": [0, 1, 2, 3, 4, 5, 6] },
+      "tables": false,
+      "staff": [{ "id": "malu", "name": "Malu", "role": "counter" }, { "id": "teo", "name": "Téo", "role": "counter" }],
       "text": {
         "tagline": ["Açaí e cremes para montar", "Build-your-own açaí", "Açaí para armar a tu gusto"],
         "headline": ["Monte seu açaí do seu jeito.", "Build your açaí your way.", "Arma tu açaí a tu manera."],

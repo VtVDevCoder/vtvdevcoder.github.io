@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Measures the site against the acceptance metrics M1–M20 in docs/design.md.
+// Measures the site against the acceptance metrics M1–M21 in docs/design.md.
 // Exits 1 when any check fails. `--self-test` runs every check against the
 // fixtures in tests/fixtures/ and proves each one can both pass and fail.
 //
@@ -25,10 +25,11 @@ import { measureRelief } from './palette.mjs';
 
 const require = createRequire(import.meta.url);
 const { chromium, devices } = require('playwright');
+const jsQR = require('jsqr');
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const LIGHTHOUSE_VERSION = '13.8.0';
-const ALL_CHECKS = ['M1', 'M2', 'M3', 'M4', 'M5', 'M6', 'M7', 'M8', 'M9', 'M10', 'M11', 'M12', 'M13', 'M14', 'M15', 'M16', 'M17', 'M18', 'M19', 'M20'];
+const ALL_CHECKS = ['M1', 'M2', 'M3', 'M4', 'M5', 'M6', 'M7', 'M8', 'M9', 'M10', 'M11', 'M12', 'M13', 'M14', 'M15', 'M16', 'M17', 'M18', 'M19', 'M20', 'M21'];
 const ANALYTICS_KEYS = ['v', 'type', 'path', 'src', 'depth', 'seconds', 'target'];
 
 // M10 on the shop: every niche palette, light and dark.
@@ -96,15 +97,24 @@ const BOOKING_CHECK = {
 const BOOKING_BRAND = { home: './', niche: 'salao', name: 'Ateliê Teste', palette: 'malva', other: 'Estúdio de tatuagem', pages: ['./', 'admin/'],
   contact: { fill: { '#bc-name': 'Ana Teste', '#bc-email': 'ana@example.com', '#bc-msg': 'Quero uma agenda assim' }, submit: '[data-bc-send]', done: '[data-bc-done]', error: '[data-bc-fail]', visitor: 'ana@example.com', message: 'Quero uma agenda assim' } };
 
+// M21: the digital menu (the check itself is near the end).
+const MENU_DATA = JSON.parse(fs.readFileSync(path.join(ROOT, 'menu', 'data', 'menus.json'), 'utf8'));
+const MENU_PALETTES = Object.values(JSON.parse(fs.readFileSync(path.join(ROOT, 'menu', 'data', 'palettes.json'), 'utf8'))).flatMap(Object.keys);
+const MENU_CHECK = { home: './', waiter: 'garcom/', counter: 'balcao/', qr: 'balcao/qr/', table: 7, tableCustomer: 'Ana Mesa', customer: 'Ana Teste', address: 'Rua Teste, 10', hood: 'trindade', note: 'sem cebola' };
+const MENU_BRAND = { home: './', niche: 'pizza', name: 'Ateliê Teste', palette: 'manjericao', other: 'Marmitaria', pages: ['./', 'garcom/', 'balcao/', 'balcao/qr/'],
+  contact: { fill: { '#bc-name': 'Ana Teste', '#bc-email': 'ana@example.com', '#bc-msg': 'Quero um cardápio assim' }, submit: '[data-bc-send]', done: '[data-bc-done]', error: '[data-bc-fail]', visitor: 'ana@example.com', message: 'Quero um cardápio assim' } };
+const MENU_OPEN = '2026-12-15T20:00:00Z'; // with timezoneId UTC: Tuesday 20:00, every niche open
+const MENU_CLOSED = '2026-12-15T15:00:00Z'; // Tuesday 15:00: the burger bar opens today at 18:00
+
 const SITE_PAGES = [
   {
     path: '/',
-    checks: ALL_CHECKS.filter((c) => !['M13', 'M14', 'M15', 'M16', 'M17', 'M18', 'M19', 'M20'].includes(c)),
+    checks: ALL_CHECKS.filter((c) => !['M13', 'M14', 'M15', 'M16', 'M17', 'M18', 'M19', 'M20', 'M21'].includes(c)),
     lighthouse: { performance: 90, accessibility: 95 },
     projectSelector: '#work',
     resume: { files: RESUME_FILES, download: '.dlCv' },
     resumeLink: '.dlCv', // M10: the button follows the page language
-    mustLinkTo: ['onigloo/', 'outcortex/', 'story/', 'shop/', 'booking/'],
+    mustLinkTo: ['onigloo/', 'outcortex/', 'story/', 'shop/', 'booking/', 'menu/'],
     notFound: true,
     analyticsClick: { selector: 'a[href^="mailto:"]', target: 'email' },
     align: { edge: '.top', items: ['.beam', '.portrait'] },
@@ -113,7 +123,7 @@ const SITE_PAGES = [
   {
     path: '/404.html',
     checks: ['M8', 'M10', 'M11'],
-    mustLinkTo: ['story/', 'onigloo/', 'outcortex/', 'shop/', 'booking/'],
+    mustLinkTo: ['story/', 'onigloo/', 'outcortex/', 'shop/', 'booking/', 'menu/'],
   },
   {
     path: '/story/',
@@ -183,6 +193,16 @@ const SITE_PAGES = [
     palettes: BOOKING_PALETTES,
   },
   {
+    path: '/menu/',
+    checks: ['M4', 'M5', 'M6', 'M7', 'M8', 'M9', 'M10', 'M19', 'M21'],
+    lighthouse: { performance: 90, accessibility: 95, seo: 95 },
+    demoBanner: { selector: '.demo', pattern: 'demonstração|demo menu|demostración' },
+    palettes: MENU_PALETTES,
+    menu: MENU_CHECK,
+    brand: MENU_BRAND,
+  },
+  ...['/menu/garcom/', '/menu/balcao/', '/menu/balcao/qr/'].map((p) => ({ path: p, checks: ['M5', 'M6', 'M7', 'M8', 'M10'], palettes: MENU_PALETTES })),
+  {
     path: '/outcortex/',
     checks: ['M4', 'M5', 'M6', 'M7', 'M8', 'M9', 'M17'],
     lighthouse: { performance: 70, accessibility: 95 },
@@ -207,7 +227,7 @@ function fixturePage(name, overrides = {}) {
 // Each negative fixture breaks exactly the check named; `good` must pass all
 // but M10 and M11, which `prefs` covers (it loads the real site.css and i18n.js).
 const SELF_TESTS = [
-  { page: fixturePage('good'), only: ALL_CHECKS.filter((c) => !['M10', 'M11', 'M12', 'M13', 'M14', 'M15', 'M16', 'M17', 'M18', 'M19', 'M20'].includes(c)), expect: 'pass' },
+  { page: fixturePage('good'), only: ALL_CHECKS.filter((c) => !['M10', 'M11', 'M12', 'M13', 'M14', 'M15', 'M16', 'M17', 'M18', 'M19', 'M20', 'M21'].includes(c)), expect: 'pass' },
   { page: fixturePage('prefs'), only: ['M10', 'M11'], expect: 'pass' },
   { page: fixturePage('prefs-untagged-text'), only: ['M10'], expect: 'fail' },
   { page: fixturePage('prefs-accent'), only: ['M11'], expect: 'fail' },
@@ -272,6 +292,12 @@ const SELF_TESTS = [
     only: ['M20'],
     expect,
   })),
+  // Copies of the menu with one fault each (scripts/build-menu.mjs).
+  ...[['good', 'pass'], ...['option-dropped', 'halves-summed', 'required-skipped', 'table-lost', 'sent-now', 'wrong-fee', 'delivered-lost', 'lock-ignored', 'waiter-prices', 'wait-wrong', 'tip-wrong-staff', 'release-lost', 'qr-wrong', 'tables-everywhere'].map((f) => [f, 'fail'])].map(([name, expect]) => ({
+    page: fixturePage(`menu/${name}`, { menu: MENU_CHECK }),
+    only: ['M21'],
+    expect,
+  })),
   // Minimal contact forms: one sends through assets/portfolio-email.js, the others drop the footer or the error.
   ...[['good', 'pass'], ['no-footer', 'fail'], ['silent-error', 'fail']].map(([name, expect]) => ({
     page: fixturePage(`email/${name}`, { contactEmail: { fill: { '#f-name': 'Ana Teste', '#f-email': 'ana@example.com', '#f-project': 'A website for my bakery' }, submit: '#form button', done: '#doneMsg', error: '#formErr', to: 'ana@example.com', mustInclude: ['A website for my bakery', 'nothing will be charged'] } }),
@@ -286,6 +312,9 @@ const SELF_TESTS = [
     expect,
   })),
   { page: fixturePage('no-seo', { lighthouse: { performance: 0, accessibility: 0, seo: 95 } }), only: ['M4'], expect: 'fail' },
+  // Live runs tag every test visit src=teste-claude (collector answered locally here).
+  { page: fixturePage('good'), only: ['M8'], live: 'tagged', judge: 'LIVE', expect: 'pass' },
+  { page: fixturePage('good'), only: ['M8'], live: 'untagged', judge: 'LIVE', expect: 'fail' },
   { page: fixturePage('no-analytics'), only: ['M9'], expect: 'fail' },
   { page: fixturePage('leaky-analytics'), only: ['M9'], expect: 'fail' },
   { page: fixturePage('flat-depth'), only: ['M9'], expect: 'fail' },
@@ -299,6 +328,41 @@ const SELF_TESTS = [
 ];
 
 // ---------------------------------------------------------------- utilities
+
+// Live runs (--base-url): the owner's sheet must never count a test visit as a real
+// one. Every page a check opens gets ?src=teste-claude before the analytics script
+// reads the URL, every collector request is recorded, and each page reports a
+// "LIVE" row that fails when an event went out without that source. The self-test
+// replays this on a local fixture with the collector answered locally (no real
+// event), once tagged (must pass) and once untagged (must fail).
+const LIVE_SRC = 'teste-claude';
+const COLLECTOR = /script\.google\.com\/macros\/|collector\.example\//; // the real collector, and the fixtures' stand-in
+const LIVE_TAG_INIT = `(() => { try { const u = new URL(location.href); if (!u.searchParams.has('src') && !u.searchParams.has('utm_source')) { u.searchParams.set('src', '${LIVE_SRC}'); history.replaceState(history.state, '', u.pathname + u.search + u.hash); } } catch (e) {} })();`;
+const withLiveSrc = (url) => { const u = new URL(url); if (!u.searchParams.has('src')) u.searchParams.set('src', LIVE_SRC); return u.href; };
+function liveBrowser(browser, { tag, simulate }, events) {
+  return new Proxy(browser, {
+    get(target, prop) {
+      if (prop !== 'newContext') { const v = target[prop]; return typeof v === 'function' ? v.bind(target) : v; }
+      return async (options) => {
+        const context = await target.newContext(options);
+        if (tag) await context.addInitScript(LIVE_TAG_INIT);
+        if (simulate) {
+          await context.addInitScript('window.__analyticsForce = true;');
+          await context.route(COLLECTOR, (route) => route.fulfill({ status: 200, body: 'ok' }));
+        }
+        context.on('request', (r) => {
+          if (!COLLECTOR.test(r.url()) || r.method() !== 'POST') return;
+          try { events.push(JSON.parse(r.postData() ?? 'null')); } catch { events.push(null); }
+        });
+        return context;
+      };
+    },
+  });
+}
+function liveRow(events) {
+  const bad = events.filter((e) => e?.src !== LIVE_SRC);
+  return { viewport: `test visits tagged ${LIVE_SRC}`, pass: bad.length === 0, value: `${events.length - bad.length} of ${events.length} events with src=${LIVE_SRC}`, limit: 'all', detail: bad.slice(0, 4).map((e) => JSON.stringify(e)) };
+}
 
 function parseArgs(argv) {
   const args = { only: ALL_CHECKS, pages: null, pagesMatch: null, baseUrl: null, lhRuns: 3, json: null, selfTest: false };
@@ -479,7 +543,8 @@ function runLighthouseOnce(url) {
 
 async function checkLighthouse(ctx) { // M4
   const runs = [];
-  for (let i = 0; i < ctx.args.lhRuns; i += 1) runs.push(await runLighthouseOnce(ctx.url));
+  const url = ctx.args.live ? withLiveSrc(ctx.url) : ctx.url; // Lighthouse's own Chrome: tag its visit in the URL
+  for (let i = 0; i < ctx.args.lhRuns; i += 1) runs.push(await runLighthouseOnce(url));
   return ['performance', 'accessibility', 'seo'].filter((c) => ctx.config.lighthouse[c] !== undefined).map((category) => {
     const score = median(runs.map((r) => r[category]));
     const limit = ctx.config.lighthouse[category];
@@ -1912,7 +1977,7 @@ async function checkBrandPreview(ctx) { // M19
     const low = [];
     for (const scheme of ['light', 'dark']) {
       await page.emulateMedia({ colorScheme: scheme });
-      for (const pal of SHOP_PALETTES) {
+      for (const pal of ctx.config.palettes ?? SHOP_PALETTES) {
         await page.evaluate((p) => { document.documentElement.dataset.pal = p; }, pal);
         await page.waitForTimeout(60);
         for (const bad of await lowContrastTexts(page)) low.push(`${pal} ${scheme}: ${bad}`);
@@ -1961,7 +2026,7 @@ async function checkBrandPreview(ctx) { // M19
       const missing = [cfg.name, cfg.niche, cfg.palette, cfg.contact.message].filter((w) => !text.toLowerCase().includes(w.toLowerCase()));
       const shown = await page.locator(cfg.contact.done).isVisible();
       const after = [];
-      for (const pal of SHOP_PALETTES) {
+      for (const pal of ctx.config.palettes ?? SHOP_PALETTES) {
         await page.evaluate((p) => { document.documentElement.dataset.pal = p; }, pal);
         await page.waitForTimeout(60);
         for (const bad of await lowContrastTexts(page)) after.push(`${pal}: ${bad}`);
@@ -2148,6 +2213,297 @@ async function checkBooking(ctx) { // M20
   return rows;
 }
 
+// M21: the digital menu. The browser clock is fixed (Tuesday 15 Dec 2026, 20:00 in the
+// page: open; 15:00 for the closed case). Delivery: the WhatsApp text carries every
+// item, option, note and the total, plus the neighbourhood and fee; a required group
+// blocks the item; half-and-half charges the dearer flavour; each neighbourhood's fee
+// is shown and totalled, pick-up is free; closed → scheduled for the opening. Tables
+// (one browser plays every phone; a new tab is a new phone): the first name holds the
+// table and shows on every screen; a second phone sees who holds it and cannot order;
+// the order reaches the waiter and the counter with table, name and time; the waiter
+// panel has 0 prices; waiting time counts from the order; a tip lands on the bill and
+// in the chosen waiter's jar; the logged-in jar is highlighted; "delivered" survives a
+// reload; the waiter frees the table for a new name; every printed QR code decodes to
+// its own table. A niche without tables shows no table, QR, waiter or tip element.
+// Prices are recomputed here from menu/data/menus.json, not read from the page's code.
+const money = (n) => n.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }).replace(/\s/g, ' ');
+const flat = (s) => String(s ?? '').replace(/\s/g, ' ');
+function menuPrice(niche, itemId, chosen) {
+  const n = MENU_DATA.niches[niche];
+  const item = n.items.find((i) => i.id === itemId);
+  let p = item.price;
+  for (const g of item.groups ?? []) {
+    const group = n.groups[g];
+    const prices = (chosen[g] ?? []).map((c) => group.choices.find((x) => x.id === c).price);
+    p += group.pricing === 'max' ? Math.max(0, ...prices) : prices.reduce((a, b) => a + b, 0);
+  }
+  return p;
+}
+async function checkMenu(ctx) { // M21
+  const cfg = ctx.config.menu;
+  if (!cfg) return [{ viewport: '-', pass: false, value: 'page has no menu config', limit: 'config' }];
+  const base = new URL(ctx.url);
+  const at = (rel, q = '') => new URL(rel + q, base).href;
+  const rows = [];
+  const burger = MENU_DATA.niches.burger;
+  const nameOf = (niche, item) => MENU_DATA.niches[niche].items.find((i) => i.id === item).name[0];
+  const choiceName = (niche, g, c) => MENU_DATA.niches[niche].groups[g].choices.find((x) => x.id === c).name[0];
+  const [waiter1, waiter2] = burger.staff.filter((s) => s.role === 'waiter');
+  for (const vp of Object.keys(VIEWPORTS)) {
+    const row = (name, pass, value, limit, detail) => rows.push({ viewport: `${vp} ${name}`, pass, value, limit, detail });
+    const open = async (clock) => {
+      const context = await ctx.browser.newContext({ ...VIEWPORTS[vp], locale: 'pt-BR', timezoneId: 'UTC', reducedMotion: 'reduce' });
+      await context.addInitScript(() => { window.open = () => null; });
+      context.clockAt = clock;
+      context.page = async () => {
+        const p = await context.newPage();
+        await p.clock.setFixedTime(new Date(context.clockAt));
+        p.errors = [];
+        p.on('pageerror', (e) => p.errors.push(e.message));
+        return p;
+      };
+      return context;
+    };
+    const go = async (p, url) => { await p.goto(url, { waitUntil: 'load' }); await p.waitForTimeout(250); };
+    const choose = async (p, group, choice) => p.click(`#item [data-group="${group}"] label:has(input[value="${choice}"])`);
+    const addItem = async (p, item, picks = [], { note, more = 0, name, from = `[data-item="${item}"]:visible` } = {}) => {
+      await p.click(from);
+      await p.waitForSelector('#item[open]');
+      for (const [g, c] of picks) await choose(p, g, c);
+      if (note) await p.fill('#item textarea[name=note]', note);
+      if (name && await p.locator('#item [name=tableName]').count()) await p.fill('#item [name=tableName]', name);
+      for (let k = 0; k < more; k += 1) await p.click('#item [data-qty="1"]');
+      const label = flat(await p.textContent('#item [data-add]').catch(() => ''));
+      const canAdd = await p.locator('#item [data-add]').count();
+      if (canAdd) await p.click('#item [data-add]');
+      await p.waitForTimeout(150);
+      const stillOpen = await p.locator('#item[open]').count();
+      if (stillOpen && !canAdd) await p.click('#item [data-close]');
+      return { label, added: canAdd > 0 && !stillOpen };
+    };
+    const waText = async (p) => flat(decodeURIComponent(((await p.getAttribute('[data-wa]', 'href').catch(() => '')) ?? '').split('text=')[1] ?? ''));
+    const visibleText = (p, sel) => p.evaluate((s) => [...document.querySelectorAll(s)].filter((e) => e.checkVisibility()).map((e) => e.textContent).join(' | '), sel);
+    const priceCount = (p) => p.evaluate(() => {
+      const scopes = [document.querySelector('main'), ...document.querySelectorAll('dialog[open]')];
+      return scopes.reduce((n, s) => { const c = s.cloneNode(true); c.querySelectorAll('[data-jars]').forEach((j) => j.remove()); return n + (c.textContent.match(/R\$/g) || []).length; }, 0);
+    });
+
+    // ---- open hours: a delivery order with options, notes and the fee
+    const context = await open(MENU_OPEN);
+    const page = await context.page();
+    await go(page, at(cfg.home));
+    const refused = await addItem(page, 'classico');
+    const refusedBag = await page.evaluate(() => window.__menu.bag().length);
+    const refusedMsg = await page.locator('#item [data-item-missing]').isVisible().catch(() => false);
+    if (await page.locator('#item[open]').count()) await page.click('#item [data-close]');
+    row('required option', !refused.added && refusedBag === 0 && refusedMsg, refused.added || refusedBag ? `burger added without "how cooked" (${refusedBag} in the bag)` : `refused${refusedMsg ? ' with a message' : ', no message'}`, 'refused with a message');
+    if (refusedBag) await page.evaluate(() => localStorage.removeItem('mn_bag_burger'));
+    const burgerPicks = [['ponto', 'ponto'], ['extras', 'bacon'], ['extras', 'ovo']];
+    await addItem(page, 'classico', burgerPicks, { note: cfg.note, more: 1 });
+    await addItem(page, 'batata', [['tamanho-batata', 'g']]);
+    const sub = 2 * menuPrice('burger', 'classico', { ponto: ['ponto'], extras: ['bacon', 'ovo'] }) + menuPrice('burger', 'batata', { 'tamanho-batata': ['g'] });
+    await page.click('[data-bag-open]');
+    await page.waitForSelector('#bag[open]');
+    const feeBad = [];
+    for (const h of MENU_DATA.delivery) {
+      await page.selectOption('#bag select[name=hood]', h.id);
+      await page.waitForTimeout(60);
+      const shown = flat(await page.textContent('#bag [data-fee]')), total = flat(await page.textContent('#bag [data-total]'));
+      if (shown !== money(h.fee) || total !== money(sub + h.fee)) feeBad.push(`${h.name}: fee ${shown}, total ${total} (want ${money(h.fee)}, ${money(sub + h.fee)})`);
+    }
+    await page.click('#bag label:has(input[name=mode][value=pickup])');
+    await page.waitForTimeout(60);
+    const pickupTotal = flat(await page.textContent('#bag [data-total]'));
+    if (pickupTotal !== money(sub)) feeBad.push(`pickup: total ${pickupTotal} (want ${money(sub)})`);
+    await page.click('#bag label:has(input[name=mode][value=delivery])');
+    await page.selectOption('#bag select[name=hood]', cfg.hood);
+    await page.fill('#bag input[name=name]', cfg.customer);
+    await page.fill('#bag input[name=address]', cfg.address);
+    await page.click('#bag label:has(input[name=pay][value=cash])');
+    await page.fill('#bag input[name=change]', '200');
+    await page.click('#bag [data-send]');
+    await page.waitForTimeout(300);
+    const msg = await waText(page);
+    const hood = MENU_DATA.delivery.find((h) => h.id === cfg.hood);
+    const want = [`2× ${nameOf('burger', 'classico')}`, ...burgerPicks.map(([g, c]) => choiceName('burger', g, c)), cfg.note, `1× ${nameOf('burger', 'batata')}`, choiceName('burger', 'tamanho-batata', 'g'),
+      `${hood.name}): ${money(hood.fee)}`, `Total: ${money(sub + hood.fee)}`, cfg.address, cfg.customer, money(200)];
+    const missing = want.filter((w) => !msg.includes(w));
+    row('WhatsApp message', msg && missing.length === 0, msg ? (missing.length ? `missing: ${missing.join(' | ')}` : `all ${want.length} items, options, note, fee and total present`) : 'no message', 'every item, option, note, fee, total', missing.length ? [msg.slice(0, 300)] : []);
+    row('fee by neighbourhood', feeBad.length === 0, `${MENU_DATA.delivery.length + 1 - feeBad.length} of ${MENU_DATA.delivery.length + 1} cases right (each neighbourhood, pickup)`, 'fee = neighbourhood, pickup free', feeBad);
+    row('open: sent now', msg && !/Agendado/.test(msg), /Agendado/.test(msg) ? 'scheduled while open' : 'no schedule line while open', 'no schedule line');
+
+    // ---- half-and-half pizza: two flavours required, the dearer one charged
+    await page.evaluate(() => localStorage.setItem('mn_brand', JSON.stringify({ niche: 'pizza' })));
+    await go(page, at(cfg.home));
+    const one = await addItem(page, 'meio-a-meio', [['sabores', 'margherita'], ['tamanho', 'media']]);
+    if (await page.locator('#item[open]').count()) await page.click('#item [data-close]');
+    const two = await addItem(page, 'meio-a-meio', [['sabores', 'margherita'], ['sabores', 'quatro'], ['tamanho', 'media']]);
+    const half = menuPrice('pizza', 'meio-a-meio', { sabores: ['margherita', 'quatro'], tamanho: ['media'] });
+    row('half-and-half price', two.added && two.label.includes(money(half)), `${two.label}${two.added ? '' : ' (not added)'}`, `${money(half)}: the dearer flavour, not ${money(49 + 58)}`);
+    row('half-and-half needs two', !one.added, one.added ? 'added with one flavour' : 'one flavour refused', 'refused');
+    await page.evaluate(() => { localStorage.removeItem('mn_brand'); localStorage.removeItem('mn_bag_pizza'); });
+
+    // ---- table 7: the first name owns it; table and name on every screen
+    const T = cfg.table, tableName = `Mesa ${T}`, holder = `${tableName} · ${cfg.tableCustomer}`;
+    await go(page, at(cfg.home, `?mesa=${T}`));
+    const seen = [];
+    const shows = async (where, text) => { if ((await visibleText(page, '[data-table-chip], .sheet[open] .sheet-table')).includes(text)) seen.push(where); };
+    await addItem(page, 'refri', [], { name: cfg.tableCustomer });
+    await shows('menu', holder);
+    await page.click('[data-item="onion"]:visible'); await page.waitForSelector('#item[open]');
+    await shows('item', holder);
+    await page.click('#item [data-close]');
+    await page.click('[data-bag-open]'); await page.waitForSelector('#bag[open]');
+    await shows('bag', holder);
+    const fields = await page.locator('#bag select[name=hood], #bag input[name=address]').count();
+    await page.click('#bag [data-send]'); await page.waitForTimeout(250);
+    await shows('sent', holder);
+    await page.keyboard.press('Escape');
+    row('table and name on every screen', seen.length === 4 && fields === 0, `"${holder}" on ${seen.join(', ') || 'no screen'}, ${fields} address fields`, 'menu, item, bag, sent; no address');
+
+    // a second phone (new tab: its own session) at the same table sees who holds it and cannot order
+    const other = await context.page();
+    await go(other, at(cfg.home, `?mesa=${T}`));
+    const takenBanner = flat(await other.textContent('[data-table-banner]').catch(() => ''));
+    await other.click('[data-item="refri"]:visible'); await other.waitForSelector('#item[open]');
+    const orderButtons = await other.locator('[data-add]:visible, [data-send]:visible, [data-bag-open]:visible, [name=tableName]:visible').count();
+    await other.click('#item [data-close]');
+    row('table held by its first name', takenBanner.includes(cfg.tableCustomer) && orderButtons === 0, `second phone sees "${takenBanner.slice(0, 50)}", ${orderButtons} ways to order`, `"${cfg.tableCustomer}" shown, 0 order buttons`);
+
+    // ---- waiter panel: the order with table, name and time; 0 prices; wait time
+    const waiter = await context.page();
+    await go(waiter, at(cfg.waiter));
+    await waiter.click(`[data-login-as="${waiter2.id}"]`);
+    const card = () => waiter.locator(`[data-pending-order][data-table-n="${T}"]`, { hasText: cfg.tableCustomer });
+    const pendingText = flat(await card().first().textContent().catch(() => ''));
+    const placedAt = MENU_OPEN.slice(11, 16);
+    row('order reaches the waiter', pendingText.includes(tableName) && pendingText.includes(cfg.tableCustomer) && pendingText.includes(placedAt), pendingText ? `"${pendingText.slice(0, 70)}"` : `no pending order for ${tableName}`, `${tableName}, ${cfg.tableCustomer}, ${placedAt}`);
+    const jarBefore = flat(await waiter.textContent(`[data-jar="${waiter2.id}"] [data-jar-total]`).catch(() => ''));
+    const highlighted = await waiter.evaluate(() => [...document.querySelectorAll('.jar.me')].map((j) => j.dataset.jar));
+    // a staff order for table 3, built in the waiter's composer: no prices anywhere on the way
+    await waiter.click('[data-compose="3"]'); await waiter.waitForSelector('#compose[open]');
+    await addItem(waiter, 'classico', [['ponto', 'bem'], ['extras', 'cheddar']], { from: '#compose [data-cpick="classico"]' });
+    const prices = await priceCount(waiter);
+    await waiter.click('#compose [data-csend]'); await waiter.waitForTimeout(150);
+    await waiter.click('#compose [data-close]');
+    const panelPrices = await priceCount(waiter);
+    row('waiter panel: no prices', prices + panelPrices === 0, `${panelPrices} prices on the panel, ${prices} in the order composer`, '0');
+    await waiter.clock.setFixedTime(new Date(new Date(MENU_OPEN).getTime() + 12 * 60000));
+    await go(waiter, at(cfg.waiter));
+    const wait = flat(await card().first().locator('[data-wait]').textContent().catch(() => ''));
+    row('waiting time', wait.includes('12 min'), `12 min after the order: "${wait}"`, '12 min');
+    await waiter.clock.setFixedTime(new Date(MENU_OPEN));
+
+    // ---- tip: on the table's bill, in the chosen waiter's jar; the logged-in jar highlighted
+    await page.click('[data-tip-open]'); await page.waitForSelector('#tip[open]');
+    await page.click(`#tip label:has(input[name=staff][value="${waiter2.id}"])`);
+    await page.click('#tip label:has(input[name=amount][value="10"])');
+    await page.fill('#tip input[name=comment]', 'Valeu!');
+    await page.click('#tip [data-tip-send]'); await page.waitForTimeout(150);
+    await page.keyboard.press('Escape');
+    await go(waiter, at(cfg.waiter));
+    const jarAfter = flat(await waiter.textContent(`[data-jar="${waiter2.id}"] [data-jar-total]`).catch(() => ''));
+    const toNumber = (s) => Number(s.replace(/[^\d,]/g, '').replace(',', '.'));
+    const counter = await context.page();
+    await go(counter, at(cfg.counter));
+    const tcard = counter.locator(`[data-table-card="${T}"]`);
+    const tipLine = flat(await tcard.locator(`[data-tip-line="${waiter2.id}"]`).first().textContent().catch(() => ''));
+    row('tip to the chosen waiter', toNumber(jarAfter) - toNumber(jarBefore) === 10 && tipLine.includes(waiter2.name) && tipLine.includes(money(10)), `${waiter2.name}'s jar ${jarBefore} → ${jarAfter}; bill: "${tipLine || 'no tip line'}"`, `+${money(10)} in ${waiter2.name}'s jar and on the bill`);
+    row('logged-in jar highlighted', highlighted.length === 1 && highlighted[0] === waiter2.id, `highlighted: ${highlighted.join(', ') || 'none'}`, waiter2.id);
+
+    // ---- counter: table, holder, order time and author, the waiter's order on table 3
+    const counterText = flat(await tcard.textContent().catch(() => ''));
+    const t3 = flat(await counter.locator('[data-table-card="3"]').textContent().catch(() => ''));
+    row('order reaches the counter', counterText.includes(cfg.tableCustomer) && counterText.includes(placedAt) && counterText.includes(`${cfg.tableCustomer} (cliente)`) && t3.includes(`${waiter2.name} (garçom)`),
+      `${tableName}: ${counterText.includes(cfg.tableCustomer) ? 'holder and order shown' : 'not shown'}; table 3: ${t3.includes(waiter2.name) ? `${waiter2.name}'s order shown` : `no order by ${waiter2.name}`}`, 'table, name, time, author');
+
+    // ---- delivered, then the waiter frees the table: free on the counter, a new name can take it
+    await card().first().locator('[data-delivered]').click().catch(() => {});
+    await go(waiter, at(cfg.waiter));
+    const stillPending = await card().count();
+    await go(counter, at(cfg.counter));
+    const deliveredTag = await counter.locator(`[data-table-card="${T}"] .st-delivered`).count();
+    row('delivered kept', stillPending === 0 && deliveredTag >= 1, `after a reload: ${stillPending} still pending, ${deliveredTag} marked delivered on the counter`, '0 pending, delivered');
+    await waiter.click(`[data-release="${T}"]`).catch(() => {});
+    await go(counter, at(cfg.counter));
+    const freeOnCounter = !(await counter.locator(`[data-table-card="${T}"] [data-occupant]`).count());
+    await go(other, at(cfg.home, `?mesa=${T}`));
+    const second = await addItem(other, 'refri', [], { name: 'Bruno Teste' });
+    const owner2 = await other.evaluate((n) => window.__menu.tables()[n]?.name, T);
+    row('waiter frees the table', freeOnCounter && second.added && owner2 === 'Bruno Teste', `counter: ${freeOnCounter ? 'free' : 'still taken'}; new customer ${second.added ? `took it as ${owner2}` : 'could not order'}`, 'free, then taken by a new name');
+
+    // ---- QR sheet: every code decodes to its own table, with the message
+    await go(counter, at(cfg.qr));
+    const images = await counter.evaluate(async () => {
+      const out = [];
+      for (const box of document.querySelectorAll('[data-qr]')) {
+        const svg = box.querySelector('svg');
+        const img = new Image(); img.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(new XMLSerializer().serializeToString(svg))}`;
+        await img.decode();
+        const c = document.createElement('canvas'); c.width = 240; c.height = 240;
+        const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, 240, 240); g.drawImage(img, 0, 0, 240, 240);
+        out.push({ n: Number(box.dataset.qr), data: Array.from(g.getImageData(0, 0, 240, 240).data) });
+      }
+      return out;
+    });
+    const qrBad = [];
+    for (const im of images) {
+      const code = jsQR(Uint8ClampedArray.from(im.data), 240, 240);
+      const wantUrl = `${SITE_ORIGIN}/menu/?mesa=${im.n}`;
+      if (code?.data !== wantUrl) qrBad.push(`card ${im.n}: ${code ? code.data : 'unreadable'}`);
+    }
+    const msgs = await counter.locator('.qr-card .qr-msg:visible', { hasText: 'Peça por aqui para agilizar seu atendimento' }).count();
+    row('QR sheet', images.length === MENU_DATA.tables && qrBad.length === 0 && msgs === MENU_DATA.tables, `${images.length - qrBad.length} of ${images.length} codes open their own table, ${msgs} with the message`, `${MENU_DATA.tables} codes, ?mesa=N, message`, qrBad.slice(0, 4));
+
+    // ---- each niche: its items, palette and name; a niche without tables shows no table, QR, waiter or tip
+    const wrong = [];
+    for (const id of MENU_DATA.order) {
+      const n = MENU_DATA.niches[id];
+      await page.evaluate((nid) => localStorage.setItem('mn_brand', JSON.stringify({ niche: nid })), id);
+      await go(page, at(cfg.home));
+      const got = await page.evaluate(() => ({ pal: document.documentElement.dataset.pal, brand: document.querySelector('.logo [data-brand]')?.textContent, items: [...document.querySelectorAll('[data-item]')].filter((b) => b.checkVisibility()).map((b) => b.dataset.item) }));
+      if (got.pal !== n.palette || got.brand !== n.brand || got.items.join() !== n.categories.flatMap((c) => n.items.filter((i) => i.cat === c.id).map((i) => i.id)).join()) wrong.push(`${id}: ${got.pal}, ${got.brand}, ${got.items.length} items`);
+    }
+    row('niche presets', wrong.length === 0, `${MENU_DATA.order.length - wrong.length} of ${MENU_DATA.order.length} niches show their items, palette and name`, 'all', wrong);
+    const noTables = MENU_DATA.order.find((id) => !MENU_DATA.niches[id].tables);
+    await page.evaluate((nid) => localStorage.setItem('mn_brand', JSON.stringify({ niche: nid })), noTables);
+    const leaks = [];
+    for (const [rel, q] of [[cfg.home, `?mesa=${T}`], [cfg.counter, ''], [cfg.qr, '']]) {
+      await go(page, at(rel, q));
+      const found = await page.evaluate(() => [...document.querySelectorAll('body *')].filter((e) => e.checkVisibility() && ([...e.childNodes].some((c) => c.nodeType === 3 && /\bmesas?\b|garçom|gorjeta|potinho|qr code/i.test(c.textContent))
+        || e.matches('[data-table-chip], [data-table-banner], [data-qr], [data-table-card], [data-jar], [data-tip-open], a[href*="garcom"]'))).map((e) => `${e.tagName.toLowerCase()} "${e.textContent.trim().slice(0, 30)}"`));
+      leaks.push(...found.map((f) => `${rel}${q}: ${f}`));
+    }
+    await page.evaluate(() => localStorage.removeItem('mn_brand'));
+    row('no tables in a delivery-only niche', leaks.length === 0, `${leaks.length} table, QR, waiter or tip elements on screen (${noTables})`, '0', leaks.slice(0, 5));
+    const untranslated = [];
+    for (const p of [page, waiter, counter]) untranslated.push(...await p.evaluate(() => window.__i18n?.missing() ?? ['no window.__i18n']));
+    row('texts', untranslated.length === 0, `${untranslated.length} keys without text`, '0', untranslated.slice(0, 6));
+    const errors = [page, other, waiter, counter].flatMap((p) => p.errors);
+    row('page errors', errors.length === 0, `${errors.length} errors`, '0', errors.slice(0, 4));
+    await context.close();
+
+    // ---- closed: the order is scheduled for the next opening
+    const closed = await open(MENU_CLOSED);
+    const cp = await closed.page();
+    await go(cp, at(cfg.home));
+    const status = flat(await cp.textContent('[data-open-status]').catch(() => ''));
+    await addItem(cp, 'refri');
+    await cp.click('[data-bag-open]');
+    await cp.click('#bag label:has(input[name=mode][value=pickup])');
+    await cp.fill('#bag input[name=name]', cfg.customer);
+    await cp.click('#bag [data-send]');
+    await cp.waitForTimeout(300);
+    const cmsg = await waText(cp);
+    const when = `Agendado para: hoje às ${burger.hours.open}`;
+    const stored = await cp.evaluate(() => window.__menu.orders().filter((o) => o.mine).slice(-1)[0]?.scheduled ?? null);
+    row('closed: scheduled', cmsg.includes(when) && stored?.open === burger.hours.open && status.includes(burger.hours.open), `${cmsg.includes(when) ? `"${when}" in the message` : 'no schedule line in the message'}, stored ${stored ? `for ${stored.date} ${stored.open}` : 'as now'}, banner "${status.slice(0, 40)}"`, `"${when}"`);
+    row('closed: page errors', cp.errors.length === 0, `${cp.errors.length} errors`, '0', cp.errors.slice(0, 4));
+    await closed.close();
+  }
+  return rows;
+}
+
 const CHECKS = {
   M1: ['Page height', checkPageHeight],
   M2: ['First project position', checkFirstProject],
@@ -2169,6 +2525,7 @@ const CHECKS = {
   M18: ['Shop motion', checkShopMotion],
   M19: ['Shop brand preview', checkBrandPreview],
   M20: ['Booking demo', checkBooking],
+  M21: ['Digital menu', checkMenu],
 };
 
 // ---------------------------------------------------------------- runner
@@ -2176,6 +2533,7 @@ const CHECKS = {
 async function runPage(browser, baseUrl, config, only, args) {
   const url = baseUrl + config.path;
   const out = [];
+  const firstEvent = args.liveEvents?.length ?? 0;
   for (const id of config.checks.filter((c) => only.includes(c))) {
     const [name, fn] = CHECKS[id];
     let rows;
@@ -2191,6 +2549,12 @@ async function runPage(browser, baseUrl, config, only, args) {
       out.push({ check: id, name, page: config.path, ...row });
     }
   }
+  if (args.live) {
+    const row = liveRow(args.liveEvents.slice(firstEvent));
+    console.log(`${row.pass ? 'PASS' : 'FAIL'}  LIVE · ${config.path} · ${row.viewport}: ${row.value} (limit ${row.limit})`);
+    for (const d of row.detail) console.log(`        - ${d}`);
+    out.push({ check: 'LIVE', name: 'Live test visits', page: config.path, ...row });
+  }
   return out;
 }
 
@@ -2198,18 +2562,24 @@ async function main() {
   const args = parseArgs(process.argv.slice(2));
   const local = args.baseUrl && !args.selfTest ? null : await startStaticServer(ROOT);
   const baseUrl = local ? local.baseUrl : args.baseUrl;
-  const browser = await chromium.launch();
+  const realBrowser = await chromium.launch();
+  const liveEvents = [];
+  const live = !!args.baseUrl && !args.selfTest;
+  const browser = live ? liveBrowser(realBrowser, { tag: true }, liveEvents) : realBrowser;
+  if (live) Object.assign(args, { live: true, liveEvents });
   let failed = false;
   let report;
   try {
     if (args.selfTest) {
       report = [];
-      for (const test of SELF_TESTS.filter((t) => t.only.some((c) => args.only.includes(c)))) {
+      for (const test of SELF_TESTS.filter((t) => [...t.only, t.judge].some((c) => args.only.includes(c)))) {
         console.log(`\n# self-test ${test.page.path} expects ${test.expect.toUpperCase()} on ${test.only.join(',')}`);
         const own = test.root ? await startStaticServer(path.join(ROOT, test.root)) : null;
-        const rows = await runPage(browser, own ? own.baseUrl : baseUrl, test.page, test.only, { ...args, lhRuns: 1 });
+        const testEvents = [];
+        const testBrowser = test.live ? liveBrowser(realBrowser, { tag: test.live === 'tagged', simulate: true }, testEvents) : browser;
+        const rows = await runPage(testBrowser, own ? own.baseUrl : baseUrl, test.page, test.only, { ...args, lhRuns: 1, live: !!test.live, liveEvents: testEvents });
         own?.server.close();
-        for (const id of test.only) {
+        for (const id of test.judge ? [test.judge] : test.only) {
           const own = rows.filter((r) => r.check === id);
           const ok = test.expect === 'pass' ? own.length > 0 && own.every((r) => r.pass) : own.some((r) => !r.pass);
           if (!ok) failed = true;
@@ -2227,7 +2597,7 @@ async function main() {
       console.log(`\n${failures === 0 ? 'ALL CHECKS PASSED' : `${failures} of ${report.length} results FAILED`}`);
     }
   } finally {
-    await browser.close();
+    await realBrowser.close();
     local?.server.close();
   }
   if (args.json) {
