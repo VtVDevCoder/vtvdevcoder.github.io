@@ -362,6 +362,11 @@ keys); "Outro" shows the burger menu and logs `outro-…`. Sample tables, orders
 panels from looking empty. A table's holder is the tab that typed the name (sessionStorage token): one browser can
 play every phone.
 
+**Look (owner, 2026-12-12: no flat lifeless backgrounds):** a Pexels photo on every item (9 added: fries, onion rings,
+cola, juice, grapes, veggie, bacon combo, two açaí cups; credits in `photoCredits`), a photo band on every category
+under a soft gradient, and accent-coloured glows behind the hero and the staff panels, drawn by pseudo-elements so
+every text keeps a solid background the contrast check can measure. WebP 600/300 px with `srcset`, lazy below the fold.
+
 **Metric M21 (desktop and Pixel 7, browser clock fixed: Tuesday 20:00 open, 15:00 closed; prices recomputed from the
 data by the check; each row has a fixture that must fail):**
 | Row | Fixture |

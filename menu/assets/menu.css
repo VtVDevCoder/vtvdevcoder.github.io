@@ -132,6 +132,14 @@ input[aria-invalid]{border-color:var(--err);outline:1px solid var(--err)}
 }
 @media print{.bp-open{display:none}}
 /* ---- menu */
+main{overflow-x:clip}
+/* soft glows in the accent colour behind the hero and the panels (pseudo-elements: text keeps a measurable solid background) */
+.hero,.staff,.qr{position:relative;isolation:isolate}
+.hero::before,.staff::before{content:"";position:absolute;z-index:-1;pointer-events:none;inset:-40px -10% auto auto;width:min(620px,80%);height:420px;background:radial-gradient(closest-side,color-mix(in srgb,var(--accent) 18%,transparent),transparent);filter:blur(10px)}
+.hero::after{content:"";position:absolute;z-index:-1;pointer-events:none;left:-8%;bottom:-40px;width:340px;height:260px;background:radial-gradient(closest-side,color-mix(in srgb,var(--accent) 10%,transparent),transparent)}
+.item,.tcard,.ocard,.jar,.login{box-shadow:0 1px 0 color-mix(in srgb,var(--ink) 4%,transparent),0 10px 24px -18px color-mix(in srgb,var(--ink) 45%,transparent);transition:transform .15s,box-shadow .15s,border-color .15s}
+.item:hover{transform:translateY(-2px);box-shadow:0 16px 30px -18px color-mix(in srgb,var(--accent) 60%,transparent)}
+.hero-ph img{box-shadow:0 30px 60px -30px color-mix(in srgb,var(--accent) 55%,transparent)}
 :root[data-tables=no] .needs-tables{display:none!important}
 :root[data-tables=yes] .no-tables-note{display:none}
 .status{margin:0 0 8px;padding:10px 14px;border-radius:12px;background:var(--sand);font-weight:600}
@@ -144,7 +152,12 @@ input[aria-invalid]{border-color:var(--err);outline:1px solid var(--err)}
 .cats{display:flex;gap:8px;overflow-x:auto;padding:12px 0;margin:0 0 8px;position:sticky;top:0;z-index:5;background:var(--bg);scrollbar-width:none}
 .cats a{flex:none;display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border:1px solid var(--line);border-radius:999px;color:var(--ink);text-decoration:none;font-size:14px;background:var(--surface)}
 .cats a:hover{border-color:var(--accent)}
-.cat{padding:12px 0 8px;scroll-margin-top:72px}.cat h2{margin:0 0 12px}
+.cat{padding:12px 0 8px;scroll-margin-top:72px}
+/* category band: the photo under a soft gradient; the title sits on its own dark chip so it reads on any photo */
+.cat-head{position:relative;height:150px;margin:0 0 14px;border-radius:var(--radius);overflow:hidden;background:var(--sand);display:flex;align-items:flex-end;padding:14px}
+.cat-head img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.cat-head::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 30%,rgba(0,0,0,.45)),linear-gradient(90deg,color-mix(in srgb,var(--accent) 35%,transparent),transparent 60%)}
+.cat-head h2{position:relative;z-index:1;margin:0;padding:6px 14px;border-radius:999px;background:rgba(12,10,9,.72);color:#fff;font-size:22px;backdrop-filter:blur(4px)}
 .items{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
 .item{width:100%;display:flex;gap:14px;align-items:flex-start;text-align:left;padding:12px;border:1px solid var(--line);border-radius:var(--radius);background:var(--surface);color:var(--ink);font:15px/1.45 var(--sans);cursor:pointer;min-height:96px}
 .item:hover{border-color:var(--accent)}

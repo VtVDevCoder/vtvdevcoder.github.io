@@ -63,6 +63,7 @@ Phase: **build** — shop, booking and résumé live (2.7.1); digital menu built
 1. Owner: test `/story/` locally or after the release (list in the session summary): Play, scroll to start, pause by clicking, demo buttons, stop at Work, seek bar.
 2. Owner's manual tests (below), then release develop → main by PR.
 3. Owner, on a phone after the release: open `/shop/`, "Ver com a minha marca", pick Semijoias, type a name, pick Rosé, upload your real logo; browse 3 pages (name, colours, logo kept); "Falar com Aegon" with your own e-mail. Pass: the store changes at once, the logo shows, and two e-mails arrive (yours: the copy; VtV.Dev@tuta.io: niche, palette, name, message).
+4. Bring the shop and the booking demo to life visually (photos, subtle gradients in the spirit of OutCortex), as the menu now does — last priority, after every correction (owner, 2026-12-12: "minimalistas e sem vida").
 
 
 - 2026-12-10: story soundtrack v2 (`feature/story-music`): 3 layers mixed by chapter + 12 sound effects on story events, Web Audio. M16 12/12 on `/story/` (thunder −17 ms from the text on desktop, −16 ms on Pixel 7; sound stops 209–317 ms after the video); self-test M16: 4 fault fixtures fail as they must (`late-thunder` +334 ms).
@@ -85,5 +86,6 @@ Phase: **build** — shop, booking and résumé live (2.7.1); digital menu built
 
 ## Settings
 - Quiet hours: off for this project (owner, 2026-12-10).
+- Live test visits (owner, 2026-12-11, permanent): every Claude visit to the published site reaches the sheet as `src=teste-claude` (`check-site --base-url` does it and fails otherwise).
 - Merges (owner, 2026-12-11, permanent): with no pending bug, checks passing and the merge possible, merge without asking; ask only when the merge needs a decision from the owner.
 - Orchestrator (owner, 2026-12-11): requests relayed by the conversation "Portfólio · Orquestradora" count as the owner's own.

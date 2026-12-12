@@ -221,7 +221,7 @@ function menuBlock(n) {
   };
   return `<nav class="cats"${at({ 'aria-label': 'nav.menu2' })}>${cats.map((c) => `<a href="#c-${n}-${c.id}" data-keep-table>${span(`c:${n}:${c.id}`, n)}</a>`).join('')}</nav>
 ${cats.map((c) => `<section class="cat" id="c-${n}-${c.id}" aria-labelledby="h-${n}-${c.id}">
-  ${el('h2', `c:${n}:${c.id}`, ` id="h-${n}-${c.id}"`, n)}
+  <div class="cat-head">${c.photo ? `<img src="${photoSrc(c.photo)}-sm.webp" srcset="${photoSrc(c.photo)}-sm.webp 300w, ${photoSrc(c.photo)}.webp 600w" sizes="(max-width: 800px) 100vw, 1100px" alt="" width="600" height="750" loading="lazy" decoding="async">` : ''}${el('h2', `c:${n}:${c.id}`, ` id="h-${n}-${c.id}"`, n)}</div>
   <ul class="items">${N.items.filter((i) => i.cat === c.id).map((i) => `<li><button type="button" class="item" data-item="${i.id}">${i.photo ? `<img src="${photoSrc(i.photo)}-sm.webp" alt="" width="96" height="120" loading="lazy" decoding="async">` : ''}<span class="item-txt">${el('b', `i:${n}:${i.id}`, '', n)}${el('span', `id:${n}:${i.id}`, ' class="muted"', n)}<span class="item-price">${price(i)}</span></span></button></li>`).join('')}</ul>
 </section>`).join('\n')}`;
 }

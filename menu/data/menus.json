@@ -7,6 +7,12 @@
     { "id": "lagoa", "name": "Lagoa da Conceição", "fee": 12 }
   ],
   "tables": 10,
+  "photoCredits": {
+    "burger-veggie": "https://www.pexels.com/photo/41417466/", "burger-combo-bacon": "https://www.pexels.com/photo/5555667/",
+    "side-fries": "https://www.pexels.com/photo/4109273/", "side-onion": "https://www.pexels.com/photo/8880738/",
+    "drink-cola": "https://www.pexels.com/photo/8879617/", "drink-juice": "https://www.pexels.com/photo/6412586/", "drink-grape": "https://www.pexels.com/photo/6944874/",
+    "acai-power": "https://www.pexels.com/photo/37789425/", "acai-kids": "https://www.pexels.com/photo/12273052/"
+  },
   "niches": {
     "burger": {
       "brand": "Brasa Burger",
@@ -22,10 +28,10 @@
         "about": ["Rua Bocaiúva, 210 — Florianópolis / SC (endereço fictício). Todos os dias, das 18h às 23h30.", "Rua Bocaiúva, 210 — Florianópolis, Brazil (fictional address). Every day, 6 pm to 11:30 pm.", "Rua Bocaiúva, 210 — Florianópolis, Brasil (dirección ficticia). Todos los días, de 18 a 23:30 h."]
       },
       "categories": [
-        { "id": "burgers", "name": ["Burgers", "Burgers", "Hamburguesas"] },
-        { "id": "combos", "name": ["Combos", "Combos", "Combos"] },
-        { "id": "porcoes", "name": ["Porções", "Sides", "Porciones"] },
-        { "id": "bebidas", "name": ["Bebidas", "Drinks", "Bebidas"] }
+        { "id": "burgers", "photo": "burger-classico", "name": ["Burgers", "Burgers", "Hamburguesas"] },
+        { "id": "combos", "photo": "burger-combo", "name": ["Combos", "Combos", "Combos"] },
+        { "id": "porcoes", "photo": "side-fries", "name": ["Porções", "Sides", "Porciones"] },
+        { "id": "bebidas", "photo": "drink-juice", "name": ["Bebidas", "Drinks", "Bebidas"] }
       ],
       "groups": {
         "ponto": { "name": ["Ponto da carne", "How cooked", "Punto de la carne"], "min": 1, "max": 1, "choices": [
@@ -41,13 +47,13 @@
         { "id": "classico", "cat": "burgers", "price": 32, "photo": "burger-classico", "groups": ["ponto", "extras"], "name": ["Clássico", "Classic", "Clásico"], "desc": ["Blend de 160 g, queijo, alface, tomate e molho da casa.", "160 g patty, cheese, lettuce, tomato and house sauce.", "Carne de 160 g, queso, lechuga, tomate y salsa de la casa."] },
         { "id": "bacon", "cat": "burgers", "price": 38, "photo": "burger-hero", "groups": ["ponto", "extras"], "name": ["Bacon Brasa", "Bacon Brasa", "Bacon Brasa"], "desc": ["Blend de 160 g, cheddar, bacon crocante e cebola roxa.", "160 g patty, cheddar, crispy bacon and red onion.", "Carne de 160 g, cheddar, bacon crocante y cebolla morada."] },
         { "id": "especial", "cat": "burgers", "price": 44, "photo": "burger-especial", "groups": ["ponto", "extras"], "name": ["Duplo Especial", "Double Special", "Doble Especial"], "desc": ["Dois blends de 120 g, queijo prato, picles e maionese de alho.", "Two 120 g patties, cheese, pickles and garlic mayo.", "Dos carnes de 120 g, queso, pepinillos y mayonesa de ajo."] },
-        { "id": "veggie", "cat": "burgers", "price": 34, "groups": ["extras"], "name": ["Veggie de grão-de-bico", "Chickpea veggie", "Veggie de garbanzo"], "desc": ["Hambúrguer de grão-de-bico, rúcula, tomate e molho de iogurte.", "Chickpea patty, rocket, tomato and yoghurt sauce.", "Hamburguesa de garbanzo, rúcula, tomate y salsa de yogur."] },
+        { "id": "veggie", "cat": "burgers", "price": 34, "photo": "burger-veggie", "groups": ["extras"], "name": ["Veggie de grão-de-bico", "Chickpea veggie", "Veggie de garbanzo"], "desc": ["Hambúrguer de grão-de-bico, rúcula, tomate e molho de iogurte.", "Chickpea patty, rocket, tomato and yoghurt sauce.", "Hamburguesa de garbanzo, rúcula, tomate y salsa de yogur."] },
         { "id": "combo-classico", "cat": "combos", "price": 45, "photo": "burger-combo", "groups": ["ponto", "bebida"], "name": ["Combo Clássico", "Classic combo", "Combo Clásico"], "desc": ["Clássico + batata pequena + bebida.", "Classic + small fries + drink.", "Clásico + papas pequeñas + bebida."] },
-        { "id": "combo-bacon", "cat": "combos", "price": 51, "groups": ["ponto", "bebida"], "name": ["Combo Bacon Brasa", "Bacon Brasa combo", "Combo Bacon Brasa"], "desc": ["Bacon Brasa + batata pequena + bebida.", "Bacon Brasa + small fries + drink.", "Bacon Brasa + papas pequeñas + bebida."] },
-        { "id": "batata", "cat": "porcoes", "price": 16, "groups": ["tamanho-batata"], "name": ["Batata frita", "French fries", "Papas fritas"], "desc": ["Batata rústica com páprica.", "Rustic fries with paprika.", "Papas rústicas con pimentón."] },
-        { "id": "onion", "cat": "porcoes", "price": 22, "name": ["Onion rings", "Onion rings", "Aros de cebolla"], "desc": ["Anéis de cebola empanados com molho barbecue.", "Battered onion rings with barbecue sauce.", "Aros de cebolla rebozados con salsa barbacoa."] },
-        { "id": "refri", "cat": "bebidas", "price": 7, "name": ["Refrigerante lata", "Soft drink can", "Gaseosa lata"], "desc": ["350 ml.", "350 ml.", "350 ml."] },
-        { "id": "suco", "cat": "bebidas", "price": 10, "name": ["Suco natural", "Fresh juice", "Jugo natural"], "desc": ["Laranja, limão ou abacaxi com hortelã.", "Orange, lime or pineapple with mint.", "Naranja, limón o piña con menta."] }
+        { "id": "combo-bacon", "cat": "combos", "price": 51, "photo": "burger-combo-bacon", "groups": ["ponto", "bebida"], "name": ["Combo Bacon Brasa", "Bacon Brasa combo", "Combo Bacon Brasa"], "desc": ["Bacon Brasa + batata pequena + bebida.", "Bacon Brasa + small fries + drink.", "Bacon Brasa + papas pequeñas + bebida."] },
+        { "id": "batata", "cat": "porcoes", "price": 16, "photo": "side-fries", "groups": ["tamanho-batata"], "name": ["Batata frita", "French fries", "Papas fritas"], "desc": ["Batata rústica com páprica.", "Rustic fries with paprika.", "Papas rústicas con pimentón."] },
+        { "id": "onion", "cat": "porcoes", "price": 22, "photo": "side-onion", "name": ["Onion rings", "Onion rings", "Aros de cebolla"], "desc": ["Anéis de cebola empanados com molho barbecue.", "Battered onion rings with barbecue sauce.", "Aros de cebolla rebozados con salsa barbacoa."] },
+        { "id": "refri", "cat": "bebidas", "price": 7, "photo": "drink-cola", "name": ["Refrigerante lata", "Soft drink can", "Gaseosa lata"], "desc": ["350 ml.", "350 ml.", "350 ml."] },
+        { "id": "suco", "cat": "bebidas", "price": 10, "photo": "drink-juice", "name": ["Suco natural", "Fresh juice", "Jugo natural"], "desc": ["Laranja, limão ou abacaxi com hortelã.", "Orange, lime or pineapple with mint.", "Naranja, limón o piña con menta."] }
       ]
     },
     "pizza": {
@@ -64,9 +70,9 @@
         "about": ["Rua Lauro Müller, 77 — Florianópolis / SC (endereço fictício). Terça a domingo, das 18h às 23h30.", "Rua Lauro Müller, 77 — Florianópolis, Brazil (fictional address). Tuesday to Sunday, 6 pm to 11:30 pm.", "Rua Lauro Müller, 77 — Florianópolis, Brasil (dirección ficticia). De martes a domingo, de 18 a 23:30 h."]
       },
       "categories": [
-        { "id": "pizzas", "name": ["Pizzas", "Pizzas", "Pizzas"] },
-        { "id": "meio", "name": ["Meio a meio", "Half and half", "Mitad y mitad"] },
-        { "id": "bebidas", "name": ["Bebidas", "Drinks", "Bebidas"] }
+        { "id": "pizzas", "photo": "pizza-margherita", "name": ["Pizzas", "Pizzas", "Pizzas"] },
+        { "id": "meio", "photo": "pizza-hero", "name": ["Meio a meio", "Half and half", "Mitad y mitad"] },
+        { "id": "bebidas", "photo": "drink-cola", "name": ["Bebidas", "Drinks", "Bebidas"] }
       ],
       "groups": {
         "tamanho": { "name": ["Tamanho", "Size", "Tamaño"], "min": 1, "max": 1, "choices": [
@@ -83,8 +89,8 @@
         { "id": "portuguesa", "cat": "pizzas", "price": 54, "photo": "pizza-portuguesa", "groups": ["tamanho", "borda"], "name": ["Portuguesa", "Portuguese", "Portuguesa"], "desc": ["Presunto, ovo, cebola, pimentão e azeitona.", "Ham, egg, onion, pepper and olives.", "Jamón, huevo, cebolla, morrón y aceitunas."] },
         { "id": "quatro", "cat": "pizzas", "price": 58, "photo": "pizza-quatro", "groups": ["tamanho", "borda"], "name": ["Quatro queijos", "Four cheeses", "Cuatro quesos"], "desc": ["Mussarela, provolone, parmesão e gorgonzola.", "Mozzarella, provolone, parmesan and gorgonzola.", "Muzzarella, provolone, parmesano y gorgonzola."] },
         { "id": "meio-a-meio", "cat": "meio", "price": 0, "photo": "pizza-hero", "groups": ["sabores", "tamanho", "borda"], "name": ["Pizza meio a meio", "Half-and-half pizza", "Pizza mitad y mitad"], "desc": ["Escolha dois sabores; cobramos o mais caro.", "Choose two flavours; we charge the dearer one.", "Elige dos sabores; cobramos el más caro."] },
-        { "id": "refri-2l", "cat": "bebidas", "price": 14, "name": ["Refrigerante 2 L", "Soft drink 2 L", "Gaseosa 2 L"], "desc": ["Para a mesa toda.", "For the whole table.", "Para toda la mesa."] },
-        { "id": "suco-uva", "cat": "bebidas", "price": 12, "name": ["Suco de uva integral", "Whole grape juice", "Jugo de uva integral"], "desc": ["500 ml.", "500 ml.", "500 ml."] }
+        { "id": "refri-2l", "cat": "bebidas", "price": 14, "photo": "drink-cola", "name": ["Refrigerante 2 L", "Soft drink 2 L", "Gaseosa 2 L"], "desc": ["Para a mesa toda.", "For the whole table.", "Para toda la mesa."] },
+        { "id": "suco-uva", "cat": "bebidas", "price": 12, "photo": "drink-grape", "name": ["Suco de uva integral", "Whole grape juice", "Jugo de uva integral"], "desc": ["500 ml.", "500 ml.", "500 ml."] }
       ]
     },
     "acai": {
@@ -101,8 +107,8 @@
         "about": ["Av. Rubens de Arruda Ramos, 1500 — Florianópolis / SC (endereço fictício). Todos os dias, das 10h às 22h.", "Av. Rubens de Arruda Ramos, 1500 — Florianópolis, Brazil (fictional address). Every day, 10 am to 10 pm.", "Av. Rubens de Arruda Ramos, 1500 — Florianópolis, Brasil (dirección ficticia). Todos los días, de 10 a 22 h."]
       },
       "categories": [
-        { "id": "monte", "name": ["Monte o seu", "Build your own", "Arma el tuyo"] },
-        { "id": "prontos", "name": ["Copos prontos", "Ready cups", "Vasos listos"] }
+        { "id": "monte", "photo": "acai-tigela", "name": ["Monte o seu", "Build your own", "Arma el tuyo"] },
+        { "id": "prontos", "photo": "acai-frutas", "name": ["Copos prontos", "Ready cups", "Vasos listos"] }
       ],
       "groups": {
         "copo": { "name": ["Tamanho", "Size", "Tamaño"], "min": 1, "max": 1, "choices": [
@@ -116,8 +122,8 @@
         { "id": "monte", "cat": "monte", "price": 18, "photo": "acai-tigela", "groups": ["copo", "gratis", "extras"], "name": ["Açaí no copo", "Açaí cup", "Açaí en vaso"], "desc": ["Açaí puro batido na hora. Escolha o tamanho e os acompanhamentos.", "Pure açaí blended to order. Choose the size and the toppings.", "Açaí puro batido al momento. Elige el tamaño y los toppings."] },
         { "id": "tigela", "cat": "monte", "price": 26, "photo": "acai-hero", "groups": ["gratis", "extras"], "name": ["Tigela 500 ml", "500 ml bowl", "Bowl de 500 ml"], "desc": ["Na tigela, para comer aqui ou levar.", "In a bowl, to eat in or take away.", "En bowl, para comer aquí o llevar."] },
         { "id": "tropical", "cat": "prontos", "price": 28, "photo": "acai-frutas", "groups": ["copo"], "name": ["Tropical", "Tropical", "Tropical"], "desc": ["Açaí com morango, kiwi, banana e granola.", "Açaí with strawberry, kiwi, banana and granola.", "Açaí con frutilla, kiwi, banana y granola."] },
-        { "id": "power", "cat": "prontos", "price": 30, "groups": ["copo"], "name": ["Power", "Power", "Power"], "desc": ["Açaí com pasta de amendoim, banana e whey.", "Açaí with peanut butter, banana and whey.", "Açaí con mantequilla de maní, banana y whey."] },
-        { "id": "kids", "cat": "prontos", "price": 16, "name": ["Kids 200 ml", "Kids 200 ml", "Kids 200 ml"], "desc": ["Açaí com leite em pó e confete de chocolate.", "Açaí with milk powder and chocolate sprinkles.", "Açaí con leche en polvo y confites de chocolate."] }
+        { "id": "power", "cat": "prontos", "price": 30, "photo": "acai-power", "groups": ["copo"], "name": ["Power", "Power", "Power"], "desc": ["Açaí com pasta de amendoim, banana e whey.", "Açaí with peanut butter, banana and whey.", "Açaí con mantequilla de maní, banana y whey."] },
+        { "id": "kids", "cat": "prontos", "price": 16, "photo": "acai-kids", "name": ["Kids 200 ml", "Kids 200 ml", "Kids 200 ml"], "desc": ["Açaí com leite em pó e confete de chocolate.", "Açaí with milk powder and chocolate sprinkles.", "Açaí con leche en polvo y confites de chocolate."] }
       ]
     }
   }
