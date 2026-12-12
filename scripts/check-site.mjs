@@ -60,6 +60,7 @@ const LIMITS = {
   pinnedMaxScreens: 0.25, // M5
   horizontalDriftPx: 24, // M6
   minTargetPx: 24, // M7: strip arrow size
+  stripSnapPx: 4, // M7: an item counts as on its snap point within this distance
   resumeMinBytes: 10_000, // M8
   resumeMaxPages: 2, // M8: a recruiter reads two pages; a third holding two lines looks broken
   contrastNormal: 4.5, // M10: WCAG AA body text
@@ -250,6 +251,7 @@ const SELF_TESTS = [
   { page: fixturePage('pinned'), only: ['M5'], expect: 'fail' },
   { page: fixturePage('drift'), only: ['M6'], expect: 'fail' },
   { page: fixturePage('bad-strip'), only: ['M7'], expect: 'fail' },
+  ...['strip-jump', 'strip-scrollbar', 'strip-key-jump'].map((name) => ({ page: fixturePage(name), only: ['M7'], expect: 'fail' })), // one-item steps, hidden scrollbar
   {
     page: fixturePage('broken', {
       resume: { file: '/tests/fixtures/broken/missing.pdf', download: '#dl' },
@@ -662,8 +664,39 @@ async function checkHorizontalDrift(ctx) { // M6
 // A strip is any element that scrolls sideways natively and holds 3+ items.
 // Contract: tabindex="0" (or focusable), scroll-snap on x, and two visible
 // buttons with aria-controls="<strip id>" and data-strip="prev" / "next".
+// Snap positions of a strip's items, from each item's scroll-snap-align (start,
+// center, end), clamped to the scroll range. Used by M7 to judge one-item steps.
+function snapTargets(el) {
+  const cs = getComputedStyle(el), padL = parseFloat(cs.scrollPaddingLeft) || 0, padR = parseFloat(cs.scrollPaddingRight) || 0;
+  const port = el.clientWidth - padL - padR, max = el.scrollWidth - el.clientWidth;
+  const box = el.getBoundingClientRect(), out = new Set();
+  for (const item of el.children) {
+    const align = getComputedStyle(item).scrollSnapAlign.trim().split(/\s+/).pop();
+    if (!align || align === 'none') continue;
+    const prevT = item.style.transform; item.style.transform = 'none';
+    const r = item.getBoundingClientRect(); item.style.transform = prevT;
+    const left = r.left - box.left - el.clientLeft + el.scrollLeft;
+    let t = left - padL;
+    if (align === 'center') t = left + r.width / 2 - padL - port / 2;
+    else if (align === 'end') t = left + r.width - padL - port;
+    out.add(Math.round(Math.min(max, Math.max(0, t))));
+  }
+  return [...out].sort((a, b) => a - b);
+}
+
 async function checkStrips(ctx) { // M7
-  const { context, page } = await openPage(ctx.browser, ctx.url, 'desktop');
+  // Headless Chromium hides scrollbars by default; M7 needs them drawn to see one.
+  const raw = await chromium.launch({ ignoreDefaultArgs: ['--hide-scrollbars'] });
+  const browser = ctx.args?.live ? liveBrowser(raw, { tag: true }, ctx.args.liveEvents) : raw;
+  try {
+    return await checkStripsIn(browser, ctx);
+  } finally {
+    await raw.close();
+  }
+}
+
+async function checkStripsIn(browser, ctx) {
+  const { context, page } = await openPage(browser, ctx.url, 'desktop');
   const count = await page.evaluate(() => {
     const strips = [...document.querySelectorAll('body *')].filter((el) => {
       const cs = getComputedStyle(el);
@@ -690,23 +723,45 @@ async function checkStrips(ctx) { // M7
         focusable: el.tabIndex >= 0,
         prev: vis(ctl('prev')),
         next: vis(ctl('next')),
+        bar: el.offsetHeight - el.clientHeight - el.clientTop * 2,
       };
     }, LIMITS.minTargetPx);
     if (!info.snap) problems.push('no scroll-snap on x');
     if (!info.prev || !info.next) problems.push('missing visible prev/next buttons');
     const scrollLeft = () => strip.evaluate((el) => el.scrollLeft);
-    const reset = () => strip.evaluate((el) => { el.style.scrollBehavior = 'auto'; el.scrollLeft = 0; el.style.scrollBehavior = ''; });
+    const settle = async () => { // wait until a smooth scroll stops
+      let last = await scrollLeft();
+      for (let k = 0; k < 30; k += 1) {
+        await sleep(100);
+        const now = await scrollLeft();
+        if (Math.abs(now - last) < 0.5 && k >= 3) return now;
+        last = now;
+      }
+      return last;
+    };
+    const reset = async () => { await strip.evaluate((el) => { el.style.scrollBehavior = 'auto'; el.scrollLeft = 0; el.style.scrollBehavior = ''; }); await sleep(150); };
+    const targets = await strip.evaluate(snapTargets);
+    const at = (left) => targets.findIndex((t) => Math.abs(t - left) <= LIMITS.stripSnapPx);
+    const steps = [];
 
     if (info.next) {
       await reset();
-      await page.locator(`[aria-controls="${info.name}"][data-strip="next"]`).click();
-      await sleep(700);
+      const next = page.locator(`[aria-controls="${info.name}"][data-strip="next"]`);
+      let index = 0;
+      for (let k = 1; k < targets.length; k += 1) {
+        if (await next.isDisabled()) { steps.push(`next disabled at item ${index + 1} of ${targets.length}`); break; }
+        await next.click();
+        const left = await settle();
+        const got = at(left);
+        if (got !== k) { steps.push(`click ${k}: ${got < 0 ? `off snap (${Math.round(left)} px)` : `item ${got + 1}`}, expected item ${k + 1}`); break; }
+        index = got;
+      }
       if (await scrollLeft() <= 0) problems.push('next button does not scroll');
       else if (info.prev) {
-        const at = await scrollLeft();
+        const before = at(await scrollLeft());
         await page.locator(`[aria-controls="${info.name}"][data-strip="prev"]`).click();
-        await sleep(700);
-        if (await scrollLeft() >= at) problems.push('prev button does not scroll');
+        const got = at(await settle());
+        if (got !== before - 1) steps.push(`prev: item ${got < 0 ? '?' : got + 1}, expected item ${before}`);
       }
     }
     if (!info.focusable) problems.push('not keyboard focusable');
@@ -714,8 +769,9 @@ async function checkStrips(ctx) { // M7
       await reset();
       await strip.focus();
       await page.keyboard.press('ArrowRight');
-      await sleep(500);
-      if (await scrollLeft() <= 0) problems.push('ArrowRight does not scroll');
+      const left = await settle();
+      if (left <= 0) problems.push('ArrowRight does not scroll');
+      else if (at(left) !== 1) steps.push(`ArrowRight: ${at(left) < 0 ? `off snap (${Math.round(left)} px)` : `item ${at(left) + 1}`}, expected item 2`);
     }
     await reset();
     const box = await strip.boundingBox();
@@ -728,7 +784,10 @@ async function checkStrips(ctx) { // M7
     await sleep(500);
     if (await scrollLeft() <= 0) problems.push('Shift + wheel does not scroll');
 
-    results.push({ viewport: `desktop strip "${info.name}"`, pass: problems.length === 0, value: problems.length ? problems.join('; ') : 'ok', limit: 'snap, arrows, keyboard, Shift+wheel' });
+    const where = `desktop strip "${info.name}"`;
+    results.push({ viewport: where, pass: problems.length === 0, value: problems.length ? problems.join('; ') : 'ok', limit: 'snap, arrows, keyboard, Shift+wheel' });
+    results.push({ viewport: `${where}: one item per step`, pass: steps.length === 0, value: steps.length ? steps.join('; ') : `${targets.length} items, each ›, ‹ and → moved 1`, limit: `next item on its snap point (±${LIMITS.stripSnapPx} px)` });
+    results.push({ viewport: `${where}: scrollbar`, pass: info.bar === 0, value: `${info.bar} px`, limit: '0 px (hidden)' });
   }
   await context.close();
   if (results.length === 0) results.push({ viewport: 'desktop', pass: true, value: 'no horizontal strips', limit: 'contract per strip' });
