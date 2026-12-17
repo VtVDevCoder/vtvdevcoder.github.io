@@ -213,10 +213,10 @@
   function renderFlow() {
     if (!flowEl) return;
     const list = steps(), i = list.indexOf(state.step);
-    const head = state.step === 'done' ? '' : `<div class="flow-head"><p class="muted small">${esc(t('flow.progress', { n: i + 1, total: list.length }))}</p><div class="bar-track"><i style="width:${((i + 1) / list.length) * 100}%"></i></div>${i > 0 ? `<button type="button" class="link" data-back>${esc(t('flow.back'))}</button>` : ''}</div>`;
+    const head = state.step === 'done' ? '' : `<div class="flow-head"><p class="muted small">${esc(t('flow.progress', { n: i + 1, total: list.length }))}</p><div class="bar-track"><i style="width:${((i + 1) / list.length) * 100}%"></i></div>${i > 0 ? `<button type="button" class="link" data-back>${esc(t('flow.back'))}</button>` : ''}</div>${i > 0 && state.service ? (() => { const s = serviceOf(state.service); return `<p class="picked" data-picked="${s.id}"><span class="muted">${esc(t('flow.picked'))}</span> <b>${esc(svcName(s))}</b> · ${esc(t('svc.min', { n: s.min }))} · ${brl(s.price)}</p>`; })() : ''}`;
     let body = '';
     if (state.step === 'service') {
-      body = `<h3 tabindex="-1">${esc(t('step.service'))}</h3><div class="opts">${N().services.map((s) => opt(`data-service="${s.id}"`, esc(svcName(s)), `${esc(t('svc.min', { n: s.min }))} · ${brl(s.price)}`)).join('')}</div>`;
+      body = `<h3 tabindex="-1">${esc(t('step.service'))}</h3><div class="opts svc-opts">${N().services.map((s) => opt(`data-service="${s.id}"`, esc(svcName(s)), esc(t(`sd:${niche()}:${s.id}`)), `<span class="meta">${esc(t('svc.min', { n: s.min }))} · <b translate="no">${brl(s.price)}</b></span>`)).join('')}</div>`;
     } else if (state.step === 'pro') {
       body = `<h3 tabindex="-1">${esc(t('step.pro'))}</h3><div class="opts">${opt('data-pro="any"', esc(t('pro.any')), esc(t('pro.anyHint')))}${N().pros.map((p) => opt(`data-pro="${p.id}"`, esc(p.name), esc(nt('pro')), `<i class="avatar" aria-hidden="true">${esc(p.name[0])}</i>`)).join('')}</div>`;
     } else if (state.step === 'day') {

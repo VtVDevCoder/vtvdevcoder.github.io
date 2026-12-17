@@ -116,6 +116,8 @@ h1,.h1{font-size:clamp(32px,5vw,52px)}h2{font-size:clamp(22px,3vw,30px)}h3{font-
 .opt,.day,.time{display:grid;gap:2px;text-align:left;min-height:56px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font:15px var(--sans);cursor:pointer;position:relative}
 .opt span,.day span,.time span{font-size:13px;color:var(--muted)}
 .opt:hover,.day:not(:disabled):hover,.time:hover{border-color:var(--accent)}
+.svc-opts .opt .meta{color:var(--ink);font-size:14px;margin-top:4px}
+.picked{margin:10px 0 0;font-size:15px}
 .opt .avatar{position:absolute;right:12px;top:50%;transform:translateY(-50%);width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--accent);color:var(--on-accent);font-style:normal;font-weight:700}
 .days{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px}
 .day:disabled{opacity:1;background:var(--sand);cursor:not-allowed}.day:disabled b{color:var(--muted);font-weight:500}

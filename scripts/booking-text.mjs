@@ -14,6 +14,7 @@ export const BOOKING_TEXT = {
   'flow.h': ['Agende seu horário', 'Book your time', 'Reserva tu turno'],
   'flow.progress': ['Etapa {n} de {total}', 'Step {n} of {total}', 'Paso {n} de {total}'],
   'flow.back': ['Voltar', 'Back', 'Volver'],
+  'flow.picked': ['Serviço:', 'Service:', 'Servicio:'],
   'step.service': ['Escolha o serviço', 'Choose the service', 'Elige el servicio'],
   'step.pro': ['Com quem?', 'With whom?', '¿Con quién?'],
   'step.day': ['Qual dia?', 'Which day?', '¿Qué día?'],

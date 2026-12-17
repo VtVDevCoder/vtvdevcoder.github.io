@@ -308,7 +308,7 @@ const SELF_TESTS = [
   ...[['nome-sent', 'fail']].map(([name, expect]) => ({ page: fixturePage(`booking/${name}`, { nicheLinks: { slugs: NICHE_SLUGS.booking, browse: ['admin/', './'] } }), only: ['M22'], expect })),
   ...[['documented', 'pass'], ['undocumented', 'fail']].map(([name, expect]) => ({ page: fixturePage(`params/${name}`, { nicheLinks: { paramsDoc: { root: `tests/fixtures/params/${name}`, doc: 'links.md' } } }), only: ['M22'], expect })),
   ...[['good', 'pass'], ['nicho-ignored', 'fail']].map(([name, expect]) => ({ page: fixturePage(`booking/${name}`, { nicheLinks: { slugs: NICHE_SLUGS.booking, browse: ['admin/', './'] } }), only: ['M22'], expect })),
-  ...[['good', 'pass'], ['double-booking', 'fail'], ['duration-ignored', 'fail'], ['past-slots', 'fail'], ['no-time', 'fail'], ['not-persisted', 'fail']].map(([name, expect]) => ({
+  ...[['good', 'pass'], ['services-twice', 'fail'], ['double-booking', 'fail'], ['duration-ignored', 'fail'], ['past-slots', 'fail'], ['no-time', 'fail'], ['not-persisted', 'fail']].map(([name, expect]) => ({
     page: fixturePage(`booking/${name}`, { booking: BOOKING_CHECK }),
     only: ['M20'],
     expect,
@@ -2418,6 +2418,57 @@ async function checkBooking(ctx) { // M20
     page.on('pageerror', (e) => errors.push(e.message));
     await page.goto(new URL(cfg.home, base).href, { waitUntil: 'load' });
     await page.waitForTimeout(300);
+
+    // 0. one path: the services are listed once, every pointer-shaped element does
+    // something, and a tap on a service shows the next step with that service marked.
+    const once = await page.evaluate(() => {
+      const data = JSON.parse(document.querySelector('#niches').textContent);
+      const names = [...document.querySelectorAll('[data-flow] [data-service] > b')].map((b) => b.textContent.trim());
+      const vis = (e) => e.checkVisibility({ opacityProperty: true, visibilityProperty: true }) && e.getBoundingClientRect().width > 0;
+      const twice = names.filter((n) => [...document.querySelectorAll('body *')].filter((e) => vis(e) && [...e.childNodes].some((c) => c.nodeType === 3 && c.textContent.trim() === n)).length > 1);
+      const live = 'a[href],button,input,select,textarea,label,summary,[role=button][tabindex],[onclick],[contenteditable]';
+      const dead = [...document.querySelectorAll('body *')].filter((e) => vis(e) && getComputedStyle(e).cursor === 'pointer' && !e.closest(live))
+        .map((e) => `${e.tagName.toLowerCase()}.${String(e.className).split(' ')[0]} "${e.textContent.trim().slice(0, 24)}"`);
+      return { count: names.length, total: data.niches[document.documentElement.dataset.niche]?.services.length, twice, dead };
+    });
+    row('services listed once', once.count > 0 && once.count === once.total && once.twice.length === 0, `${once.count} of ${once.total} services in the flow; ${once.twice.length} also shown elsewhere`, 'each once, as step 1', once.twice.slice(0, 4));
+    row('no dead clickables', once.dead.length === 0, `${once.dead.length} pointer-shaped elements without an action`, '0', once.dead.slice(0, 4));
+    {
+      const tapEach = async () => { // every service: tap it, wait for the next step on screen with it marked
+        await page.reload({ waitUntil: 'load' });
+        await page.waitForTimeout(200);
+        const ids = await page.$$eval('[data-flow] [data-service]', (bs) => bs.map((x) => x.dataset.service));
+        const out = [];
+        for (const id of ids) {
+          await page.reload({ waitUntil: 'load' });
+          await page.waitForTimeout(200);
+          const t0 = Date.now();
+          await page.click(`[data-flow] [data-service="${id}"]`);
+          const ms = await page.waitForFunction((sid) => {
+            const marked = document.querySelector(`[data-flow] [data-picked="${sid}"]`);
+            const next = document.querySelector('[data-flow] [data-pro], [data-flow] [data-day]');
+            if (!marked || !next) return false;
+            const r = next.getBoundingClientRect();
+            return r.top >= 0 && r.bottom <= innerHeight;
+          }, id, { timeout: 3000, polling: 20 }).then(() => Date.now() - t0, () => null);
+          out.push([id, ms]);
+        }
+        return out;
+      };
+      const report = (label, res) => {
+        const bad = res.filter(([, ms]) => ms === null || ms > 500);
+        const worst = Math.max(...res.map(([, ms]) => ms ?? Infinity));
+        row(`tap a service: next step${label}`, res.length > 0 && bad.length === 0, `${res.length - bad.length} of ${res.length} services: next step on screen with the service marked, slowest ${Number.isFinite(worst) ? `${worst} ms` : 'never'}`, '≤ 500 ms each', bad.map(([id, ms]) => `${id}: ${ms ?? 'never'}`));
+      };
+      report('', await tapEach());
+      for (const id of cfg.auditNiches ?? []) {
+        await page.evaluate((nid) => localStorage.setItem('bk_brand', JSON.stringify({ niche: nid })), id);
+        report(` (${id})`, await tapEach());
+        await page.evaluate(() => localStorage.removeItem('bk_brand'));
+      }
+      await page.reload({ waitUntil: 'load' });
+      await page.waitForTimeout(300);
+    }
 
     // 1. a booking from the home page, counting taps
     let taps = 0;
