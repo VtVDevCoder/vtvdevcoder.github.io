@@ -30,7 +30,7 @@ const jsQR = require('jsqr');
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const LIGHTHOUSE_VERSION = '13.8.0';
-const ALL_CHECKS = ['M1', 'M2', 'M3', 'M4', 'M5', 'M6', 'M7', 'M8', 'M9', 'M10', 'M11', 'M12', 'M13', 'M14', 'M15', 'M16', 'M17', 'M18', 'M19', 'M20', 'M21', 'M22', 'M23'];
+const ALL_CHECKS = ['M1', 'M2', 'M3', 'M4', 'M5', 'M6', 'M7', 'M8', 'M9', 'M10', 'M11', 'M12', 'M13', 'M14', 'M15', 'M16', 'M17', 'M18', 'M19', 'M20', 'M21', 'M22', 'M23', 'M24'];
 const ANALYTICS_KEYS = ['v', 'type', 'path', 'src', 'depth', 'seconds', 'target'];
 
 // M10 on the shop: every niche palette, light and dark.
@@ -117,6 +117,7 @@ const SITE_PAGES = [
     lighthouse: { performance: 90, accessibility: 95 },
     projectSelector: '#work',
     contact: { numberFile: 'assets/contact.js', minButtons: 2, scan: false }, // M23: the number scan runs once, on /negocios/
+    mark: { min: 2 }, // M24: header and footer
     resume: { files: RESUME_FILES, download: '.dlCv' },
     resumeLink: '.dlCv', // M10: the button follows the page language
     mustLinkTo: ['onigloo/', 'outcortex/', 'story/', 'shop/', 'booking/', 'menu/', 'negocios/'],
@@ -127,12 +128,14 @@ const SITE_PAGES = [
   },
   {
     path: '/404.html',
-    checks: ['M8', 'M10', 'M11'],
+    checks: ['M8', 'M10', 'M11', 'M24'],
+    mark: { min: 1 },
     mustLinkTo: ['story/', 'onigloo/', 'outcortex/', 'shop/', 'booking/', 'menu/'],
   },
   {
     path: '/story/',
-    checks: ['M4', 'M5', 'M6', 'M7', 'M8', 'M9', 'M13', 'M16'],
+    checks: ['M4', 'M5', 'M6', 'M7', 'M8', 'M9', 'M13', 'M16', 'M24'],
+    mark: { min: 0 }, // the browser icon only: the story has its own header
     lighthouse: { performance: 70, accessibility: 95 },
     resume: { files: RESUME_FILES, download: '.dlCv', byLang: '.dlCv' }, // no M10 here: M8 checks the button's language
     mustLinkTo: ['onigloo/', 'outcortex/'],
@@ -157,9 +160,10 @@ const SITE_PAGES = [
   },
   {
     path: '/shop/',
-    checks: ['M4', 'M5', 'M6', 'M7', 'M8', 'M9', 'M10', 'M14', 'M15', 'M18', 'M19', 'M22'],
+    checks: ['M4', 'M5', 'M6', 'M7', 'M8', 'M9', 'M10', 'M14', 'M15', 'M18', 'M19', 'M22', 'M24'],
     lighthouse: { performance: 90, accessibility: 95, seo: 95 },
     palettes: SHOP_PALETTES,
+    mark: { ownIcon: '/shop/assets/logo.svg' }, // M24: the demo keeps its own icon
     nicheLinks: { slugs: NICHE_SLUGS.shop, browse: ['about/', 'contact/'] },
     demoBanner: { selector: '.demo', pattern: 'demonstração|demo store|demostración' },
     seo: { origin: 'https://vtvdevcoder.github.io', sitemap: '/shop/sitemap.xml', productPath: '^/shop/p/', noindex: ['/shop/cart/', '/shop/checkout/', '/shop/order/', '/shop/login/', '/shop/account/', '/shop/favorites/', '/shop/search/'] },
@@ -186,17 +190,19 @@ const SITE_PAGES = [
     .map((rel) => ({ path: `/shop/${rel}`, checks: ['M10'] })),
   {
     path: '/negocios/',
-    checks: ['M4', 'M5', 'M6', 'M7', 'M8', 'M9', 'M10', 'M23'],
+    checks: ['M4', 'M5', 'M6', 'M7', 'M8', 'M9', 'M10', 'M23', 'M24'],
     lighthouse: { performance: 90, accessibility: 95, seo: 95 },
     themeOnly: true,
+    mark: { min: 2 },
     // retired: the provisional number (2026-12-17), written in parts so this file does not contain it
     contact: { numberFile: 'assets/contact.js', minButtons: 2, retired: [['55', '48', '988', '18', '0197'].join('')], firstScreens: { selectors: ['[data-price]', '[data-area]'], screens: 2 } },
   },
   {
     path: '/booking/',
-    checks: ['M4', 'M5', 'M6', 'M7', 'M8', 'M9', 'M10', 'M19', 'M20', 'M22'],
+    checks: ['M4', 'M5', 'M6', 'M7', 'M8', 'M9', 'M10', 'M19', 'M20', 'M22', 'M24'],
     lighthouse: { performance: 90, accessibility: 95, seo: 95 },
     demoBanner: { selector: '.demo', pattern: 'demonstração|demo booking|demostración' },
+    mark: { ownIcon: '/booking/assets/logo.svg' }, // M24: the demo keeps its own icon
     nicheLinks: { slugs: NICHE_SLUGS.booking, browse: ['admin/', './'], paramsDoc: { doc: 'docs/links.md', skip: ['tests', 'scripts', 'docs', 'apps-script'] } },
     palettes: BOOKING_PALETTES,
     booking: BOOKING_CHECK,
@@ -209,9 +215,10 @@ const SITE_PAGES = [
   },
   {
     path: '/menu/',
-    checks: ['M4', 'M5', 'M6', 'M7', 'M8', 'M9', 'M10', 'M19', 'M21', 'M22'],
+    checks: ['M4', 'M5', 'M6', 'M7', 'M8', 'M9', 'M10', 'M19', 'M21', 'M22', 'M24'],
     lighthouse: { performance: 90, accessibility: 95, seo: 95 },
     demoBanner: { selector: '.demo', pattern: 'demonstração|demo menu|demostración' },
+    mark: { ownIcon: '/menu/assets/logo.svg' }, // M24: the demo keeps its own icon
     nicheLinks: { slugs: NICHE_SLUGS.menu, browse: ['balcao/', './'] },
     palettes: MENU_PALETTES,
     menu: MENU_CHECK,
@@ -243,7 +250,7 @@ function fixturePage(name, overrides = {}) {
 // Each negative fixture breaks exactly the check named; `good` must pass all
 // but M10 and M11, which `prefs` covers (it loads the real site.css and i18n.js).
 const SELF_TESTS = [
-  { page: fixturePage('good'), only: ALL_CHECKS.filter((c) => !['M10', 'M11', 'M12', 'M13', 'M14', 'M15', 'M16', 'M17', 'M18', 'M19', 'M20', 'M21', 'M22', 'M23'].includes(c)), expect: 'pass' },
+  { page: fixturePage('good'), only: ALL_CHECKS.filter((c) => !['M10', 'M11', 'M12', 'M13', 'M14', 'M15', 'M16', 'M17', 'M18', 'M19', 'M20', 'M21', 'M22', 'M23', 'M24'].includes(c)), expect: 'pass' },
   { page: fixturePage('prefs'), only: ['M10', 'M11'], expect: 'pass' },
   { page: fixturePage('prefs-untagged-text'), only: ['M10'], expect: 'fail' },
   { page: fixturePage('prefs-accent'), only: ['M11'], expect: 'fail' },
@@ -307,6 +314,7 @@ const SELF_TESTS = [
   ...[['good', 'pass'], ['number-in-page', 'fail'], ['no-text', 'fail'], ['price-late', 'fail'], ['old-number', 'fail']].map(([name, expect]) => ({ page: fixturePage(`contact/${name}`, { contact: { scanRoot: `tests/fixtures/contact/${name}`, numberFile: 'assets/contact.js', minButtons: 1, retired: ['5548900009999'], firstScreens: { selectors: ['[data-price]', '[data-area]'], screens: 2 } } }), only: ['M23'], expect })),
   ...[['nome-sent', 'fail']].map(([name, expect]) => ({ page: fixturePage(`booking/${name}`, { nicheLinks: { slugs: NICHE_SLUGS.booking, browse: ['admin/', './'] } }), only: ['M22'], expect })),
   ...[['documented', 'pass'], ['undocumented', 'fail']].map(([name, expect]) => ({ page: fixturePage(`params/${name}`, { nicheLinks: { paramsDoc: { root: `tests/fixtures/params/${name}`, doc: 'links.md' } } }), only: ['M22'], expect })),
+  ...[['good', 'pass', {}], ['old-icon', 'fail', {}], ['pale-arc', 'fail', {}], ['stolen-icon', 'fail', { ownIcon: '/shop/assets/logo.svg' }]].map(([name, expect, mark]) => ({ page: fixturePage(`mark/${name}`, { mark: { min: 1, ...mark } }), only: ['M24'], expect })),
   ...[['good', 'pass'], ['nicho-ignored', 'fail']].map(([name, expect]) => ({ page: fixturePage(`booking/${name}`, { nicheLinks: { slugs: NICHE_SLUGS.booking, browse: ['admin/', './'] } }), only: ['M22'], expect })),
   ...[['good', 'pass'], ['double-booking', 'fail'], ['duration-ignored', 'fail'], ['past-slots', 'fail'], ['no-time', 'fail'], ['not-persisted', 'fail']].map(([name, expect]) => ({
     page: fixturePage(`booking/${name}`, { booking: BOOKING_CHECK }),
@@ -1058,6 +1066,56 @@ async function checkContact(ctx) {
     const clicks = events.filter((e) => e?.type === 'click' && e.target === 'whatsapp');
     row('WhatsApp tap recorded', clicks.length >= 1, `${clicks.length} click events with target whatsapp`, '≥ 1');
     await context.close();
+  }
+  return rows;
+}
+
+// M24: the owner's mark. Pages without a brand of their own name it as the browser
+// icon (an SVG holding the mark's drawing, PNG/ICO only from the brand set) and show
+// it inline, A in the text colour and the green arc at ≥ 3:1 on its background, in
+// the light and the dark theme. Pages with their own brand keep their own icon.
+const MARK_SIGNATURE = 'M 500 170 C 519 170 532 183 542 206';
+const MARK_FILES = /^\/(favicon\.ico|assets\/apple-touch-icon\.png|assets\/brand\/icon-\d+\.png)$/;
+async function checkMark(ctx) {
+  const cfg = ctx.config.mark ?? {};
+  const rows = [];
+  const row = (name, pass, value, limit, detail) => rows.push({ viewport: name, pass, value, limit, detail });
+  const { context, page } = await openPage(ctx.browser, ctx.url, 'desktop');
+  const icons = await page.evaluate(() => [...document.querySelectorAll('link[rel~="icon"], link[rel="apple-touch-icon"]')].map((l) => ({ href: new URL(l.getAttribute('href'), location.href).href, type: l.type })));
+  if (cfg.ownIcon) {
+    const svgs = icons.filter((i) => /\.svg($|\?)/.test(i.href) || i.type === 'image/svg+xml');
+    const wrong = svgs.filter((i) => new URL(i.href).pathname !== cfg.ownIcon);
+    row('own icon kept', svgs.length > 0 && wrong.length === 0, svgs.map((i) => new URL(i.href).pathname).join(', ') || 'no SVG icon', cfg.ownIcon);
+    await context.close();
+    return rows;
+  }
+  const bad = [];
+  let svgOk = 0;
+  for (const i of icons) {
+    const p = new URL(i.href).pathname;
+    if (/\.svg($|\?)/.test(p) || i.type === 'image/svg+xml') {
+      const body = await page.request.get(i.href).then((r) => r.text()).catch(() => '');
+      if (body.includes(MARK_SIGNATURE)) svgOk += 1; else bad.push(`${p}: not the mark`);
+    } else if (!MARK_FILES.test(p)) bad.push(`${p}: not a brand file`);
+  }
+  row('browser icon is the mark', svgOk > 0 && bad.length === 0, `${svgOk} SVG icons with the mark, ${bad.length} other`, 'the mark, from the brand files', bad);
+  await context.close();
+  for (const scheme of ['light', 'dark']) {
+    const { context: c2, page: p2 } = await prefsContext(ctx, { colorScheme: scheme });
+    const marks = await p2.evaluate(() => {
+      const rgb = (s) => (s.match(/[\d.]+/g) ?? []).slice(0, 4).map(Number);
+      const bgOf = (el) => { for (let e = el; e; e = e.parentElement) { const c = rgb(getComputedStyle(e).backgroundColor); if (c.length >= 3 && (c[3] ?? 1) > 0.5) return c.slice(0, 3); } return [255, 255, 255]; };
+      const lum = (c) => { const [r, g, b] = c.map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+      const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((m, n) => n - m); return (x + 0.05) / (y + 0.05); };
+      return [...document.querySelectorAll('[data-mark]')].filter((m) => m.checkVisibility() && m.getBoundingClientRect().width >= 12).map((m) => {
+        const bg = bgOf(m.parentElement);
+        const [arc, a] = m.querySelectorAll('path');
+        return { where: m.closest('footer') ? 'footer' : m.closest('header') ? 'header' : 'page', arc: ratio(rgb(getComputedStyle(arc).stroke), bg), a: ratio(rgb(getComputedStyle(a).fill), bg) };
+      });
+    });
+    const low = marks.filter((m) => m.arc < 3 || m.a < 3);
+    row(`mark shown, ${scheme}`, marks.length >= (cfg.min ?? 1) && low.length === 0, marks.map((m) => `${m.where}: arc ${m.arc.toFixed(2)}, A ${m.a.toFixed(2)}`).join('; ') || 'no mark on the page', `≥ ${cfg.min ?? 1}, arc and A ≥ 3:1`);
+    await c2.close();
   }
   return rows;
 }
@@ -2828,6 +2886,7 @@ const CHECKS = {
   M21: ['Digital menu', checkMenu],
   M22: ['Niche links', checkNicheLinks],
   M23: ['Owner contact', checkContact],
+  M24: ['Owner mark', checkMark],
 };
 
 // ---------------------------------------------------------------- runner
