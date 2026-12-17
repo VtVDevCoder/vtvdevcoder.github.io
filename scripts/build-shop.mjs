@@ -633,6 +633,7 @@ const FAULTS = {
   'brand-contact-no-choices': (js) => js.replace("body: `<p><b>${e(name)}</b> &lt;${e(email)}&gt; (${lang}) montou uma loja na prévia e quer conversar.</p>${table([...rows, ['bc.rowMsg', msg || '—']])}", "body: `<p><b>${e(name)}</b> quer conversar.</p>${table([['bc.rowMsg', msg || '—']])}"),
   'brand-low-contrast': (js) => `${js}\n/* FAULT: the CSS below gives one palette muted text far below AA in dark */`,
   'motion-silent-add': (js) => js.replace('      flyToBag(img); popBadges(\'[data-cart-count]\');', '      /* FAULT: no feedback */'),
+  'motion-flat-hero': (js) => `${js}\n/* FAULT: the home page top below has no photo (plain background) */`,
 };
 const allProducts = products;
 for (const [name, fault] of Object.entries(FAULTS)) {
@@ -644,7 +645,8 @@ for (const [name, fault] of Object.entries(FAULTS)) {
   const lowContrast = name === 'brand-low-contrast' ? '<style>:root[data-pal=rose][data-theme=dark]{--muted:#4a3439}@media (prefers-color-scheme:dark){:root[data-pal=rose]:not([data-theme=light]){--muted:#4a3439}}</style>\n</head>' : '</head>';
   for (const [rel, html] of Object.entries(fixturePages)) {
     if (rel !== '' && !/^(c\/vestidos|p\/|cart|checkout|order|login|account)/.test(rel)) continue;
-    files[path.join('tests', 'fixtures', 'shop', name, rel, 'index.html')] = html.replace('<meta name="viewport"', '<meta name="robots" content="noindex">\n<meta name="viewport"').replace('</head>', lowContrast);
+    const page = name === 'motion-flat-hero' && rel === '' ? html.replace(/<picture>[\s\S]*?<\/picture>/g, '') : html;
+    files[path.join('tests', 'fixtures', 'shop', name, rel, 'index.html')] = page.replace('<meta name="viewport"', '<meta name="robots" content="noindex">\n<meta name="viewport"').replace('</head>', lowContrast);
   }
   files[path.join('tests', 'fixtures', 'shop', name, 'assets', 'shop.js')] = js;
 }
