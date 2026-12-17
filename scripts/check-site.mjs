@@ -317,7 +317,7 @@ const SELF_TESTS = [
   { page: fixturePage('negocios/before', { contact: { scan: false, numberFile: 'assets/contact.js', minButtons: 2, layout: { hero: '.hero', title: '.hero h1', column: '.hero .wrap', block: '.hero .lead, .hero .facts', cards: '.demos .demo' } } }), only: ['M23'], expect: 'fail' }, // the page before the hero photo and layout fix
   ...[['good', 'pass', {}], ['old-icon', 'fail', {}], ['pale-arc', 'fail', {}], ['stolen-icon', 'fail', { ownIcon: '/shop/assets/logo.svg' }]].map(([name, expect, mark]) => ({ page: fixturePage(`mark/${name}`, { mark: { min: 1, ...mark } }), only: ['M24'], expect })),
   ...[['good', 'pass'], ['nicho-ignored', 'fail']].map(([name, expect]) => ({ page: fixturePage(`booking/${name}`, { nicheLinks: { slugs: NICHE_SLUGS.booking, browse: ['admin/', './'] } }), only: ['M22'], expect })),
-  ...[['good', 'pass'], ['services-twice', 'fail'], ['double-booking', 'fail'], ['duration-ignored', 'fail'], ['past-slots', 'fail'], ['no-time', 'fail'], ['not-persisted', 'fail']].map(([name, expect]) => ({
+  ...[['good', 'pass'], ['services-twice', 'fail'], ['flat-hero', 'fail'], ['double-booking', 'fail'], ['duration-ignored', 'fail'], ['past-slots', 'fail'], ['no-time', 'fail'], ['not-persisted', 'fail']].map(([name, expect]) => ({
     page: fixturePage(`booking/${name}`, { booking: BOOKING_CHECK }),
     only: ['M20'],
     expect,
@@ -2533,15 +2533,18 @@ async function checkBooking(ctx) { // M20
         for (const id of ids) {
           await page.reload({ waitUntil: 'load' });
           await page.waitForTimeout(200);
-          const t0 = Date.now();
+          // Timed inside the page, from the tap event to the frame that shows the next
+          // step: the test driver's own delay (scrolling the option into view, a busy CI
+          // runner) is not the visitor's wait.
+          await page.evaluate(() => { window.__tapAt = null; addEventListener('click', () => { window.__tapAt = performance.now(); }, { capture: true, once: true }); });
           await page.click(`[data-flow] [data-service="${id}"]`);
           const ms = await page.waitForFunction((sid) => {
             const marked = document.querySelector(`[data-flow] [data-picked="${sid}"]`);
             const next = document.querySelector('[data-flow] [data-pro], [data-flow] [data-day]');
-            if (!marked || !next) return false;
+            if (!marked || !next || window.__tapAt === null) return false;
             const r = next.getBoundingClientRect();
-            return r.top >= 0 && r.bottom <= innerHeight;
-          }, id, { timeout: 3000, polling: 20 }).then(() => Date.now() - t0, () => null);
+            return r.top >= 0 && r.bottom <= innerHeight ? Math.round(performance.now() - window.__tapAt) : false;
+          }, id, { timeout: 3000, polling: 'raf' }).then((h) => h.jsonValue(), () => null);
           out.push([id, ms]);
         }
         return out;
@@ -2629,13 +2632,24 @@ async function checkBooking(ctx) { // M20
 
     // 7. each niche preset: its own services and palette
     const wrong = [];
+    const photos = [], photoBad = [];
     for (const [id, n] of Object.entries(cfg.niches)) {
       await page.evaluate((nid) => localStorage.setItem('bk_brand', JSON.stringify({ niche: nid })), id);
       await page.reload({ waitUntil: 'load' });
       await page.waitForTimeout(200);
       const got = await page.evaluate(() => ({ pal: document.documentElement.dataset.pal, first: document.querySelector('[data-flow] .opt b')?.textContent, brand: document.querySelector('.logo [data-brand]')?.textContent }));
       if (got.pal !== n.palette || got.first !== n.firstService || got.brand !== n.brand) wrong.push(`${id}: ${got.pal}, "${got.first}", ${got.brand}`);
+      // the niche's top shows its photo, and every service in step 1 has a picture that loads
+      await page.waitForFunction(() => [...document.querySelectorAll('.hero-ph img')].some((i) => i.checkVisibility() && i.complete), null, { timeout: 2500 }).catch(() => {});
+      const pics = await page.evaluate(() => ({
+        hero: [...document.querySelectorAll('.hero-ph img')].filter((i) => i.checkVisibility() && i.complete && i.naturalWidth > 0 && i.getBoundingClientRect().height >= 150).length,
+        svc: [...document.querySelectorAll('[data-flow] [data-service]')].map((b) => b.querySelector('img')?.src ?? null),
+      }));
+      const thumbs = await Promise.all(pics.svc.map((u) => (u ? page.request.get(u).then((r) => r.status() === 200 && /image\//.test(r.headers()['content-type'] ?? ''), () => false) : false)));
+      photos.push(`${id}: top ${pics.hero ? 'photo' : 'NO PHOTO'}, ${thumbs.filter(Boolean).length}/${thumbs.length} service pictures`);
+      if (!pics.hero || thumbs.length === 0 || thumbs.some((ok) => !ok)) photoBad.push(id);
     }
+    row('niche photos', photoBad.length === 0, photos.join('; '), 'every niche: a photo at the top and a picture per service');
     row('niche presets', wrong.length === 0, `${Object.keys(cfg.niches).length - wrong.length} of ${Object.keys(cfg.niches).length} niches show their services, palette and name`, 'all', wrong);
     for (const id of cfg.auditNiches ?? []) { // the slot rules again, in each niche the neighbours will open
       await page.evaluate((nid) => localStorage.setItem('bk_brand', JSON.stringify({ niche: nid })), id);

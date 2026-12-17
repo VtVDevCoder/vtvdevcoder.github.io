@@ -206,9 +206,18 @@
   const flowEl = $('[data-flow]');
   const state = { step: 'service' };
   const steps = () => (N().pros.length > 1 ? ['service', 'pro', 'day', 'time', 'you'] : ['service', 'day', 'time', 'you']);
-  function go(step) { state.step = step; renderFlow(); flowEl.querySelector('h3')?.focus(); }
+  // A new step replaces the list in place; when the visitor had scrolled down a long
+  // list, bring the step's top back into view so its choices are on screen at once.
+  function go(step) {
+    state.step = step; renderFlow();
+    const r = flowEl.getBoundingClientRect();
+    if (r.top < 0 || r.top > innerHeight * 0.5) flowEl.scrollIntoView({ block: 'start', behavior: 'instant' });
+    flowEl.querySelector('h3')?.focus({ preventScroll: true });
+  }
   function back() { const list = steps(); const i = list.indexOf(state.step); if (i > 0) go(list[i - 1]); }
-  const opt = (attrs, main, sub = '', extra = '') => `<button type="button" class="opt" ${attrs}><b>${main}</b>${sub ? `<span>${sub}</span>` : ''}${extra}</button>`;
+  // Service photos are the page's own (fixtures reuse /booking/'s files).
+  const PHOTOS = '/booking/assets/photos/';
+  const opt = (attrs, main, sub = '', extra = '', media = '') => `<button type="button" class="opt" ${attrs}>${media}<b>${main}</b>${sub ? `<span>${sub}</span>` : ''}${extra}</button>`;
 
   function renderFlow() {
     if (!flowEl) return;
@@ -216,7 +225,7 @@
     const head = state.step === 'done' ? '' : `<div class="flow-head"><p class="muted small">${esc(t('flow.progress', { n: i + 1, total: list.length }))}</p><div class="bar-track"><i style="width:${((i + 1) / list.length) * 100}%"></i></div>${i > 0 ? `<button type="button" class="link" data-back>${esc(t('flow.back'))}</button>` : ''}</div>${i > 0 && state.service ? (() => { const s = serviceOf(state.service); return `<p class="picked" data-picked="${s.id}"><span class="muted">${esc(t('flow.picked'))}</span> <b>${esc(svcName(s))}</b> · ${esc(t('svc.min', { n: s.min }))} · ${brl(s.price)}</p>`; })() : ''}`;
     let body = '';
     if (state.step === 'service') {
-      body = `<h3 tabindex="-1">${esc(t('step.service'))}</h3><div class="opts svc-opts">${N().services.map((s) => opt(`data-service="${s.id}"`, esc(svcName(s)), esc(t(`sd:${niche()}:${s.id}`)), `<span class="meta">${esc(t('svc.min', { n: s.min }))} · <b translate="no">${brl(s.price)}</b></span>`)).join('')}</div>`;
+      body = `<h3 tabindex="-1">${esc(t('step.service'))}</h3><div class="opts svc-opts">${N().services.map((s) => opt(`data-service="${s.id}"`, esc(svcName(s)), esc(t(`sd:${niche()}:${s.id}`)), `<span class="meta">${esc(t('svc.min', { n: s.min }))} · <b translate="no">${brl(s.price)}</b></span>`, `<img class="svc-ph" src="${PHOTOS}${s.photo ?? `${N().photo.file}-sm`}.webp" alt="" width="64" height="64" loading="lazy" decoding="async">`)).join('')}</div>`;
     } else if (state.step === 'pro') {
       body = `<h3 tabindex="-1">${esc(t('step.pro'))}</h3><div class="opts">${opt('data-pro="any"', esc(t('pro.any')), esc(t('pro.anyHint')))}${N().pros.map((p) => opt(`data-pro="${p.id}"`, esc(p.name), esc(nt('pro')), `<i class="avatar" aria-hidden="true">${esc(p.name[0])}</i>`)).join('')}</div>`;
     } else if (state.step === 'day') {
