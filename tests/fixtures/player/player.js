@@ -6,6 +6,7 @@
 //   no-stop       the video runs past the free zone
 //   no-demo       the video never clicks the demo buttons
 //   swipe-sideways a sideways swipe on a strip starts the video instead of scrolling the strip
+//   swipe-jumps    a vertical swipe starts the video but also scrolls the page itself
 //   linear        the old motion: full speed at once, hard stop (no easing)
 (() => {
   const fault = document.documentElement.dataset.fault || '';
@@ -45,7 +46,7 @@
       if (!t) return;
       const dx = t.x - e.touches[0].clientX, dy = t.y - e.touches[0].clientY;
       if (!t.axis && fault !== 'swipe-sideways') { if (Math.abs(dx) < 4 && Math.abs(dy) < 4) return; t.axis = Math.abs(dy) >= Math.abs(dx) ? 'y' : 'x'; }
-      if (t.axis !== 'x' && captures(dy)) { e.preventDefault(); toEnd(); }
+      if (t.axis !== 'x' && captures(dy)) { if (fault !== 'swipe-jumps') e.preventDefault(); toEnd(); }
     }, { passive: false });
     const keys = { ArrowDown: 1, PageDown: 1, ' ': 1, ArrowUp: -1, PageUp: -1 };
     addEventListener('keydown', (e) => {
