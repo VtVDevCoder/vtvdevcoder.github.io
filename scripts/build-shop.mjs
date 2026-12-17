@@ -19,6 +19,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { nicheParamScript } from './niche-param.mjs';
 import { productSvg } from './shop-art.mjs';
 import { TEXT, NICHE_TEXT } from './shop-text.mjs';
 
@@ -124,7 +125,7 @@ const ICONS = {
 // rest of the portfolio) and the visitor's brand preview (niche, palette). When
 // the page will be translated or renamed, it stays hidden until shop.js has done
 // it (at most 2.5 s), so nobody sees the Portuguese text flash.
-const HEAD_SCRIPT = `(function(){var d=document.documentElement,s=localStorage,b=null,l=null;try{var t=s.getItem('theme');if(t==='dark'||t==='light')d.dataset.theme=t;b=JSON.parse(s.getItem('sl_brand')||'null');l=s.getItem('lang')}catch(e){}var P=${json(Object.fromEntries(NICHE_IDS.map((n) => [n, NICHES[n].palette])))};if(b&&b.niche){d.dataset.niche=b.niche==='semijoias'?'semijoias':'roupas';d.dataset.pal=b.pal||P[d.dataset.niche]}else{try{if(d.dataset.fixedNiche)sessionStorage.setItem('sl_niche',d.dataset.niche);else{var v=sessionStorage.getItem('sl_niche');if(P[v]){d.dataset.niche=v;d.dataset.pal=P[v]}}}catch(e){}}if(!/^(pt|en|es)$/.test(l||'')){l='en';var n=navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language];for(var i=0;i<n.length;i++){var c=String(n[i]||'').slice(0,2).toLowerCase();if(/^(pt|en|es)$/.test(c)){l=c;break}}}d.dataset.lang=l;if(l!=='pt'||d.dataset.niche!==d.dataset.pageNiche||(b&&(b.name||b.headline||b.about||b.logo))){d.classList.add('i18n-wait');setTimeout(function(){d.classList.remove('i18n-wait')},2500)}})();`;
+const HEAD_SCRIPT = `(function(){var d=document.documentElement,s=localStorage,b=null,l=null;${nicheParamScript('shop', 'sl_brand')}try{var t=s.getItem('theme');if(t==='dark'||t==='light')d.dataset.theme=t;b=JSON.parse(s.getItem('sl_brand')||'null');l=s.getItem('lang')}catch(e){}var P=${json(Object.fromEntries(NICHE_IDS.map((n) => [n, NICHES[n].palette])))};if(b&&b.niche){d.dataset.niche=b.niche==='semijoias'?'semijoias':'roupas';d.dataset.pal=b.pal||P[d.dataset.niche]}else{try{if(d.dataset.fixedNiche)sessionStorage.setItem('sl_niche',d.dataset.niche);else{var v=sessionStorage.getItem('sl_niche');if(P[v]){d.dataset.niche=v;d.dataset.pal=P[v]}}}catch(e){}}if(!/^(pt|en|es)$/.test(l||'')){l='en';var n=navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language];for(var i=0;i<n.length;i++){var c=String(n[i]||'').slice(0,2).toLowerCase();if(/^(pt|en|es)$/.test(c)){l=c;break}}}d.dataset.lang=l;if(l!=='pt'||d.dataset.niche!==d.dataset.pageNiche||(b&&(b.name||b.headline||b.about||b.logo))){d.classList.add('i18n-wait');setTimeout(function(){d.classList.remove('i18n-wait')},2500)}})();`;
 
 // Palette tokens for shop.css: light by default, dark from the toggle or the system.
 const TOKEN_NAMES = { bg: '--bg', surface: '--surface', sand: '--sand', ink: '--ink', muted: '--muted', line: '--line', accent: '--accent', onAccent: '--on-accent' };

@@ -98,6 +98,7 @@ export const BOOKING_TEXT = {
   'bp.n.salao': ['Salão de beleza', 'Beauty salon', 'Salón de belleza'],
   'bp.n.unhas': ['Nail designer', 'Nail studio', 'Manicura'],
   'bp.n.pet': ['Banho e tosa', 'Pet grooming', 'Peluquería canina'],
+  'bp.n.cilios': ['Estética e cílios', 'Lashes and skin care', 'Estética y pestañas'],
   'bp.other': ['Conte qual é o seu negócio', 'Tell us your business', 'Cuéntanos tu negocio'],
   'bp.otherPh': ['Ex.: estúdio de tatuagem', 'E.g. tattoo studio', 'Ej.: estudio de tatuajes'],
   'bp.otherNote': ['Por enquanto, a agenda usa os serviços do salão de beleza com o seu nome e as suas cores.', 'For now, the booking site uses the beauty salon services with your name and colours.', 'Por ahora, la agenda usa los servicios del salón de belleza con tu nombre y tus colores.'],
@@ -118,6 +119,9 @@ export const BOOKING_TEXT = {
   'pal.grama': ['Grama', 'Grass', 'Césped'],
   'pal.ceu': ['Céu', 'Sky', 'Cielo'],
   'pal.caramelo': ['Caramelo', 'Caramel', 'Caramelo'],
+  'pal.ameixa': ['Ameixa', 'Plum', 'Ciruela'],
+  'pal.champanhe': ['Champanhe', 'Champagne', 'Champán'],
+  'pal.oliva': ['Oliva', 'Olive', 'Oliva'],
   'week.0': ['dom', 'Sun', 'dom'], 'week.1': ['seg', 'Mon', 'lun'], 'week.2': ['ter', 'Tue', 'mar'], 'week.3': ['qua', 'Wed', 'mié'],
   'week.4': ['qui', 'Thu', 'jue'], 'week.5': ['sex', 'Fri', 'vie'], 'week.6': ['sáb', 'Sat', 'sáb'],
 };

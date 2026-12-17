@@ -13,6 +13,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { nicheParamScript } from './niche-param.mjs';
 import { TEXT } from './shop-text.mjs';
 import { BOOKING_TEXT } from './booking-text.mjs';
 
@@ -57,6 +58,7 @@ const perNiche = (fn, tag = 'div', cls = '') => IDS.map((n) => `<${tag} class="n
 
 // ---------------------------------------------------------------- look
 const MARKS = {
+  cilios: '<circle cx="16" cy="16" r="15" style="fill:var(--accent)"/><path d="M7 15c4.5 5 13.5 5 18 0" style="stroke:var(--on-accent);fill:none" stroke-width="2" stroke-linecap="round"/><path d="M9.5 18.5l-2 3M13 20l-1 3.4M16 20.5v3.5M19 20l1 3.4M22.5 18.5l2 3" style="stroke:var(--on-accent)" stroke-width="1.8" stroke-linecap="round"/>',
   barbearia: '<circle cx="16" cy="16" r="15" style="fill:var(--accent)"/><path d="M10 23L22 9M13 25l9-10.5M10 18l8-9.5" style="stroke:var(--on-accent)" stroke-width="2.2" stroke-linecap="round" fill="none"/>',
   salao: '<circle cx="16" cy="16" r="15" style="fill:var(--accent)"/><g style="fill:var(--on-accent)"><ellipse cx="16" cy="10.5" rx="3" ry="4.5"/><ellipse cx="16" cy="21.5" rx="3" ry="4.5"/><ellipse cx="10.5" cy="16" rx="4.5" ry="3"/><ellipse cx="21.5" cy="16" rx="4.5" ry="3"/></g><circle cx="16" cy="16" r="2.2" style="fill:var(--accent)"/>',
   unhas: '<circle cx="16" cy="16" r="15" style="fill:var(--accent)"/><path d="M16 7c4 0 6 4 6 9v6a6 6 0 0 1-12 0v-6c0-5 2-9 6-9z" style="fill:var(--on-accent)"/><path d="M13 13c.8-2 1.8-3 3-3" style="stroke:var(--accent)" stroke-width="1.6" fill="none" stroke-linecap="round"/>',
@@ -87,7 +89,7 @@ function paletteCss() {
 // visitor's brand preview (niche, palette); hidden until booking.js has put the
 // visitor's language and name in (at most 2.5 s).
 const DEFAULT_PAL = Object.fromEntries(IDS.map((n) => [n, NICHES[n].palette]));
-const HEAD_SCRIPT = `(function(){var d=document.documentElement,s=localStorage,b=null,l=null;try{var t=s.getItem('theme');if(t==='dark'||t==='light')d.dataset.theme=t;b=JSON.parse(s.getItem('bk_brand')||'null');l=s.getItem('lang')}catch(e){}var P=${json(DEFAULT_PAL)};if(b&&b.niche){d.dataset.niche=P[b.niche]?b.niche:'${OTHER_AS}';d.dataset.pal=b.pal||P[d.dataset.niche]}if(!/^(pt|en|es)$/.test(l||'')){l='en';var n=navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language];for(var i=0;i<n.length;i++){var c=String(n[i]||'').slice(0,2).toLowerCase();if(/^(pt|en|es)$/.test(c)){l=c;break}}}d.dataset.lang=l;if(l!=='pt'||(b&&(b.niche||b.name))){d.classList.add('i18n-wait');setTimeout(function(){d.classList.remove('i18n-wait')},2500)}})();`;
+const HEAD_SCRIPT = `(function(){var d=document.documentElement,s=localStorage,b=null,l=null;${nicheParamScript('booking', 'bk_brand')}try{var t=s.getItem('theme');if(t==='dark'||t==='light')d.dataset.theme=t;b=JSON.parse(s.getItem('bk_brand')||'null');l=s.getItem('lang')}catch(e){}var P=${json(DEFAULT_PAL)};if(b&&b.niche){d.dataset.niche=P[b.niche]?b.niche:'${OTHER_AS}';d.dataset.pal=b.pal||P[d.dataset.niche]}if(!/^(pt|en|es)$/.test(l||'')){l='en';var n=navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language];for(var i=0;i<n.length;i++){var c=String(n[i]||'').slice(0,2).toLowerCase();if(/^(pt|en|es)$/.test(c)){l=c;break}}}d.dataset.lang=l;if(l!=='pt'||(b&&(b.niche||b.name))){d.classList.add('i18n-wait');setTimeout(function(){d.classList.remove('i18n-wait')},2500)}})();`;
 
 // ---------------------------------------------------------------- shared pieces
 const PANEL_NICHES = [...IDS, 'outro'];
@@ -270,6 +272,25 @@ for (const [name, fault] of Object.entries(FAULTS)) {
   BASE = `/tests/fixtures/booking/${name}/`;
   for (const [rel, html] of Object.entries(generate())) files[path.join('tests', 'fixtures', 'booking', name, rel, 'index.html')] = html.replace('<meta name="viewport"', '<meta name="robots" content="noindex">\n<meta name="viewport"');
   files[path.join('tests', 'fixtures', 'booking', name, 'assets', 'booking.js')] = faulty;
+}
+// M22 fixture: the booking page with the ?nicho= link ignored (head script without it).
+{
+  BASE = '/tests/fixtures/booking/nicho-ignored/';
+  const param = nicheParamScript('booking', 'bk_brand');
+  for (const [rel, html] of Object.entries(generate())) {
+    if (!html.includes(param)) throw new Error('nicho-ignored: parameter script not found');
+    files[path.join('tests', 'fixtures', 'booking', 'nicho-ignored', rel, 'index.html')] = html.replace(param, '').replace('<meta name="viewport"', '<meta name="robots" content="noindex">\n<meta name="viewport"');
+  }
+  files[path.join('tests', 'fixtures', 'booking', 'nicho-ignored', 'assets', 'booking.js')] = js;
+}
+// M22 fixture: a page that sends the business name from &nome= to the analytics.
+{
+  BASE = '/tests/fixtures/booking/nome-sent/';
+  const leak = '<script>addEventListener(\'load\',function(){setTimeout(function(){try{var b=JSON.parse(localStorage.getItem(\'bk_brand\'));if(b&&b.name&&window.__analytics)window.__analytics.track(\'niche\',b.name)}catch(e){}},200)})</script>\n</body>';
+  for (const [rel, html] of Object.entries(generate())) {
+    files[path.join('tests', 'fixtures', 'booking', 'nome-sent', rel, 'index.html')] = html.replace('</body>', leak).replace('<meta name="viewport"', '<meta name="robots" content="noindex">\n<meta name="viewport"');
+  }
+  files[path.join('tests', 'fixtures', 'booking', 'nome-sent', 'assets', 'booking.js')] = js;
 }
 BASE = '/booking/';
 
