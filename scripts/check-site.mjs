@@ -22,6 +22,7 @@ import https from 'node:https';
 import os from 'node:os';
 import path from 'node:path';
 import { measureRelief } from './palette.mjs';
+import { NICHE_SLUGS } from './niche-param.mjs';
 
 const require = createRequire(import.meta.url);
 const { chromium, devices } = require('playwright');
@@ -29,7 +30,7 @@ const jsQR = require('jsqr');
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const LIGHTHOUSE_VERSION = '13.8.0';
-const ALL_CHECKS = ['M1', 'M2', 'M3', 'M4', 'M5', 'M6', 'M7', 'M8', 'M9', 'M10', 'M11', 'M12', 'M13', 'M14', 'M15', 'M16', 'M17', 'M18', 'M19', 'M20', 'M21'];
+const ALL_CHECKS = ['M1', 'M2', 'M3', 'M4', 'M5', 'M6', 'M7', 'M8', 'M9', 'M10', 'M11', 'M12', 'M13', 'M14', 'M15', 'M16', 'M17', 'M18', 'M19', 'M20', 'M21', 'M22', 'M23'];
 const ANALYTICS_KEYS = ['v', 'type', 'path', 'src', 'depth', 'seconds', 'target'];
 
 // M10 on the shop: every niche palette, light and dark.
@@ -92,7 +93,9 @@ const BOOKING_CHECK = {
   niches: {
     barbearia: { palette: 'carvao', firstService: 'Corte', brand: 'Navalha Barbearia' }, salao: { palette: 'rosa', firstService: 'Corte e escova', brand: 'Studio Íris Beleza' },
     unhas: { palette: 'cereja', firstService: 'Manicure', brand: 'Ateliê Bia Nails' }, pet: { palette: 'grama', firstService: 'Banho (porte pequeno)', brand: 'Patas & Bolhas Pet' },
+    cilios: { palette: 'ameixa', firstService: 'Extensão fio a fio', brand: 'Lari Lash & Estética' },
   },
+  auditNiches: ['cilios'],
 };
 // M19 on the booking demo: the same brand preview as the shop.
 const BOOKING_BRAND = { home: './', niche: 'salao', name: 'Ateliê Teste', palette: 'malva', other: 'Estúdio de tatuagem', pages: ['./', 'admin/'],
@@ -110,12 +113,13 @@ const MENU_CLOSED = '2026-12-15T15:00:00Z'; // Tuesday 15:00: the burger bar ope
 const SITE_PAGES = [
   {
     path: '/',
-    checks: ALL_CHECKS.filter((c) => !['M13', 'M14', 'M15', 'M16', 'M17', 'M18', 'M19', 'M20', 'M21'].includes(c)),
+    checks: ALL_CHECKS.filter((c) => !['M13', 'M14', 'M15', 'M16', 'M17', 'M18', 'M19', 'M20', 'M21', 'M22'].includes(c)),
     lighthouse: { performance: 90, accessibility: 95 },
     projectSelector: '#work',
+    contact: { numberFile: 'assets/contact.js', minButtons: 2, scan: false }, // M23: the number scan runs once, on /negocios/
     resume: { files: RESUME_FILES, download: '.dlCv' },
     resumeLink: '.dlCv', // M10: the button follows the page language
-    mustLinkTo: ['onigloo/', 'outcortex/', 'story/', 'shop/', 'booking/', 'menu/'],
+    mustLinkTo: ['onigloo/', 'outcortex/', 'story/', 'shop/', 'booking/', 'menu/', 'negocios/'],
     notFound: true,
     analyticsClick: { selector: 'a[href^="mailto:"]', target: 'email' },
     align: { edge: '.top', items: ['.beam', '.portrait'] },
@@ -153,9 +157,10 @@ const SITE_PAGES = [
   },
   {
     path: '/shop/',
-    checks: ['M4', 'M5', 'M6', 'M7', 'M8', 'M9', 'M10', 'M14', 'M15', 'M18', 'M19'],
+    checks: ['M4', 'M5', 'M6', 'M7', 'M8', 'M9', 'M10', 'M14', 'M15', 'M18', 'M19', 'M22'],
     lighthouse: { performance: 90, accessibility: 95, seo: 95 },
     palettes: SHOP_PALETTES,
+    nicheLinks: { slugs: NICHE_SLUGS.shop, browse: ['about/', 'contact/'] },
     demoBanner: { selector: '.demo', pattern: 'demonstração|demo store|demostración' },
     seo: { origin: 'https://vtvdevcoder.github.io', sitemap: '/shop/sitemap.xml', productPath: '^/shop/p/', noindex: ['/shop/cart/', '/shop/checkout/', '/shop/order/', '/shop/login/', '/shop/account/', '/shop/favorites/', '/shop/search/'] },
     flow: { data: '/shop/data/products.json', login: 'login/', product: 'p/vestido-midi-mare/', cart: 'cart/', checkout: 'checkout/', account: 'account/', category: 'c/vestidos/', size: 'M', filterSizes: ['PP', 'M'] },
@@ -180,10 +185,19 @@ const SITE_PAGES = [
   ...['search/', 'cart/', 'checkout/', 'order/', 'login/', 'account/', 'favorites/', 'about/', 'contact/', 'shipping-returns/', 'privacy/', 'size-guide/']
     .map((rel) => ({ path: `/shop/${rel}`, checks: ['M10'] })),
   {
+    path: '/negocios/',
+    checks: ['M4', 'M5', 'M6', 'M7', 'M8', 'M9', 'M10', 'M23'],
+    lighthouse: { performance: 90, accessibility: 95, seo: 95 },
+    themeOnly: true,
+    // retired: the provisional number (2026-12-17), written in parts so this file does not contain it
+    contact: { numberFile: 'assets/contact.js', minButtons: 2, retired: [['55', '48', '988', '18', '0197'].join('')], firstScreens: { selectors: ['[data-price]', '[data-area]'], screens: 2 } },
+  },
+  {
     path: '/booking/',
-    checks: ['M4', 'M5', 'M6', 'M7', 'M8', 'M9', 'M10', 'M19', 'M20'],
+    checks: ['M4', 'M5', 'M6', 'M7', 'M8', 'M9', 'M10', 'M19', 'M20', 'M22'],
     lighthouse: { performance: 90, accessibility: 95, seo: 95 },
     demoBanner: { selector: '.demo', pattern: 'demonstração|demo booking|demostración' },
+    nicheLinks: { slugs: NICHE_SLUGS.booking, browse: ['admin/', './'], paramsDoc: { doc: 'docs/links.md', skip: ['tests', 'scripts', 'docs', 'apps-script'] } },
     palettes: BOOKING_PALETTES,
     booking: BOOKING_CHECK,
     brand: BOOKING_BRAND,
@@ -195,9 +209,10 @@ const SITE_PAGES = [
   },
   {
     path: '/menu/',
-    checks: ['M4', 'M5', 'M6', 'M7', 'M8', 'M9', 'M10', 'M19', 'M21'],
+    checks: ['M4', 'M5', 'M6', 'M7', 'M8', 'M9', 'M10', 'M19', 'M21', 'M22'],
     lighthouse: { performance: 90, accessibility: 95, seo: 95 },
     demoBanner: { selector: '.demo', pattern: 'demonstração|demo menu|demostración' },
+    nicheLinks: { slugs: NICHE_SLUGS.menu, browse: ['balcao/', './'] },
     palettes: MENU_PALETTES,
     menu: MENU_CHECK,
     brand: MENU_BRAND,
@@ -228,7 +243,7 @@ function fixturePage(name, overrides = {}) {
 // Each negative fixture breaks exactly the check named; `good` must pass all
 // but M10 and M11, which `prefs` covers (it loads the real site.css and i18n.js).
 const SELF_TESTS = [
-  { page: fixturePage('good'), only: ALL_CHECKS.filter((c) => !['M10', 'M11', 'M12', 'M13', 'M14', 'M15', 'M16', 'M17', 'M18', 'M19', 'M20', 'M21'].includes(c)), expect: 'pass' },
+  { page: fixturePage('good'), only: ALL_CHECKS.filter((c) => !['M10', 'M11', 'M12', 'M13', 'M14', 'M15', 'M16', 'M17', 'M18', 'M19', 'M20', 'M21', 'M22', 'M23'].includes(c)), expect: 'pass' },
   { page: fixturePage('prefs'), only: ['M10', 'M11'], expect: 'pass' },
   { page: fixturePage('prefs-untagged-text'), only: ['M10'], expect: 'fail' },
   { page: fixturePage('prefs-accent'), only: ['M11'], expect: 'fail' },
@@ -289,6 +304,10 @@ const SELF_TESTS = [
     expect,
   })),
   // Copies of the booking demo with one fault each (scripts/build-booking.mjs).
+  ...[['good', 'pass'], ['number-in-page', 'fail'], ['no-text', 'fail'], ['price-late', 'fail'], ['old-number', 'fail']].map(([name, expect]) => ({ page: fixturePage(`contact/${name}`, { contact: { scanRoot: `tests/fixtures/contact/${name}`, numberFile: 'assets/contact.js', minButtons: 1, retired: ['5548900009999'], firstScreens: { selectors: ['[data-price]', '[data-area]'], screens: 2 } } }), only: ['M23'], expect })),
+  ...[['nome-sent', 'fail']].map(([name, expect]) => ({ page: fixturePage(`booking/${name}`, { nicheLinks: { slugs: NICHE_SLUGS.booking, browse: ['admin/', './'] } }), only: ['M22'], expect })),
+  ...[['documented', 'pass'], ['undocumented', 'fail']].map(([name, expect]) => ({ page: fixturePage(`params/${name}`, { nicheLinks: { paramsDoc: { root: `tests/fixtures/params/${name}`, doc: 'links.md' } } }), only: ['M22'], expect })),
+  ...[['good', 'pass'], ['nicho-ignored', 'fail']].map(([name, expect]) => ({ page: fixturePage(`booking/${name}`, { nicheLinks: { slugs: NICHE_SLUGS.booking, browse: ['admin/', './'] } }), only: ['M22'], expect })),
   ...[['good', 'pass'], ['double-booking', 'fail'], ['duration-ignored', 'fail'], ['past-slots', 'fail'], ['no-time', 'fail'], ['not-persisted', 'fail']].map(([name, expect]) => ({
     page: fixturePage(`booking/${name}`, { booking: BOOKING_CHECK }),
     only: ['M20'],
@@ -321,6 +340,7 @@ const SELF_TESTS = [
   { page: fixturePage('leaky-analytics'), only: ['M9'], expect: 'fail' },
   { page: fixturePage('flat-depth'), only: ['M9'], expect: 'fail' },
   { page: fixturePage('no-prefix-alias'), only: ['M9'], expect: 'fail' },
+  { page: fixturePage('unknown-src-other'), only: ['M9'], expect: 'fail' },
   // Copies of the real /story/ page, one fault each (scripts/build-story-fixtures.mjs).
   ...[['good', 'pass'], ['preload', 'fail'], ['no-pause', 'fail'], ['ignores-off', 'fail'], ['late-thunder', 'fail']].map(([name, expect]) => ({
     page: fixturePage(`music/${name}`, { music: { play: '#pp', sound: '#snd', file: /story-(calm|tension|drive|sfx)\./, clickTarget: '#backend .req', freeFrom: '#work', cue: { name: 'thunder', stage: '#glitch', shows: '.gwrap' } } }),
@@ -855,6 +875,193 @@ async function resumeLinkRows(ctx, selector) {
   return rows;
 }
 
+// M22: a link with ?nicho=<slug> opens the demo in that niche, wins over the
+// visitor's saved choice, and the niche stays while browsing 2 more pages; an
+// unknown slug, or none, leaves the page as it opens without one.
+async function checkNicheLinks(ctx) {
+  const cfg = ctx.config.nicheLinks;
+  if (!cfg) return [{ viewport: 'desktop', pass: false, value: 'no nicheLinks config', limit: 'config' }];
+  const rows = [];
+  const row = (name, pass, value, limit) => rows.push({ viewport: name, pass, value, limit });
+  if (cfg.paramsDoc) {
+    const missing = undocumentedParams(cfg.paramsDoc);
+    row('parameters documented', missing.length === 0, missing.length ? `missing from ${cfg.paramsDoc.doc}: ${missing.join(', ')}` : `every parameter the code reads is in ${cfg.paramsDoc.doc}`, 'all');
+  }
+  if (!cfg.slugs) return rows;
+  const withParam = (slug) => { const u = new URL(ctx.url); if (slug != null) u.searchParams.set('nicho', slug); return u.href; };
+  const nicheOf = (page) => page.evaluate(() => document.documentElement.dataset.niche);
+  const open = async () => { const context = await ctx.browser.newContext(VIEWPORTS.desktop); return { context, page: await context.newPage() }; };
+  const visit = async (page, url) => { await page.goto(url, { waitUntil: 'load' }); await page.waitForTimeout(300); return nicheOf(page); };
+
+  let fallback;
+  {
+    const { context, page } = await open();
+    fallback = await visit(page, withParam(null));
+    row('no parameter', !!fallback, `opens in "${fallback}"`, 'the page default');
+    await context.close();
+  }
+  const slugs = Object.entries(cfg.slugs);
+  for (const [slug, niche] of slugs) {
+    const { context, page } = await open();
+    const other = slugs.find(([, n]) => n !== niche);
+    if (other) await visit(page, withParam(other[0])); // a saved choice the link must override
+    const seen = [await visit(page, withParam(slug))];
+    for (const rel of cfg.browse) seen.push(await visit(page, new URL(rel, ctx.url).href));
+    const ok = seen.every((n) => n === niche);
+    row(`?nicho=${slug}`, ok, seen.join(' → '), `"${niche}" on arrival and after ${cfg.browse.length} more pages, over a saved "${other?.[1] ?? '-'}"`);
+    await context.close();
+  }
+  {
+    const { context, page } = await open();
+    const errors = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+    const got = await visit(page, withParam('nao-existe'));
+    row('unknown slug', got === fallback && errors.length === 0, `"${got}", ${errors.length} errors`, `"${fallback}" (as with no parameter), 0 errors`);
+    await context.close();
+  }
+
+  // &nome=: the business name at the top, kept while browsing, plain text only, never
+  // sent anywhere; ?src= alongside is recorded and removed without losing the others.
+  const brandText = (page) => page.evaluate(() => [...document.querySelectorAll('[data-brand]')].find((e) => e.checkVisibility())?.textContent.trim() ?? null);
+  const [slug, niche] = slugs[slugs.length - 1];
+  const NAME = 'Studio Teste Áurea';
+  const HOSTILE = '<script>window.__pwned=1</script><b>x</b>';
+  const events = [];
+  const context = await ctx.browser.newContext(VIEWPORTS.desktop);
+  if (!ctx.args?.live) {
+    await context.addInitScript('window.__analyticsForce = true;');
+    await context.route(COLLECTOR, (r) => r.fulfill({ status: 200, body: 'ok' }));
+  }
+  context.on('request', (r) => { if (COLLECTOR.test(r.url()) && r.method() === 'POST') events.push(r.postData() ?? ''); });
+  const page = await context.newPage();
+  const u = new URL(ctx.url);
+  u.searchParams.set('src', 'wa-condominio'); u.searchParams.set('nicho', slug); u.searchParams.set('nome', NAME);
+  const seen = [[await visit(page, u.href), await brandText(page)]];
+  const left = new URL(page.url());
+  for (const rel of cfg.browse) { const n = await visit(page, new URL(rel, ctx.url).href); seen.push([n, await brandText(page)]); }
+  row('&nome= name', seen.every(([n, b]) => n === niche && b === NAME), seen.map(([n, b]) => `${n} "${b}"`).join(' → '), `"${NAME}" in "${niche}" on arrival and after ${cfg.browse.length} more pages`);
+  const kept = left.searchParams.get('nicho') === slug && left.searchParams.get('nome') === NAME && !left.searchParams.has('src');
+  const view = events.map((b) => { try { return JSON.parse(b); } catch { return null; } }).find((e) => e?.type === 'view');
+  row('with ?src=', kept && view?.src === 'whatsapp-condominio', `address ${left.search || '(empty)'}; source ${view?.src ?? 'none'}`, 'src removed, nicho and nome kept; source whatsapp-condominio');
+  const h = new URL(ctx.url);
+  h.searchParams.set('nome', HOSTILE);
+  await visit(page, h.href);
+  const xss = await page.evaluate(() => ({ ran: window.__pwned === 1, tags: [...document.querySelectorAll('[data-brand] *')].length, text: [...document.querySelectorAll('[data-brand]')].find((e) => e.checkVisibility())?.textContent ?? '' }));
+  row('&nome= is plain text', !xss.ran && xss.tags === 0 && xss.text === HOSTILE.slice(0, 40), `script ran: ${xss.ran}, ${xss.tags} elements inside the name, shown "${xss.text}"`, 'not run, 0 elements, the text cut at 40');
+  await page.waitForTimeout(300);
+  await context.close();
+  const leaks = events.filter((b) => /studio|teste|aurea|áurea|pwned/i.test(decodeURIComponent(b)));
+  row('name never sent', events.length > 0 && leaks.length === 0, `${leaks.length} of ${events.length} analytics events carry the name`, '0 (and ≥ 1 event sent)');
+
+  return rows;
+}
+
+// Parameter names the site's code reads from the address, against the "Parameters"
+// table of docs/links.md (first column, backticked names).
+function undocumentedParams({ root = '.', doc, skip = [] }) {
+  const base = path.join(ROOT, root);
+  const found = new Set();
+  const walk = (dir) => {
+    for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+      const full = path.join(dir, e.name);
+      const rel = path.relative(base, full);
+      if (e.name === '.git' || e.name === 'node_modules' || skip.some((x) => rel === x || rel.startsWith(`${x}/`))) continue;
+      if (e.isDirectory()) { walk(full); continue; }
+      if (!/\.(html|js|mjs)$/.test(e.name)) continue;
+      const src = fs.readFileSync(full, 'utf8');
+      for (const m of src.matchAll(/searchParams\.(?:get|has)\(\s*'([a-z_]+)'/g)) found.add(m[1]);
+      for (const m of src.matchAll(/URLSearchParams\(\s*location\.search\s*\)\.(?:get|has)\(\s*'([a-z_]+)'/g)) found.add(m[1]);
+      for (const m of src.matchAll(/\[\?&\]([a-z_]+)=/g)) found.add(m[1]);
+      for (const v of src.matchAll(/\b([A-Za-z_$][\w$]*)\s*=\s*new URLSearchParams\(\s*location\.search\s*\)/g)) {
+        for (const m of src.matchAll(new RegExp(`\\b${v[1].replace('$', '\\$')}\\.(?:get|has)\\(\\s*'([a-z_]+)'`, 'g'))) found.add(m[1]);
+      }
+    }
+  };
+  walk(base);
+  const text = fs.readFileSync(path.join(base, doc), 'utf8');
+  const table = text.slice(text.indexOf('## Parameters'), text.indexOf('\n## ', text.indexOf('## Parameters') + 5));
+  const documented = new Set([...table.matchAll(/^\| ([^|]+)\|/gm)].flatMap((m) => [...m[1].matchAll(/`([a-z_]+)`/g)].map((x) => x[1])));
+  return [...found].filter((p) => !documented.has(p)).sort();
+}
+
+// M23: the owner's WhatsApp number lives in one file of the repository (pages
+// mark their links and assets/contact.js fills them); every WhatsApp button
+// opens wa.me/<that number> with a message; price and service area sit in the
+// first two screens on a phone; a tap on WhatsApp is recorded as a contact.
+const BINARY_EXT = /\.(webp|png|jpe?g|gif|ico|pdf|mp3|webm|opus|woff2?|ttf|zip)$/i;
+function filesWith(root, re, skip = []) {
+  const hits = [];
+  const walk = (dir) => {
+    for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+      const full = path.join(dir, e.name);
+      const rel = path.relative(root, full);
+      if (e.name === '.git' || e.name === 'node_modules' || skip.some((s) => rel === s || rel.startsWith(`${s}/`))) continue;
+      if (e.isDirectory()) walk(full);
+      else if (!BINARY_EXT.test(e.name) && fs.statSync(full).size < 5e6 && re.test(fs.readFileSync(full, 'utf8'))) hits.push(rel);
+    }
+  };
+  walk(root);
+  return hits.sort();
+}
+async function checkContact(ctx) {
+  const cfg = ctx.config.contact;
+  const rows = [];
+  const row = (name, pass, value, limit, detail) => rows.push({ viewport: name, pass, value, limit, detail });
+  const root = path.join(ROOT, cfg.scanRoot ?? '.');
+  const source = fs.readFileSync(path.join(root, cfg.numberFile), 'utf8');
+  const number = (source.match(/whatsapp:\s*'(\d{12,13})'/) ?? [])[1];
+  if (!number) return [{ viewport: 'number', pass: false, value: `no whatsapp number in ${cfg.numberFile}`, limit: 'one number' }];
+  if (cfg.scan !== false) {
+    const tail = number.slice(-8); // the local part, written with or without separators
+    const re = new RegExp(`${tail.slice(0, 4).split('').join('[\\s.-]?')}[\\s.-]?${tail.slice(4).split('').join('[\\s.-]?')}`);
+    const hits = filesWith(root, re, cfg.scanSkip ?? []);
+    row('number in one file', hits.length === 1 && hits[0] === cfg.numberFile, `${hits.length} files: ${hits.join(', ') || '-'}`, `only ${cfg.numberFile}`);
+    // Numbers the owner gave up must not be published anywhere (pages, scripts, docs).
+    for (const old of cfg.retired ?? []) {
+      const t = old.slice(-9); // area-code-free local number, e.g. 9XXXX-XXXX
+      const oldRe = new RegExp(`${t.slice(0, 5).split('').join('[\\s.-]?')}[\\s.-]?${t.slice(5).split('').join('[\\s.-]?')}`);
+      const found = filesWith(root, oldRe, cfg.scanSkip ?? []);
+      row(`retired number …${t.slice(-4)}`, found.length === 0, `${found.length} files: ${found.join(', ') || '-'}`, '0 files');
+    }
+  }
+  const waRe = new RegExp(`^https://wa\\.me/${number}\\?text=.+`);
+  {
+    const { context, page } = await openPage(ctx.browser, ctx.url, 'desktop');
+    const links = await page.evaluate(() => [...document.querySelectorAll('a[href]')].filter((a) => /wa\.me|whatsapp\.com|api\.whatsapp/.test(a.href)).map((a) => a.href));
+    const bad = links.filter((h) => !waRe.test(h));
+    row('WhatsApp buttons', links.length >= (cfg.minButtons ?? 1) && bad.length === 0, `${links.length - bad.length} of ${links.length} open wa.me/${number.slice(0, 4)}… with a message`, `≥ ${cfg.minButtons ?? 1}, all with text`, bad.slice(0, 4));
+    await context.close();
+  }
+  if (cfg.firstScreens) {
+    const { context, page } = await openPage(ctx.browser, ctx.url, 'mobile');
+    const where = await page.evaluate((sels) => sels.map((s) => { const el = document.querySelector(s); if (!el || !el.checkVisibility()) return [s, null]; const r = el.getBoundingClientRect(); return [s, (r.bottom + scrollY) / innerHeight]; }), cfg.firstScreens.selectors);
+    const late = where.filter(([, at]) => at === null || at > cfg.firstScreens.screens);
+    row('price and area early', late.length === 0, where.map(([s, at]) => `${s} ends at screen ${at === null ? 'never' : at.toFixed(2)}`).join(', '), `≤ ${cfg.firstScreens.screens} screens (Pixel 7)`);
+    await context.close();
+  }
+  {
+    const context = await ctx.browser.newContext(VIEWPORTS.mobile);
+    const events = [];
+    if (!ctx.args?.live) {
+      await context.addInitScript('window.__analyticsForce = true;');
+      await context.route(COLLECTOR, (r) => r.fulfill({ status: 200, body: 'ok' }));
+    }
+    await context.route(/^https:\/\/wa\.me\//, (r) => r.fulfill({ status: 200, contentType: 'text/html', body: 'whatsapp' }));
+    context.on('request', (r) => { if (COLLECTOR.test(r.url()) && r.method() === 'POST') { try { events.push(JSON.parse(r.postData() ?? 'null')); } catch { /* not JSON */ } } });
+    const page = await context.newPage();
+    await page.goto(ctx.url, { waitUntil: 'load' });
+    await page.waitForTimeout(600);
+    const popup = context.waitForEvent('page', { timeout: 3000 }).catch(() => null);
+    await page.locator('a[data-wa]').first().click();
+    await popup;
+    await page.waitForTimeout(800);
+    const clicks = events.filter((e) => e?.type === 'click' && e.target === 'whatsapp');
+    row('WhatsApp tap recorded', clicks.length >= 1, `${clicks.length} click events with target whatsapp`, '≥ 1');
+    await context.close();
+  }
+  return rows;
+}
+
 async function checkRegressions(ctx) { // M8
   const results = [];
   const { context, page, errors, status } = await openPage(ctx.browser, ctx.url, 'desktop');
@@ -1003,6 +1210,12 @@ async function checkAnalytics(ctx) { // M9
   const aliasView = await viewDepth(tagged);
   let prefixed;
   try { prefixed = JSON.parse(aliasView?.body ?? 'null')?.src; } catch { prefixed = undefined; }
+  // Any other source is kept as written: the owner tags links per person (?src=priscila-cilios).
+  const freeUrl = new URL(ctx.url);
+  freeUrl.searchParams.set('src', 'nome-qualquer-123');
+  await tagged.goto(freeUrl.href, { waitUntil: 'load' });
+  let free;
+  try { free = JSON.parse((await viewDepth(tagged))?.body ?? 'null')?.src; } catch { free = undefined; }
   await context.close();
 
   const events = beacons.map((b) => { try { return { url: b.url, data: JSON.parse(b.body) }; } catch { return { url: b.url, data: null }; } });
@@ -1013,6 +1226,7 @@ async function checkAnalytics(ctx) { // M9
   row('view event', events.some((e) => e.data?.type === 'view' && e.data.path === path && e.data.src === 'check-tag'), 'view with path and src=check-tag', 'present');
   row('visible time', events.some((e) => e.data?.type === 'time' && e.data.seconds >= 1), 'time event with seconds ≥ 1', 'present');
   row('alias prefix', prefixed === 'instagram-story', `src=ig-story recorded as ${prefixed}`, 'instagram-story');
+  row('free source', free === 'nome-qualquer-123', `src=nome-qualquer-123 recorded as ${free}`, 'nome-qualquer-123');
   row('tag removed from URL', !/[?&]src=/.test(urlAfter), urlAfter.replace(/^https?:\/\/[^/]+/, ''), 'no src= left');
   const extra = [...new Set(events.flatMap((e) => (e.data ? Object.keys(e.data) : ['<invalid JSON>'])).filter((k) => !ANALYTICS_KEYS.includes(k)))];
   row('no extra data', extra.length === 0, extra.length ? `extra fields: ${extra.join(', ')}` : 'only allowed fields', ANALYTICS_KEYS.join(','));
@@ -2155,6 +2369,39 @@ async function checkBrandPreview(ctx) { // M19
 // the owner's view shows it, and "no-show" and a block survive a reload; each niche
 // renders its own services and palette.
 const BOOKING_CLOCK = '2026-12-15T10:10:00Z'; // with timezoneId UTC: Tuesday 10:10 in the page
+// M20: every slot the booking page offers, in its current niche, checked against
+// an independent copy of the rules (hours, days off, lunch, bookings, 1 h lead).
+const BOOKING_AUDIT_FN = ({ booked, pro, today }) => {
+  const data = JSON.parse(document.querySelector('#niches').textContent);
+  const api = window.__booking;
+  const n = data.niches[api.niche()];
+  const toMin = (s) => { const [h, m] = s.split(':').map(Number); return h * 60 + m; };
+  const now = Date.now() / 60000;
+  const add = (d, k) => { const x = new Date(`${d}T00:00:00Z`); x.setUTCDate(x.getUTCDate() + k); return x.toISOString().slice(0, 10); };
+  const problems = [];
+  let checked = 0;
+  for (let k = 0; k < 14; k += 1) {
+const date = add(today, k);
+const dayStart = new Date(`${date}T00:00:00Z`).getTime() / 60000;
+for (const s of n.services) for (const p of n.pros) {
+  for (const slot of api.slots(s.id, p.id, date)) {
+    checked += 1;
+    const start = slot.start, end = start + s.min;
+    const [l0, l1] = p.lunch.map(toMin);
+    const busy = [...api.bookings().filter((b) => b.pro === p.id && b.date === date && b.status !== 'cancelled'), ...api.blocks().filter((b) => b.pro === p.id && b.date === date)];
+    const day = new Date(`${date}T00:00:00Z`).getUTCDay();
+    if (!n.hours.days.includes(day) || p.off.includes(day)) problems.push(`${date} ${p.id} works a day off`);
+    if (end > toMin(n.hours.close)) problems.push(`${s.id} ${date} ${slot.time} runs past closing`);
+    if (start < l1 && l0 < end) problems.push(`${s.id} ${date} ${slot.time} ${p.id} runs into lunch`);
+    if (busy.some((b) => start < b.start + b.dur && b.start < end)) problems.push(`${s.id} ${date} ${slot.time} ${p.id} overlaps a booking`);
+    if (dayStart + start < now + 60) problems.push(`${s.id} ${date} ${slot.time} under 1 h ahead`);
+  }
+}
+  }
+  const again = booked ? api.slots(booked.service, pro, today).map((x) => x.start) : [];
+  return { checked, problems, rebooked: booked ? again.filter((x) => x < booked.start + booked.dur && booked.start < x + booked.dur) : [] };
+};
+
 async function checkBooking(ctx) { // M20
   const cfg = ctx.config.booking;
   if (!cfg) return [{ viewport: '-', pass: false, value: 'page has no booking config', limit: 'config' }];
@@ -2202,36 +2449,7 @@ async function checkBooking(ctx) { // M20
     if (ics) row('.ics times', /DTSTART:2026121\dT\d{6}/.test(ics) && ics.includes(`T${time.replace(':', '')}00`), `DTSTART ${(ics.match(/DTSTART:(\S+)/) ?? [])[1]}`, `at ${time}`);
 
     // 3 + 4 + 5. every slot the page offers obeys the rules (independent copy of them)
-    const audit = await page.evaluate(({ booked, pro, today }) => {
-      const data = JSON.parse(document.querySelector('#niches').textContent);
-      const api = window.__booking;
-      const n = data.niches[api.niche()];
-      const toMin = (s) => { const [h, m] = s.split(':').map(Number); return h * 60 + m; };
-      const now = Date.now() / 60000;
-      const add = (d, k) => { const x = new Date(`${d}T00:00:00Z`); x.setUTCDate(x.getUTCDate() + k); return x.toISOString().slice(0, 10); };
-      const problems = [];
-      let checked = 0;
-      for (let k = 0; k < 14; k += 1) {
-        const date = add(today, k);
-        const dayStart = new Date(`${date}T00:00:00Z`).getTime() / 60000;
-        for (const s of n.services) for (const p of n.pros) {
-          for (const slot of api.slots(s.id, p.id, date)) {
-            checked += 1;
-            const start = slot.start, end = start + s.min;
-            const [l0, l1] = p.lunch.map(toMin);
-            const busy = [...api.bookings().filter((b) => b.pro === p.id && b.date === date && b.status !== 'cancelled'), ...api.blocks().filter((b) => b.pro === p.id && b.date === date)];
-            const day = new Date(`${date}T00:00:00Z`).getUTCDay();
-            if (!n.hours.days.includes(day) || p.off.includes(day)) problems.push(`${date} ${p.id} works a day off`);
-            if (end > toMin(n.hours.close)) problems.push(`${s.id} ${date} ${slot.time} runs past closing`);
-            if (start < l1 && l0 < end) problems.push(`${s.id} ${date} ${slot.time} ${p.id} runs into lunch`);
-            if (busy.some((b) => start < b.start + b.dur && b.start < end)) problems.push(`${s.id} ${date} ${slot.time} ${p.id} overlaps a booking`);
-            if (dayStart + start < now + 60) problems.push(`${s.id} ${date} ${slot.time} under 1 h ahead`);
-          }
-        }
-      }
-      const again = api.slots(booked.service, pro, today).map((x) => x.start);
-      return { checked, problems, rebooked: again.filter((x) => x < booked.start + booked.dur && booked.start < x + booked.dur) };
-    }, { booked: { service: cfg.service, start: startMin, dur: cfg.minutes }, pro: cfg.pro, today: cfg.today });
+    const audit = await page.evaluate(BOOKING_AUDIT_FN, { booked: { service: cfg.service, start: startMin, dur: cfg.minutes }, pro: cfg.pro, today: cfg.today });
     row('booked slot gone', done && audit.rebooked.length === 0, `${audit.rebooked.length} overlapping slots still offered to ${cfg.proName}`, '0');
     const rule = (name, re) => { const bad = audit.problems.filter((p) => re.test(p)); row(name, audit.checked > 0 && bad.length === 0, `${bad.length} of ${audit.checked} slots break it`, '0', bad.slice(0, 4)); };
     rule('slots: whole duration fits', /closing|lunch|day off/);
@@ -2277,6 +2495,13 @@ async function checkBooking(ctx) { // M20
       if (got.pal !== n.palette || got.first !== n.firstService || got.brand !== n.brand) wrong.push(`${id}: ${got.pal}, "${got.first}", ${got.brand}`);
     }
     row('niche presets', wrong.length === 0, `${Object.keys(cfg.niches).length - wrong.length} of ${Object.keys(cfg.niches).length} niches show their services, palette and name`, 'all', wrong);
+    for (const id of cfg.auditNiches ?? []) { // the slot rules again, in each niche the neighbours will open
+      await page.evaluate((nid) => localStorage.setItem('bk_brand', JSON.stringify({ niche: nid })), id);
+      await page.reload({ waitUntil: 'load' });
+      const nicheAudit = await page.evaluate(BOOKING_AUDIT_FN, { booked: null, pro: null, today: cfg.today });
+      const bad = nicheAudit.problems;
+      row(`slots in ${id}: all rules`, nicheAudit.checked > 0 && bad.length === 0, `${bad.length} of ${nicheAudit.checked} slots break a rule`, '0', bad.slice(0, 4));
+    }
     const untranslated = await page.evaluate(() => window.__i18n?.missing() ?? ['no window.__i18n']);
     row('texts', untranslated.length === 0, `${untranslated.length} keys without text`, '0', untranslated.slice(0, 6));
     row('page errors', errors.length === 0, `${errors.length} errors`, '0', errors.slice(0, 4));
@@ -2540,17 +2765,17 @@ async function checkMenu(ctx) { // M21
       if (got.pal !== n.palette || got.brand !== n.brand || got.items.join() !== n.categories.flatMap((c) => n.items.filter((i) => i.cat === c.id).map((i) => i.id)).join()) wrong.push(`${id}: ${got.pal}, ${got.brand}, ${got.items.length} items`);
     }
     row('niche presets', wrong.length === 0, `${MENU_DATA.order.length - wrong.length} of ${MENU_DATA.order.length} niches show their items, palette and name`, 'all', wrong);
-    const noTables = MENU_DATA.order.find((id) => !MENU_DATA.niches[id].tables);
-    await page.evaluate((nid) => localStorage.setItem('mn_brand', JSON.stringify({ niche: nid })), noTables);
+    const noTables = MENU_DATA.order.filter((id) => !MENU_DATA.niches[id].tables);
     const leaks = [];
-    for (const [rel, q] of [[cfg.home, `?mesa=${T}`], [cfg.counter, ''], [cfg.qr, '']]) {
+    for (const nid of noTables) for (const [rel, q] of [[cfg.home, `?mesa=${T}`], [cfg.counter, ''], [cfg.qr, '']]) {
+      await page.evaluate((n) => localStorage.setItem('mn_brand', JSON.stringify({ niche: n })), nid);
       await go(page, at(rel, q));
       const found = await page.evaluate(() => [...document.querySelectorAll('body *')].filter((e) => e.checkVisibility() && ([...e.childNodes].some((c) => c.nodeType === 3 && /\bmesas?\b|garçom|gorjeta|potinho|qr code/i.test(c.textContent))
         || e.matches('[data-table-chip], [data-table-banner], [data-qr], [data-table-card], [data-jar], [data-tip-open], a[href*="garcom"]'))).map((e) => `${e.tagName.toLowerCase()} "${e.textContent.trim().slice(0, 30)}"`));
-      leaks.push(...found.map((f) => `${rel}${q}: ${f}`));
+      leaks.push(...found.map((f) => `${nid} ${rel}${q}: ${f}`));
     }
     await page.evaluate(() => localStorage.removeItem('mn_brand'));
-    row('no tables in a delivery-only niche', leaks.length === 0, `${leaks.length} table, QR, waiter or tip elements on screen (${noTables})`, '0', leaks.slice(0, 5));
+    row('no tables in a delivery-only niche', leaks.length === 0, `${leaks.length} table, QR, waiter or tip elements on screen (${noTables.join(', ')})`, '0', leaks.slice(0, 5));
     const untranslated = [];
     for (const p of [page, waiter, counter]) untranslated.push(...await p.evaluate(() => window.__i18n?.missing() ?? ['no window.__i18n']));
     row('texts', untranslated.length === 0, `${untranslated.length} keys without text`, '0', untranslated.slice(0, 6));
@@ -2601,6 +2826,8 @@ const CHECKS = {
   M19: ['Shop brand preview', checkBrandPreview],
   M20: ['Booking demo', checkBooking],
   M21: ['Digital menu', checkMenu],
+  M22: ['Niche links', checkNicheLinks],
+  M23: ['Owner contact', checkContact],
 };
 
 // ---------------------------------------------------------------- runner

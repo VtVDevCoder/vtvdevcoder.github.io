@@ -14,6 +14,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { nicheParamScript } from './niche-param.mjs';
 import { createRequire } from 'node:module';
 import { TEXT } from './shop-text.mjs';
 import { MENU_TEXT } from './menu-text.mjs';
@@ -78,6 +79,7 @@ const perNiche = (fn, tag = 'div', cls = '') => IDS.map((n) => `<${tag} class="n
 const MARKS = {
   burger: '<circle cx="16" cy="16" r="15" style="fill:var(--accent)"/><g style="fill:var(--on-accent)"><path d="M8 14.5c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5z"/><rect x="7" y="16.2" width="18" height="2.6" rx="1.3"/><path d="M8 20.5h16c0 2-1.6 3.5-3.5 3.5h-9C9.6 24 8 22.5 8 20.5z"/></g>',
   pizza: '<circle cx="16" cy="16" r="15" style="fill:var(--accent)"/><path d="M16 7.5l9 15.5H7z" style="fill:var(--on-accent)"/><g style="fill:var(--accent)"><circle cx="16" cy="14.5" r="1.6"/><circle cx="13" cy="19.5" r="1.6"/><circle cx="19" cy="19.5" r="1.6"/></g>',
+  salgados: '<circle cx="16" cy="16" r="15" style="fill:var(--accent)"/><path d="M16 7.5c-4 3.5-7.5 8-7.5 11.5a7.5 7.5 0 0 0 15 0c0-3.5-3.5-8-7.5-11.5z" style="fill:var(--on-accent)"/><path d="M12 19.5c1.2 1.6 2.5 2.3 4 2.3" style="stroke:var(--accent);fill:none" stroke-width="1.6" stroke-linecap="round"/>',
   acai: '<circle cx="16" cy="16" r="15" style="fill:var(--accent)"/><g style="fill:var(--on-accent)"><path d="M7 14h18c0 5.5-4 9.5-9 9.5S7 19.5 7 14z"/><circle cx="12" cy="11.5" r="2.2"/><circle cx="16.5" cy="10" r="2.2"/><circle cx="20.5" cy="12" r="2"/></g>',
 };
 const logoMark = (size) => `${IDS.map((n) => `<svg class="mark nv-${n}" viewBox="0 0 32 32" width="${size}" height="${size}" aria-hidden="true">${MARKS[n]}</svg>`).join('')}<img alt="" width="${size}" height="${size}" data-logo hidden>`;
@@ -108,7 +110,7 @@ function paletteCss() {
 const DEFAULT_PAL = Object.fromEntries(IDS.map((n) => [n, NICHES[n].palette]));
 const TABLE_NICHES = Object.fromEntries(IDS.map((n) => [n, NICHES[n].tables ? 1 : 0]));
 let TABLE_FLAGS = TABLE_NICHES; // a fixture may claim every niche has tables
-const headScript = () => `(function(){var d=document.documentElement,s=localStorage,b=null,l=null;try{var t=s.getItem('theme');if(t==='dark'||t==='light')d.dataset.theme=t;b=JSON.parse(s.getItem('mn_brand')||'null');l=s.getItem('lang')}catch(e){}var P=${json(DEFAULT_PAL)};if(b&&b.niche){d.dataset.niche=P[b.niche]?b.niche:'${OTHER_AS}';d.dataset.pal=b.pal||P[d.dataset.niche]}var T=${json(TABLE_FLAGS)};d.dataset.tables=T[d.dataset.niche]?'yes':'no';var m=/[?&]mesa=(\\d{1,2})(&|$)/.exec(location.search);if(m&&+m[1]>=1&&+m[1]<=${TABLES}&&d.dataset.page==='menu')d.dataset.table=+m[1];if(!/^(pt|en|es)$/.test(l||'')){l='en';var n=navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language];for(var i=0;i<n.length;i++){var c=String(n[i]||'').slice(0,2).toLowerCase();if(/^(pt|en|es)$/.test(c)){l=c;break}}}d.dataset.lang=l;if(l!=='pt'||(b&&(b.niche||b.name))){d.classList.add('i18n-wait');setTimeout(function(){d.classList.remove('i18n-wait')},2500)}})();`;
+const headScript = () => `(function(){var d=document.documentElement,s=localStorage,b=null,l=null;${nicheParamScript('menu', 'mn_brand')}try{var t=s.getItem('theme');if(t==='dark'||t==='light')d.dataset.theme=t;b=JSON.parse(s.getItem('mn_brand')||'null');l=s.getItem('lang')}catch(e){}var P=${json(DEFAULT_PAL)};if(b&&b.niche){d.dataset.niche=P[b.niche]?b.niche:'${OTHER_AS}';d.dataset.pal=b.pal||P[d.dataset.niche]}var T=${json(TABLE_FLAGS)};d.dataset.tables=T[d.dataset.niche]?'yes':'no';var m=/[?&]mesa=(\\d{1,2})(&|$)/.exec(location.search);if(m&&+m[1]>=1&&+m[1]<=${TABLES}&&d.dataset.page==='menu')d.dataset.table=+m[1];if(!/^(pt|en|es)$/.test(l||'')){l='en';var n=navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language];for(var i=0;i<n.length;i++){var c=String(n[i]||'').slice(0,2).toLowerCase();if(/^(pt|en|es)$/.test(c)){l=c;break}}}d.dataset.lang=l;if(l!=='pt'||(b&&(b.niche||b.name))){d.classList.add('i18n-wait');setTimeout(function(){d.classList.remove('i18n-wait')},2500)}})();`;
 
 // ---------------------------------------------------------------- shared pieces
 const PANEL_NICHES = [...IDS, 'outro'];

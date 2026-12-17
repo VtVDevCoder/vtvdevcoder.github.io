@@ -71,6 +71,7 @@ section.band{padding:64px 0}
 .offers dt{font:600 21px var(--display);padding-top:14px;border-top:4px solid var(--relief)}
 .offers dd{margin-top:6px;color:var(--ink-soft)}
 .price{margin-top:28px;font-weight:600}
+.local{margin-top:14px;font-weight:700}
 
 /* hiring */
 .cols{display:grid;grid-template-columns:1fr 1fr;gap:40px;margin-top:28px}

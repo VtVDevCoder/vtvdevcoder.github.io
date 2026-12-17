@@ -132,6 +132,7 @@ export const MENU_TEXT = {
   'bp.n.burger': ['Hamburgueria', 'Burger bar', 'Hamburguesería'],
   'bp.n.pizza': ['Pizzaria', 'Pizzeria', 'Pizzería'],
   'bp.n.acai': ['Açaí · só retirada e delivery', 'Açaí · pick-up and delivery only', 'Açaí · solo retiro y envío'],
+  'bp.n.salgados': ['Salgados e marmitas · só retirada e delivery', 'Snacks and lunch boxes · pick-up and delivery only', 'Bocaditos y viandas · solo retiro y envío'],
   'bp.other': ['Conte qual é o seu negócio', 'Tell us your business', 'Cuéntanos tu negocio'],
   'bp.otherPh': ['Ex.: marmitaria', 'E.g. lunch boxes', 'Ej.: viandas'],
   'bp.otherNote': ['Por enquanto, o cardápio usa os itens da hamburgueria com o seu nome e as suas cores.', 'For now, the menu uses the burger bar items with your name and colours.', 'Por ahora, el menú usa los ítems de la hamburguesería con tu nombre y tus colores.'],
@@ -143,6 +144,7 @@ export const MENU_TEXT = {
   'pal.brasa': ['Brasa', 'Ember', 'Brasa'], 'pal.mostarda': ['Mostarda', 'Mustard', 'Mostaza'], 'pal.chumbo': ['Chumbo', 'Slate', 'Plomo'],
   'pal.tomate': ['Tomate', 'Tomato', 'Tomate'], 'pal.manjericao': ['Manjericão', 'Basil', 'Albahaca'], 'pal.forno': ['Forno', 'Oven', 'Horno'],
   'pal.roxo': ['Roxo', 'Purple', 'Morado'], 'pal.banana': ['Banana', 'Banana', 'Banana'], 'pal.menta': ['Menta', 'Mint', 'Menta'],
+  'pal.dende': ['Dendê', 'Palm gold', 'Dendê'], 'pal.alecrim': ['Alecrim', 'Rosemary', 'Romero'], 'pal.cacau': ['Cacau', 'Cocoa', 'Cacao'],
   'week.0': ['domingo', 'Sunday', 'domingo'], 'week.1': ['segunda', 'Monday', 'lunes'], 'week.2': ['terça', 'Tuesday', 'martes'], 'week.3': ['quarta', 'Wednesday', 'miércoles'],
   'week.4': ['quinta', 'Thursday', 'jueves'], 'week.5': ['sexta', 'Friday', 'viernes'], 'week.6': ['sábado', 'Saturday', 'sábado'],
 };
