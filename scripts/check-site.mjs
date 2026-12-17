@@ -943,14 +943,16 @@ async function checkNicheLinks(ctx) {
   context.on('request', (r) => { if (COLLECTOR.test(r.url()) && r.method() === 'POST') events.push(r.postData() ?? ''); });
   const page = await context.newPage();
   const u = new URL(ctx.url);
-  u.searchParams.set('src', 'wa-condominio'); u.searchParams.set('nicho', slug); u.searchParams.set('nome', NAME);
+  // Live runs tag every visit teste-claude (the owner's rule); locally the row also proves the alias expands.
+  const [TAG, RECORDED] = ctx.args?.live ? [LIVE_SRC, LIVE_SRC] : ['wa-condominio', 'whatsapp-condominio'];
+  u.searchParams.set('src', TAG); u.searchParams.set('nicho', slug); u.searchParams.set('nome', NAME);
   const seen = [[await visit(page, u.href), await brandText(page)]];
   const left = new URL(page.url());
   for (const rel of cfg.browse) { const n = await visit(page, new URL(rel, ctx.url).href); seen.push([n, await brandText(page)]); }
   row('&nome= name', seen.every(([n, b]) => n === niche && b === NAME), seen.map(([n, b]) => `${n} "${b}"`).join(' → '), `"${NAME}" in "${niche}" on arrival and after ${cfg.browse.length} more pages`);
   const kept = left.searchParams.get('nicho') === slug && left.searchParams.get('nome') === NAME && !left.searchParams.has('src');
   const view = events.map((b) => { try { return JSON.parse(b); } catch { return null; } }).find((e) => e?.type === 'view');
-  row('with ?src=', kept && view?.src === 'whatsapp-condominio', `address ${left.search || '(empty)'}; source ${view?.src ?? 'none'}`, 'src removed, nicho and nome kept; source whatsapp-condominio');
+  row('with ?src=', kept && view?.src === RECORDED, `address ${left.search || '(empty)'}; source ${view?.src ?? 'none'}`, `src removed, nicho and nome kept; source ${RECORDED}`);
   const h = new URL(ctx.url);
   h.searchParams.set('nome', HOSTILE);
   await visit(page, h.href);
@@ -958,7 +960,7 @@ async function checkNicheLinks(ctx) {
   row('&nome= is plain text', !xss.ran && xss.tags === 0 && xss.text === HOSTILE.slice(0, 40), `script ran: ${xss.ran}, ${xss.tags} elements inside the name, shown "${xss.text}"`, 'not run, 0 elements, the text cut at 40');
   await page.waitForTimeout(300);
   await context.close();
-  const leaks = events.filter((b) => /studio|teste|aurea|áurea|pwned/i.test(decodeURIComponent(b)));
+  const leaks = events.filter((b) => /studio|aurea|áurea|pwned/i.test(decodeURIComponent(b))); // not "teste": live events carry src=teste-claude
   row('name never sent', events.length > 0 && leaks.length === 0, `${leaks.length} of ${events.length} analytics events carry the name`, '0 (and ≥ 1 event sent)');
 
   return rows;
