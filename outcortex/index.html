@@ -118,7 +118,8 @@ header .btn{padding:11px 20px;font-size:13.5px}
 #services h2{font-size:clamp(36px,5vw,72px);letter-spacing:-.04em;line-height:1}
 .count{font:600 14px "JetBrains Mono";color:var(--muted)}
 .count b{color:#fff;font-size:28px}
-.track{display:flex;gap:28px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x proximity;scroll-padding-inline:max(24px,calc((100vw - 1200px)/2));padding:4px max(24px,calc((100vw - 1200px)/2)) 14px;scrollbar-width:thin;scrollbar-color:#333 transparent}
+.track{display:flex;gap:28px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x proximity;scroll-padding-inline:max(24px,calc((100vw - 1200px)/2));padding:4px max(24px,calc((100vw - 1200px)/2)) 14px;scrollbar-width:none}
+.track::-webkit-scrollbar{display:none}
 .track .svc{scroll-snap-align:start}
 .track:focus-visible{outline:2px solid var(--pink-l);outline-offset:4px}
 .sarrows{display:flex;gap:10px;align-items:center}
@@ -596,7 +597,7 @@ function frame(t){
   /* services horizontal */
   const sp=track.scrollLeft/Math.max(1,track.scrollWidth-track.clientWidth);
   hbar.style.setProperty('--hp',sp.toFixed(4));
-  sn.textContent='0'+Math.min(3,1+Math.floor(sp*3.2));
+  {const l=track.getBoundingClientRect().left+(parseFloat(getComputedStyle(track).scrollPaddingLeft)||0);let bi=0,bd=1e9;svcs.forEach((s,i)=>{const d=Math.abs(s.getBoundingClientRect().left-l);if(d<bd){bd=d;bi=i;}});sn.textContent='0'+Math.min(3,bi+1);}
   svcs.forEach((s,i)=>{const r=s.getBoundingClientRect();s.style.setProperty('--px',((r.left+r.width/2-innerWidth/2)/innerWidth*-8).toFixed(2));});
 
   /* mission rotate */
