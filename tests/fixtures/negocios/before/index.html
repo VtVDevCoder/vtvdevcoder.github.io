@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" type="image/png" sizes="192x192" href="/assets/brand/icon-192.png">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<title>Site para o seu negócio em São José — Aegon Strahlend</title>
+<meta name="description" content="Agenda online, cardápio digital ou loja com a sua marca, pedidos no WhatsApp. R$ 99 de montagem + R$ 49/mês, sem fidelidade. São José e Grande Florianópolis.">
+<link rel="canonical" href="https://vtvdevcoder.github.io/negocios/">
+<meta property="og:title" content="Site para o seu negócio, com pedidos no WhatsApp">
+<meta property="og:description" content="Agenda, cardápio ou loja com a sua marca. R$ 99 de montagem + R$ 49/mês, sem fidelidade.">
+<meta property="og:image" content="https://vtvdevcoder.github.io/menu/assets/photos/salg-coxinha.webp">
+<meta property="og:locale" content="pt_BR">
+<script>try{var t=localStorage.getItem("theme");if(t==="dark"||t==="light")document.documentElement.dataset.theme=t}catch(e){}</script>
+<style>
+:root{
+  --bg:#fbf7f2; --surface:#ffffff; --sand:#f3ebe1; --ink:#22180f; --muted:#6a5a4b; --line:#e6dacb;
+  --accent:#a3410f; --on-accent:#fff; --mark-arc:#0e8f63; --wa:#17784a; --on-wa:#fff; --glow1:#f6d9bd; --glow2:#e9e3f7;
+  --display:ui-serif,Georgia,"Times New Roman",serif; --text:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --wrap:min(1080px,100% - 32px); color-scheme:light;
+}
+:root[data-theme=dark]{--mark-arc:#16d39a; --bg:#16110c; --surface:#211912; --sand:#2b2118; --ink:#f5ede4; --muted:#c3b3a2; --line:#3d3024; --accent:#f0915a; --on-accent:#241006; --wa:#4fcf8c; --on-wa:#06210f; --glow1:#3a2414; --glow2:#221d33; color-scheme:dark}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--mark-arc:#16d39a; --bg:#16110c; --surface:#211912; --sand:#2b2118; --ink:#f5ede4; --muted:#c3b3a2; --line:#3d3024; --accent:#f0915a; --on-accent:#241006; --wa:#4fcf8c; --on-wa:#06210f; --glow1:#3a2414; --glow2:#221d33; color-scheme:dark}}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{background:var(--bg);color:var(--ink);font:17px/1.6 var(--text);-webkit-font-smoothing:antialiased;overflow-x:clip}
+a{color:var(--accent);text-underline-offset:3px}
+a:focus-visible,button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+img{display:block;max-width:100%;height:auto}
+h1,h2,h3{font-family:var(--display);line-height:1.12;letter-spacing:-.01em}
+.wrap{width:var(--wrap);margin-inline:auto}
+.skip{position:absolute;left:-9999px}.skip:focus{left:16px;top:12px;z-index:9;background:var(--surface);padding:8px 12px}
+.top{width:var(--wrap);margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 0}
+.mark{font:600 17px var(--display);color:var(--ink);text-decoration:none;display:inline-flex;align-items:center;gap:8px}
+.amark{flex:none;width:20px;height:24px}
+.sign{display:inline-flex;align-items:center;gap:8px}
+#theme{width:44px;height:44px;border-radius:50%;border:2px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer;display:grid;place-items:center}
+#theme svg{width:20px;height:20px}
+.hero{position:relative;isolation:isolate;padding:28px 0 40px}
+.hero::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(60% 55% at 85% 20%,var(--glow1),transparent 70%),radial-gradient(50% 50% at 10% 80%,var(--glow2),transparent 70%)}
+.eyebrow{font-size:14px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:10px}
+h1{font-size:clamp(32px,6vw,54px);font-weight:700;max-width:16ch;margin-bottom:14px}
+.lead{font-size:clamp(17px,2.2vw,20px);color:var(--muted);max-width:46ch;margin-bottom:22px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:12px 22px;border-radius:999px;font-weight:700;text-decoration:none;font-size:17px}
+.btn.wa{background:var(--wa);color:var(--on-wa);box-shadow:0 10px 24px -12px var(--wa)}
+.btn.wa:hover{filter:brightness(1.06)}
+.btn.ghost{border:2px solid var(--line);color:var(--ink);background:var(--surface)}
+.btn svg{width:22px;height:22px;flex:none}
+.facts{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:20px;color:var(--ink);font-size:16px}
+.facts li{list-style:none;display:flex;align-items:center;gap:8px}
+.facts li::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--accent)}
+section{padding:44px 0}
+h2{font-size:clamp(26px,4vw,38px);margin-bottom:10px}
+.sub{color:var(--muted);max-width:56ch;margin-bottom:24px}
+.demos{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+.demo{background:var(--surface);border:1px solid var(--line);border-radius:22px;overflow:hidden;display:flex;flex-direction:column}
+.demo img{width:100%;aspect-ratio:16/10;object-fit:cover}
+.demo .body{padding:18px 18px 20px;display:flex;flex-direction:column;gap:10px;flex:1}
+.demo h3{font-size:24px}
+.demo p{color:var(--muted);font-size:16px}
+.demo .try{margin-top:auto;display:flex;flex-direction:column;gap:8px}
+.demo .try .btn{background:var(--accent);color:var(--on-accent);min-height:48px;font-size:16px}
+.demo .alt{font-size:15px;color:var(--muted)}
+.tip{display:flex;gap:10px;align-items:flex-start;background:var(--sand);border-radius:14px;padding:10px 12px;font-size:15px;color:var(--ink)}
+.tip b{white-space:nowrap}
+.price{background:linear-gradient(140deg,var(--sand),var(--surface));border:1px solid var(--line);border-radius:26px;padding:26px 22px;display:grid;gap:18px}
+.price .amount{font-family:var(--display);font-size:clamp(30px,5vw,44px);font-weight:700;line-height:1.1}
+.price .amount small{display:block;font:600 16px var(--text);color:var(--muted);margin-top:6px}
+.price ul{display:grid;gap:8px;padding-left:0}
+.price li{list-style:none;padding-left:28px;position:relative}
+.price li::before{content:"";position:absolute;left:4px;top:.55em;width:12px;height:7px;border-left:3px solid var(--wa);border-bottom:3px solid var(--wa);transform:rotate(-45deg)}
+.steps{display:grid;gap:14px;counter-reset:s;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))}
+.steps li{list-style:none;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:16px 16px 16px 58px;position:relative}
+.steps li::before{counter-increment:s;content:counter(s);position:absolute;left:16px;top:14px;width:30px;height:30px;border-radius:50%;background:var(--accent);color:var(--on-accent);display:grid;place-items:center;font-weight:700}
+.contact{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.contact .mail{font-size:17px}
+footer{padding:30px 0 40px;color:var(--muted);font-size:15px;border-top:1px solid var(--line);margin-top:20px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:10px 18px;justify-content:space-between}
+@media (min-width:860px){.price{grid-template-columns:1fr 1.2fr;align-items:center;padding:34px}}
+</style>
+<script src="/assets/analytics.js" defer></script>
+<script src="/assets/contact.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#demos">Pular para as demonstrações</a>
+<header class="top">
+  <a class="mark" href="/" translate="no"><svg class="amark" data-mark viewBox="220 160 560 676" width="20" height="24" aria-hidden="true" focusable="false"><path d="M 380 545 Q 500 605 620 545" fill="none" style="stroke:var(--mark-arc)" stroke-width="64"/><path fill="currentColor" d="M 500 170 C 519 170 532 183 542 206 L 764 756 C 772 775 768 788 752 800 C 736 812 720 826 704 826 C 692 826 683 814 677 798 L 500 338 L 323 798 C 317 814 308 826 296 826 C 280 826 264 812 248 800 C 232 788 228 775 236 756 L 458 206 C 468 183 481 170 500 170 Z"/></svg>Aegon Strahlend</a>
+  <button type="button" id="theme" aria-label="Usar tema escuro" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg></button>
+</header>
+
+<main>
+<section class="hero" aria-labelledby="h1">
+  <div class="wrap">
+    <p class="eyebrow">Para pequenos negócios de São José</p>
+    <h1 id="h1">Seu negócio recebendo pedidos e horários pelo celular, com a sua marca.</h1>
+    <p class="lead">Eu monto a agenda online, o cardápio digital ou a loja do seu negócio. O cliente escolhe sozinho e o pedido chega pronto no seu WhatsApp.</p>
+    <a class="btn wa" data-wa="Oi, Aegon! Vi seu site e quero saber mais sobre um site para o meu negócio." href="#contato"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.1-1.2l-.4-.2z"/></svg>Falar comigo no WhatsApp</a>
+    <ul class="facts" aria-label="Resumo">
+      <li data-price>R$ 99 de montagem + R$ 49/mês</li>
+      <li>Sem fidelidade</li>
+      <li data-area>São José e Grande Florianópolis</li>
+    </ul>
+  </div>
+</section>
+
+<section id="demos" aria-labelledby="demos-h">
+  <div class="wrap">
+    <h2 id="demos-h">Teste agora, com o nome do seu negócio</h2>
+    <p class="sub">São demonstrações que funcionam de verdade. Abra uma, toque em <b>Ver com a minha marca</b>, escreva o nome do seu negócio e escolha as cores: a página muda na hora.</p>
+    <div class="demos">
+      <article class="demo">
+        <img src="/booking/assets/photos/cilios-sm.webp" srcset="/booking/assets/photos/cilios-sm.webp 300w, /booking/assets/photos/cilios.webp 600w" sizes="(max-width: 700px) 92vw, 340px" width="600" height="375" alt="Extensão de cílios sendo aplicada em uma cliente" loading="lazy">
+        <div class="body">
+          <h3>Agenda online</h3>
+          <p>Para cílios, estética, salão, unhas e barbearia. A cliente escolhe o serviço e o horário livre; você vê tudo na sua agenda.</p>
+          <div class="try">
+            <a class="btn" href="/booking/?nicho=cilios" data-track="demo-agenda">Testar a agenda</a>
+            <p class="tip"><b>Dica:</b> lá dentro, toque em “Ver com a minha marca”.</p>
+            <p class="alt">Outros modelos: <a href="/booking/?nicho=salao">salão</a>, <a href="/booking/?nicho=unhas">unhas</a>, <a href="/booking/?nicho=barbearia">barbearia</a>, <a href="/booking/?nicho=pet">banho e tosa</a>.</p>
+          </div>
+        </div>
+      </article>
+      <article class="demo">
+        <img src="/menu/assets/photos/salg-coxinha-sm.webp" srcset="/menu/assets/photos/salg-coxinha-sm.webp 300w, /menu/assets/photos/salg-coxinha.webp 600w" sizes="(max-width: 700px) 92vw, 340px" width="600" height="375" alt="Coxinhas douradas em um prato" loading="lazy">
+        <div class="body">
+          <h3>Cardápio digital</h3>
+          <p>Para pães, marmitas, salgados e bolos. O cliente monta o pedido, escolhe retirar ou receber, e a encomenda já chega com a data.</p>
+          <div class="try">
+            <a class="btn" href="/menu/?nicho=salgados" data-track="demo-cardapio">Testar o cardápio</a>
+            <p class="tip"><b>Dica:</b> lá dentro, toque em “Ver com a minha marca”.</p>
+            <p class="alt">Outros modelos: <a href="/menu/?nicho=hamburgueria">hamburgueria</a>, <a href="/menu/?nicho=pizzaria">pizzaria</a>, <a href="/menu/?nicho=acai">açaí</a>.</p>
+          </div>
+        </div>
+      </article>
+      <article class="demo">
+        <img src="/shop/assets/photos/cat-vestidos-sm.webp" srcset="/shop/assets/photos/cat-vestidos-sm.webp 300w, /shop/assets/photos/cat-vestidos.webp 600w" sizes="(max-width: 700px) 92vw, 340px" width="600" height="375" alt="Vestido de linho em uma vitrine" loading="lazy">
+        <div class="body">
+          <h3>Loja online</h3>
+          <p>Para roupas, cama e banho, semijoias e artesanato. Fotos, tamanhos e cores; o pedido fecha no seu WhatsApp.</p>
+          <div class="try">
+            <a class="btn" href="/shop/?nicho=roupas" data-track="demo-loja">Testar a loja</a>
+            <p class="tip"><b>Dica:</b> lá dentro, toque em “Ver com a minha marca”.</p>
+            <p class="alt">Outro modelo: <a href="/shop/?nicho=semijoias">semijoias</a>.</p>
+          </div>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section id="preco" aria-labelledby="preco-h">
+  <div class="wrap">
+    <div class="price">
+      <div>
+        <h2 id="preco-h">Quanto custa</h2>
+        <p class="amount">R$ 99 de montagem<small>e R$ 49 por mês, sem fidelidade: cancele quando quiser.</small></p>
+      </div>
+      <ul>
+        <li>A página no ar, com o seu nome, suas cores e seus produtos ou serviços</li>
+        <li>Hospedagem incluída, sem outra conta para pagar</li>
+        <li>Até 2 alterações por mês, como preços e itens</li>
+        <li>Suporte pelo WhatsApp</li>
+        <li>Atendo São José e a Grande Florianópolis; se precisar, vou até você</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section aria-labelledby="como-h">
+  <div class="wrap">
+    <h2 id="como-h">Como funciona</h2>
+    <ol class="steps">
+      <li>Você me chama no WhatsApp e conta o que vende ou atende.</li>
+      <li>Eu monto a página com os seus itens, preços e horários e te mando o link para conferir.</li>
+      <li>Você aprova, paga a montagem e divulga o link para os clientes.</li>
+    </ol>
+  </div>
+</section>
+
+<section id="contato" aria-labelledby="contato-h">
+  <div class="wrap">
+    <h2 id="contato-h">Vamos conversar</h2>
+    <p class="sub">Respondo no mesmo dia. WhatsApp: <span data-wa-show translate="no">no botão abaixo</span>.</p>
+    <div class="contact">
+      <a class="btn wa" data-wa="Oi, Aegon! Vi seu site e quero saber mais sobre um site para o meu negócio." href="#contato"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2z"/></svg>Chamar no WhatsApp</a>
+      <a class="mail" data-email="Site para o meu negócio" href="mailto:VtV.Dev@tuta.io?subject=Site%20para%20o%20meu%20neg%C3%B3cio" translate="no">VtV.Dev@tuta.io</a>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span class="sign" translate="no"><svg class="amark" data-mark viewBox="220 160 560 676" width="20" height="24" aria-hidden="true" focusable="false"><path d="M 380 545 Q 500 605 620 545" fill="none" style="stroke:var(--mark-arc)" stroke-width="64"/><path fill="currentColor" d="M 500 170 C 519 170 532 183 542 206 L 764 756 C 772 775 768 788 752 800 C 736 812 720 826 704 826 C 692 826 683 814 677 798 L 500 338 L 323 798 C 317 814 308 826 296 826 C 280 826 264 812 248 800 C 232 788 228 775 236 756 L 458 206 C 468 183 481 170 500 170 Z"/></svg>© <span id="yr">2026</span> Aegon Strahlend</span>
+    <span>Fotos das demonstrações: <a href="https://www.pexels.com/license/" rel="noopener">Pexels</a>. <a href="/">Portfólio</a></span>
+  </div>
+</footer>
+<script>
+document.getElementById('yr').textContent=new Date().getFullYear();
+(function(){var b=document.getElementById('theme'),d=document.documentElement,mq=matchMedia('(prefers-color-scheme: dark)');
+function isDark(){return d.dataset.theme?d.dataset.theme==='dark':mq.matches}
+function paint(){var k=isDark();b.setAttribute('aria-pressed',String(k));b.setAttribute('aria-label',k?'Usar tema claro':'Usar tema escuro')}
+b.addEventListener('click',function(){d.dataset.theme=isDark()?'light':'dark';try{localStorage.setItem('theme',d.dataset.theme)}catch(e){}paint()});
+mq.addEventListener('change',paint);paint()})();
+</script>
+</body>
+</html>
