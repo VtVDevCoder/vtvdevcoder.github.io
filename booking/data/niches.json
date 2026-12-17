@@ -99,7 +99,8 @@
             "Máquina e tesoura, lavagem e finalização.",
             "Clippers and scissors, wash and styling.",
             "Máquina y tijera, lavado y peinado."
-          ]
+          ],
+          "photo": "svc-barber"
         },
         {
           "id": "barba",
@@ -114,7 +115,8 @@
             "Toalha quente, navalha e balm.",
             "Hot towel, straight razor and balm.",
             "Toalla caliente, navaja y bálsamo."
-          ]
+          ],
+          "photo": "svc-beard"
         },
         {
           "id": "corte-barba",
@@ -129,7 +131,8 @@
             "O combo completo, com desconto.",
             "The full combo, at a discount.",
             "El combo completo, con descuento."
-          ]
+          ],
+          "photo": "svc-beard"
         },
         {
           "id": "degrade",
@@ -144,7 +147,8 @@
             "Degradê com acabamento na navalha.",
             "Fade finished with a straight razor.",
             "Degradado con terminación a navaja."
-          ]
+          ],
+          "photo": "svc-barber"
         },
         {
           "id": "pigmentacao",
@@ -159,7 +163,8 @@
             "Para quem quer sair pronto para foto.",
             "For when you want to leave camera-ready.",
             "Para salir listo para la foto."
-          ]
+          ],
+          "photo": "svc-beard"
         }
       ]
     },
@@ -255,7 +260,8 @@
             "Lavagem, corte e escova modelada.",
             "Wash, cut and styled blow-dry.",
             "Lavado, corte y brushing."
-          ]
+          ],
+          "photo": "svc-blowdry"
         },
         {
           "id": "escova",
@@ -270,7 +276,8 @@
             "Lisa ou modelada.",
             "Straight or styled.",
             "Lisa o con ondas."
-          ]
+          ],
+          "photo": "svc-blowdry"
         },
         {
           "id": "coloracao",
@@ -285,7 +292,8 @@
             "Raiz ou cabelo todo, com escova.",
             "Roots or full head, with blow-dry.",
             "Raíz o todo el cabello, con brushing."
-          ]
+          ],
+          "photo": "svc-blowdry"
         },
         {
           "id": "hidratacao",
@@ -300,7 +308,8 @@
             "Tratamento com máscara e vapor.",
             "Mask and steam treatment.",
             "Tratamiento con máscara y vapor."
-          ]
+          ],
+          "photo": "svc-blowdry"
         },
         {
           "id": "sobrancelha",
@@ -315,7 +324,8 @@
             "Com pinça e linha.",
             "With tweezers and thread.",
             "Con pinza e hilo."
-          ]
+          ],
+          "photo": "svc-brow"
         }
       ]
     },
@@ -390,7 +400,8 @@
             "Cutilagem, esmaltação e hidratação.",
             "Cuticle care, polish and moisturiser.",
             "Cutículas, esmaltado e hidratación."
-          ]
+          ],
+          "photo": "svc-nails-polish"
         },
         {
           "id": "pedicure",
@@ -405,7 +416,8 @@
             "Cutilagem, lixa nos pés e esmaltação.",
             "Cuticle care, foot filing and polish.",
             "Cutículas, lima de pies y esmaltado."
-          ]
+          ],
+          "photo": "svc-nails-hands"
         },
         {
           "id": "gel",
@@ -420,7 +432,8 @@
             "Formato à escolha, dura até 4 semanas.",
             "Shape of your choice, lasts up to 4 weeks.",
             "Forma a elección, dura hasta 4 semanas."
-          ]
+          ],
+          "photo": "svc-nails-file"
         },
         {
           "id": "manutencao",
@@ -435,7 +448,8 @@
             "A cada 3 ou 4 semanas.",
             "Every 3 or 4 weeks.",
             "Cada 3 o 4 semanas."
-          ]
+          ],
+          "photo": "svc-nails-file"
         },
         {
           "id": "nail-art",
@@ -450,7 +464,8 @@
             "Desenho à mão em até 4 unhas.",
             "Hand-painted design on up to 4 nails.",
             "Diseño a mano en hasta 4 uñas."
-          ]
+          ],
+          "photo": "svc-nails-polish"
         }
       ]
     },
@@ -682,7 +697,8 @@
             "Um fio sintético em cada cílio natural, efeito rímel.",
             "One synthetic lash on each natural lash, a mascara look.",
             "Una pestaña sintética en cada natural, efecto rímel."
-          ]
+          ],
+          "photo": "svc-lash-fio"
         },
         {
           "id": "volume",
@@ -697,7 +713,8 @@
             "Leques em Y para um olhar mais marcado.",
             "Y-shaped fans for a fuller look.",
             "Abanicos en Y para una mirada más marcada."
-          ]
+          ],
+          "photo": "svc-lash-volume"
         },
         {
           "id": "manutencao",
@@ -712,7 +729,8 @@
             "Até 21 dias depois da aplicação.",
             "Up to 21 days after the full set.",
             "Hasta 21 días después de la aplicación."
-          ]
+          ],
+          "photo": "svc-lash-fio"
         },
         {
           "id": "sobrancelha",
@@ -727,7 +745,8 @@
             "Mapeamento, pinça e henna.",
             "Mapping, tweezers and henna.",
             "Mapeo, pinza y henna."
-          ]
+          ],
+          "photo": "svc-brow"
         },
         {
           "id": "limpeza",
@@ -742,7 +761,8 @@
             "Extração, esfoliação e máscara calmante.",
             "Extraction, exfoliation and a soothing mask.",
             "Extracción, exfoliación y máscara calmante."
-          ]
+          ],
+          "photo": "svc-facial"
         },
         {
           "id": "micro",
@@ -757,7 +777,8 @@
             "Fio a fio ou shadow, com retoque em 30 dias.",
             "Hair strokes or powder, with a touch-up in 30 days.",
             "Pelo a pelo o sombreado, con retoque en 30 días."
-          ]
+          ],
+          "photo": "svc-brow"
         },
         {
           "id": "progressiva",
@@ -772,7 +793,8 @@
             "Cabelo até os ombros; acima disso, sob consulta.",
             "Shoulder-length hair; longer on request.",
             "Cabello hasta los hombros; más largo, a consultar."
-          ]
+          ],
+          "photo": "svc-blowdry"
         },
         {
           "id": "maquiagem",
@@ -787,9 +809,23 @@
             "Para festa, formatura ou ensaio de fotos.",
             "For parties, graduations or photo shoots.",
             "Para fiestas, graduaciones o sesiones de fotos."
-          ]
+          ],
+          "photo": "svc-makeup"
         }
       ]
     }
+  },
+  "photoCredits": {
+    "svc-lash-fio": "https://www.pexels.com/photo/5128234/",
+    "svc-lash-volume": "https://www.pexels.com/photo/5128230/",
+    "svc-brow": "https://www.pexels.com/photo/5177994/",
+    "svc-facial": "https://www.pexels.com/photo/7581573/",
+    "svc-blowdry": "https://www.pexels.com/photo/7440129/",
+    "svc-makeup": "https://www.pexels.com/photo/8031803/",
+    "svc-beard": "https://www.pexels.com/photo/3998417/",
+    "svc-barber": "https://www.pexels.com/photo/7697285/",
+    "svc-nails-polish": "https://www.pexels.com/photo/18227812/",
+    "svc-nails-hands": "https://www.pexels.com/photo/5238012/",
+    "svc-nails-file": "https://www.pexels.com/photo/4677845/"
   }
 }

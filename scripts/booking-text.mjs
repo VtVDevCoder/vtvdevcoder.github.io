@@ -15,6 +15,7 @@ export const BOOKING_TEXT = {
   'flow.progress': ['Etapa {n} de {total}', 'Step {n} of {total}', 'Paso {n} de {total}'],
   'flow.back': ['Voltar', 'Back', 'Volver'],
   'flow.picked': ['Serviço:', 'Service:', 'Servicio:'],
+  'ui.photos.html': ['Fotos ilustrativas: <a href="https://www.pexels.com/license/" rel="noopener">Pexels</a>.', 'Illustrative photos: <a href="https://www.pexels.com/license/" rel="noopener">Pexels</a>.', 'Fotos ilustrativas: <a href="https://www.pexels.com/license/" rel="noopener">Pexels</a>.'],
   'step.service': ['Escolha o serviço', 'Choose the service', 'Elige el servicio'],
   'step.pro': ['Com quem?', 'With whom?', '¿Con quién?'],
   'step.day': ['Qual dia?', 'Which day?', '¿Qué día?'],
