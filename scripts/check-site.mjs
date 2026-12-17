@@ -168,7 +168,7 @@ const SITE_PAGES = [
     demoBanner: { selector: '.demo', pattern: 'demonstração|demo store|demostración' },
     seo: { origin: 'https://vtvdevcoder.github.io', sitemap: '/shop/sitemap.xml', productPath: '^/shop/p/', noindex: ['/shop/cart/', '/shop/checkout/', '/shop/order/', '/shop/login/', '/shop/account/', '/shop/favorites/', '/shop/search/'] },
     flow: { data: '/shop/data/products.json', login: 'login/', product: 'p/vestido-midi-mare/', cart: 'cart/', checkout: 'checkout/', account: 'account/', category: 'c/vestidos/', size: 'M', filterSizes: ['PP', 'M'] },
-    motion: { home: './', category: 'c/vestidos/', product: 'p/vestido-midi-mare/', size: 'M' },
+    motion: { home: './', category: 'c/vestidos/', product: 'p/vestido-midi-mare/', size: 'M', niches: ['roupas', 'semijoias'] },
     brand: { ...BRAND_CHECK, pages: ['./', 'c/camisas/', 'p/camisa-linho-classica/', 'cart/', 'about/', 'contact/', 'size-guide/'] },
   },
   {
@@ -299,8 +299,8 @@ const SELF_TESTS = [
     expect,
   })),
   // Copies of the shop with one motion fault each (scripts/build-shop.mjs).
-  ...[['flow-good', 'pass'], ['motion-no-hold', 'fail'], ['motion-instant-zoom', 'fail'], ['motion-stuck-reveal', 'fail'], ['motion-silent-add', 'fail']].map(([name, expect]) => ({
-    page: fixturePage(`shop/${name}`, { motion: { home: './', category: 'c/vestidos/', product: 'p/vestido-midi-mare/', size: 'M' } }),
+  ...[['flow-good', 'pass'], ['motion-no-hold', 'fail'], ['motion-instant-zoom', 'fail'], ['motion-stuck-reveal', 'fail'], ['motion-silent-add', 'fail'], ['motion-flat-hero', 'fail']].map(([name, expect]) => ({
+    page: fixturePage(`shop/${name}`, { motion: { home: './', category: 'c/vestidos/', product: 'p/vestido-midi-mare/', size: 'M', niches: ['roupas'] } }),
     only: ['M18'],
     expect,
   })),
@@ -1477,6 +1477,16 @@ async function checkShopMotion(ctx) { // M18
     const touch = !!VIEWPORTS[vp].hasTouch;
     const context = await ctx.browser.newContext(VIEWPORTS[vp]);
     const page = await context.newPage();
+    // the top of each catalogue shows its photo (not a plain background)
+    for (const niche of cfg.niches ?? []) {
+      await page.goto(at(cfg.home), { waitUntil: 'load' });
+      await page.evaluate((n) => localStorage.setItem('sl_brand', JSON.stringify({ niche: n })), niche);
+      await page.reload({ waitUntil: 'load' });
+      await page.waitForFunction(() => [...document.querySelectorAll('.hero img')].some((i) => i.checkVisibility() && i.complete), null, { timeout: 3000 }).catch(() => {});
+      const ok = await page.evaluate(() => [...document.querySelectorAll('.hero img')].some((i) => i.checkVisibility() && i.complete && i.naturalWidth > 0 && i.getBoundingClientRect().height >= 200));
+      row(`top photo (${niche})`, ok, ok ? 'photo at the top' : 'no photo at the top', 'a photo ≥ 200 px tall');
+      await page.evaluate(() => localStorage.removeItem('sl_brand'));
+    }
     const sharp = [];
     page.on('request', (r) => { if (/-lg\.webp/.test(r.url())) sharp.push(r.url()); });
     try {
