@@ -266,7 +266,7 @@ const SELF_TESTS = [
   { page: fixturePage('good', { iconScan: 'tests/fixtures/icon-scan' }), only: ['M8'], expect: 'fail' },
   // Served from a root without 404.html: only the custom-404 result can fail.
   { page: fixturePage('no-404', { path: '/', resume: null }), root: 'tests/fixtures/no-404', only: ['M8'], expect: 'fail' },
-  ...[['good', 'pass'], ['hidden', 'fail'], ['autoplay', 'fail'], ['scroll-pauses', 'fail'], ['no-stop', 'fail'], ['no-demo', 'fail'], ['swipe-sideways', 'fail'], ['linear', 'fail']].map(([name, expect]) => ({
+  ...[['good', 'pass'], ['hidden', 'fail'], ['autoplay', 'fail'], ['scroll-pauses', 'fail'], ['no-stop', 'fail'], ['no-demo', 'fail'], ['swipe-sideways', 'fail'], ['swipe-jumps', 'fail'], ['linear', 'fail']].map(([name, expect]) => ({
     page: fixturePage(`player/${name}`, { player: { button: '#pp', seek: '#seek', startHoldMs: 2000, movingAt: '#plain', freeFrom: '#work', demoButtons: '#backend .req', clickTarget: '#backend .req', sideStrip: '#strip' } }),
     only: ['M13'],
     expect,
@@ -1603,6 +1603,21 @@ async function checkPlayer(ctx) { // M13
       await page.waitForTimeout(150);
       const pt = await freePoint(page);
       await page.mouse.move(pt.x, pt.y);
+      // Tally what the page's own scripts scroll (the video), so the rest is what the
+      // input itself moved. Each scripted scroll counts as target minus where the page
+      // stood just before it. (Estimating the video from its later speed overcounted
+      // while it eases in from rest: 28-30 px on a phone swipe that moved 0 px.)
+      await page.evaluate(() => {
+        if (!window.__scriptedScroll) {
+          const own = window.scrollTo.bind(window);
+          window.scrollTo = (...a) => {
+            const before = window.scrollY;
+            own(...a);
+            window.__scriptedScroll.px += window.scrollY - before;
+          };
+        }
+        window.__scriptedScroll = { px: 0 };
+      });
       const y0 = await scrollYOf(page);
       const t0 = Date.now();
       if (input === 'wheel down') await page.mouse.wheel(0, LIMITS.scrollInputPx);
@@ -1611,13 +1626,11 @@ async function checkPlayer(ctx) { // M13
       else await page.keyboard.press('ArrowDown');
       await page.waitForTimeout(LIMITS.pauseMs);
       const st = await state(page);
-      const y1 = await scrollYOf(page);
-      const t1 = Date.now();
-      await page.waitForTimeout(500);
-      const rate = ((await scrollYOf(page)) - y1) / (Date.now() - t1); // the video's own speed, px/ms
-      // What the input itself moved: the displacement minus the video's motion meanwhile
-      // (a simulated swipe takes a few hundred ms while the video already runs).
-      const jumpPx = Math.abs(y1 - y0 - rate * (t1 - t0));
+      // What the input itself moved: the displacement minus the video's own scrolling
+      // meanwhile (a simulated swipe takes a few hundred ms while the video already runs).
+      // Both read in one go, so no frame of the video falls between them.
+      const { y: y1, px: videoPx } = await page.evaluate(() => ({ y: window.scrollY, px: window.__scriptedScroll.px }));
+      const jumpPx = Math.abs(y1 - y0 - videoPx);
       await page.waitForTimeout(Math.max(0, 1000 - (Date.now() - t0)));
       const advanced = (await scrollYOf(page)) - y0;
       row(`${input} plays`, st === 'playing' && jumpPx <= LIMITS.scrollJumpPx && advanced >= LIMITS.playAdvancePx,
