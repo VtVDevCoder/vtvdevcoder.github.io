@@ -28,6 +28,7 @@ function run(source) {
   expect('time stored with seconds', post({ ...base, type: 'time', seconds: 42 }) === 'ok' && rows.at(-1)[4] === 42, JSON.stringify(rows.at(-1)));
   expect('click stored with its target', post({ ...base, type: 'click', target: 'email' }) === 'ok' && rows.at(-1)[5] === 'email', JSON.stringify(rows.at(-1)));
   expect('niche stored with its target', post({ ...base, type: 'niche', target: 'outro-velas-aromaticas' }) === 'ok' && rows.at(-1)?.[1] === 'niche' && rows.at(-1)[5] === 'outro-velas-aromaticas', JSON.stringify(rows.at(-1)));
+  expect('any source kept as written', post({ ...base, src: 'nome-qualquer-123', type: 'view' }) === 'ok' && rows.at(-1)[3] === 'nome-qualquer-123', JSON.stringify(rows.at(-1)));
   const before = rows.length;
   expect('unknown type ignored', post({ ...base, type: 'password', target: 'x' }) === 'ignored' && rows.length === before, `${rows.length - before} rows`);
   expect('empty time ignored', post({ ...base, type: 'time', seconds: 0 }) === 'ignored' && rows.length === before, `${rows.length - before} rows`);
@@ -39,7 +40,10 @@ const report = (results) => { for (const r of results) console.log(`${r.pass ? '
 if (process.argv.includes('--self-test')) {
   const good = run(SOURCE).every((r) => r.pass);
   const faulty = run(SOURCE.replace("'click', 'niche']", "'click'] /* FAULT: niche events dropped */")).every((r) => r.pass);
-  console.log(`${good ? 'OK ' : 'BAD'}  collector passes on Code.gs\n${faulty ? 'BAD' : 'OK '}  collector fails when niche events are dropped`);
-  process.exit(good && !faulty ? 0 : 1);
+  const other = SOURCE.replace("const src = clean_(data.src, 32) || 'direct';", "const src = /^(instagram|linkedin|whatsapp|direct)$/.test(clean_(data.src, 32)) ? clean_(data.src, 32) : 'other'; // FAULT: unknown sources lumped");
+  if (other === SOURCE) throw new Error('fault "unknown source" did not apply');
+  const lumped = run(other).every((r) => r.pass);
+  console.log(`${good ? 'OK ' : 'BAD'}  collector passes on Code.gs\n${faulty ? 'BAD' : 'OK '}  collector fails when niche events are dropped\n${lumped ? 'BAD' : 'OK '}  collector fails when unknown sources become "other"`);
+  process.exit(good && !faulty && !lumped ? 0 : 1);
 }
 process.exit(report(run(SOURCE)) ? 0 : 1);

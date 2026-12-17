@@ -1,5 +1,6 @@
 /* --relief: same hue as the page, 0.18 OKLCH lightness away from it (darker on light, lighter on dark). Measured by M11. */
 :root{
+  --mark-arc:#0e8f63; /* the mark's arc on light backgrounds: #16D39A is 1.8:1 there, this is 3.8:1 */
   --paper:#f4f6fa; --ink:#14213d; --ink-soft:#44506a; --relief:#b5bbc9; --teal:#0b6e69; --line:#d6dbe6; --white:#fff;
   --display:"Bricolage Grotesque",ui-sans-serif,system-ui,sans-serif;
   --text:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
@@ -7,9 +8,9 @@
   --primary-hover:#22345e; --foot:#14213d; color-scheme:light;
 }
 /* dark theme: chosen with the toggle, or the system setting when nothing was chosen */
-:root[data-theme=dark]{--paper:#0f1626; --ink:#e8ecf4; --ink-soft:#aab4c8; --teal:#5fd4c8; --line:#2a3550; --white:#18233a; --relief:#36425e; --primary-hover:#c9d3e6; --foot:#080d18; color-scheme:dark}
+:root[data-theme=dark]{--mark-arc:#16d39a; --paper:#0f1626; --ink:#e8ecf4; --ink-soft:#aab4c8; --teal:#5fd4c8; --line:#2a3550; --white:#18233a; --relief:#36425e; --primary-hover:#c9d3e6; --foot:#080d18; color-scheme:dark}
 @media (prefers-color-scheme:dark){
-  :root:not([data-theme=light]){--paper:#0f1626; --ink:#e8ecf4; --ink-soft:#aab4c8; --teal:#5fd4c8; --line:#2a3550; --white:#18233a; --relief:#36425e; --primary-hover:#c9d3e6; --foot:#080d18; color-scheme:dark}
+  :root:not([data-theme=light]){--mark-arc:#16d39a; --paper:#0f1626; --ink:#e8ecf4; --ink-soft:#aab4c8; --teal:#5fd4c8; --line:#2a3550; --white:#18233a; --relief:#36425e; --primary-hover:#c9d3e6; --foot:#080d18; color-scheme:dark}
 }
 *{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth}
@@ -27,7 +28,10 @@ h3{font-size:21px;font-weight:600}
 
 /* header */
 .top{width:var(--wrap);margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px 0}
-.mark{font:600 17px var(--display);color:var(--ink);text-decoration:none}
+.mark{font:600 17px var(--display);color:var(--ink);text-decoration:none;display:inline-flex;align-items:center;gap:8px}
+.amark{flex:none;width:20px;height:24px}
+.sign{display:inline-flex;align-items:center;gap:8px}
+footer .amark{--mark-arc:#16d39a}
 .top nav{display:flex;gap:4px;flex-wrap:wrap}
 .top nav a{color:var(--ink);text-decoration:none;padding:8px 10px;border-radius:8px;font-size:15px}
 .top nav a:hover{background:var(--white)}
@@ -71,6 +75,7 @@ section.band{padding:64px 0}
 .offers dt{font:600 21px var(--display);padding-top:14px;border-top:4px solid var(--relief)}
 .offers dd{margin-top:6px;color:var(--ink-soft)}
 .price{margin-top:28px;font-weight:600}
+.local{margin-top:14px;font-weight:700}
 
 /* hiring */
 .cols{display:grid;grid-template-columns:1fr 1fr;gap:40px;margin-top:28px}

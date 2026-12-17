@@ -21,6 +21,9 @@
 :root[data-pal=grama]{--bg:#f5f8f4;--surface:#fdfdfc;--sand:#e4eee2;--ink:#161f14;--muted:#5d6d5a;--line:#d1dece;--accent:#287735;--on-accent:#ffffff}
 :root[data-pal=ceu]{--bg:#f4f7f8;--surface:#fcfdfd;--sand:#e2eaee;--ink:#141b1f;--muted:#5c6970;--line:#ced9de;--accent:#1b6e98;--on-accent:#ffffff}
 :root[data-pal=caramelo]{--bg:#f8f6f4;--surface:#fdfdfc;--sand:#eee9e2;--ink:#1f1a14;--muted:#6d655a;--line:#ded8ce;--accent:#98591b;--on-accent:#ffffff}
+:root[data-pal=ameixa]{--bg:#f8f4f6;--surface:#fdfcfd;--sand:#ede2e7;--ink:#1e1419;--muted:#715e67;--line:#ddced4;--accent:#b32779;--on-accent:#ffffff}
+:root[data-pal=champanhe]{--bg:#f7f5f2;--surface:#fdfcfb;--sand:#ebe4dc;--ink:#1d160e;--muted:#6f6253;--line:#dbd1c6;--accent:#925d05;--on-accent:#ffffff}
+:root[data-pal=oliva]{--bg:#f4f6f3;--surface:#fcfdfb;--sand:#e3e7de;--ink:#151910;--muted:#616756;--line:#d0d5c8;--accent:#597600;--on-accent:#ffffff}
 :root[data-pal=grafite]{--bg:#f5f5f4;--surface:#ffffff;--sand:#e7e6e4;--ink:#1a1a19;--muted:#575653;--line:#d6d5d2;--accent:#2f2f2d;--on-accent:#ffffff}
 :root[data-pal=azul]{--bg:#f3f6fb;--surface:#ffffff;--sand:#e1e8f4;--ink:#121a2a;--muted:#4d5870;--line:#cfd9ea;--accent:#2453a6;--on-accent:#ffffff}
 :root[data-pal=verde]{--bg:#f2f7f4;--surface:#ffffff;--sand:#dcebe2;--ink:#13201a;--muted:#4b5f55;--line:#c7dbcf;--accent:#1d6b4d;--on-accent:#ffffff}
@@ -36,6 +39,9 @@
 :root[data-pal=grama][data-theme=dark]{--bg:#0d120c;--surface:#151d13;--sand:#1d281b;--ink:#eaf2e9;--muted:#a7b7a4;--line:#31432d;--accent:#6ecf7e;--on-accent:#08210c}
 :root[data-pal=ceu][data-theme=dark]{--bg:#0c1012;--surface:#131a1d;--sand:#1b2328;--ink:#e9eff2;--muted:#a4b1b7;--line:#2d3c43;--accent:#5ab5e2;--on-accent:#081821}
 :root[data-pal=caramelo][data-theme=dark]{--bg:#12100c;--surface:#1d1913;--sand:#28221b;--ink:#f2eee9;--muted:#b7afa4;--line:#433a2d;--accent:#e29e5a;--on-accent:#211408}
+:root[data-pal=ameixa][data-theme=dark]{--bg:#120c0e;--surface:#1c1317;--sand:#271b20;--ink:#f1e9ec;--muted:#b5a4ab;--line:#412d36;--accent:#d75c9d;--on-accent:#1f0814}
+:root[data-pal=champanhe][data-theme=dark]{--bg:#110d09;--surface:#1b150e;--sand:#261d14;--ink:#f0ebe5;--muted:#b3a79b;--line:#3f3121;--accent:#c27e13;--on-accent:#1c0e00}
+:root[data-pal=oliva][data-theme=dark]{--bg:#0d0f0a;--surface:#14180f;--sand:#1d2116;--ink:#eaede6;--muted:#a6ac9d;--line:#303724;--accent:#7c9c35;--on-accent:#0d1400}
 :root[data-pal=grafite][data-theme=dark]{--bg:#111111;--surface:#1b1b1a;--sand:#252524;--ink:#f0f0ef;--muted:#b3b2ae;--line:#353533;--accent:#e8e6e1;--on-accent:#151514}
 :root[data-pal=azul][data-theme=dark]{--bg:#0b1020;--surface:#121a2e;--sand:#1a2440;--ink:#e9eefa;--muted:#a8b4cf;--line:#29355a;--accent:#8fb3ff;--on-accent:#0a1838}
 :root[data-pal=verde][data-theme=dark]{--bg:#0b1410;--surface:#121e18;--sand:#1a2b22;--ink:#e7f3ec;--muted:#a3bcae;--line:#29403a;--accent:#7fd3ad;--on-accent:#06261a}
@@ -52,6 +58,9 @@
 :root[data-pal=grama]:not([data-theme=light]){--bg:#0d120c;--surface:#151d13;--sand:#1d281b;--ink:#eaf2e9;--muted:#a7b7a4;--line:#31432d;--accent:#6ecf7e;--on-accent:#08210c}
 :root[data-pal=ceu]:not([data-theme=light]){--bg:#0c1012;--surface:#131a1d;--sand:#1b2328;--ink:#e9eff2;--muted:#a4b1b7;--line:#2d3c43;--accent:#5ab5e2;--on-accent:#081821}
 :root[data-pal=caramelo]:not([data-theme=light]){--bg:#12100c;--surface:#1d1913;--sand:#28221b;--ink:#f2eee9;--muted:#b7afa4;--line:#433a2d;--accent:#e29e5a;--on-accent:#211408}
+:root[data-pal=ameixa]:not([data-theme=light]){--bg:#120c0e;--surface:#1c1317;--sand:#271b20;--ink:#f1e9ec;--muted:#b5a4ab;--line:#412d36;--accent:#d75c9d;--on-accent:#1f0814}
+:root[data-pal=champanhe]:not([data-theme=light]){--bg:#110d09;--surface:#1b150e;--sand:#261d14;--ink:#f0ebe5;--muted:#b3a79b;--line:#3f3121;--accent:#c27e13;--on-accent:#1c0e00}
+:root[data-pal=oliva]:not([data-theme=light]){--bg:#0d0f0a;--surface:#14180f;--sand:#1d2116;--ink:#eaede6;--muted:#a6ac9d;--line:#303724;--accent:#7c9c35;--on-accent:#0d1400}
 :root[data-pal=grafite]:not([data-theme=light]){--bg:#111111;--surface:#1b1b1a;--sand:#252524;--ink:#f0f0ef;--muted:#b3b2ae;--line:#353533;--accent:#e8e6e1;--on-accent:#151514}
 :root[data-pal=azul]:not([data-theme=light]){--bg:#0b1020;--surface:#121a2e;--sand:#1a2440;--ink:#e9eefa;--muted:#a8b4cf;--line:#29355a;--accent:#8fb3ff;--on-accent:#0a1838}
 :root[data-pal=verde]:not([data-theme=light]){--bg:#0b1410;--surface:#121e18;--sand:#1a2b22;--ink:#e7f3ec;--muted:#a3bcae;--line:#29403a;--accent:#7fd3ad;--on-accent:#06261a}
@@ -59,6 +68,7 @@
 :root:not([data-niche=salao]) .nv-salao,:root[data-niche=salao] .nv-barbearia{display:none!important}
 :root:not([data-niche=unhas]) .nv-unhas,:root[data-niche=unhas] .nv-barbearia{display:none!important}
 :root:not([data-niche=pet]) .nv-pet,:root[data-niche=pet] .nv-barbearia{display:none!important}
+:root:not([data-niche=cilios]) .nv-cilios,:root[data-niche=cilios] .nv-barbearia{display:none!important}
 /* PALETTES:END */
 *,*::before,*::after{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--sans)}
@@ -106,6 +116,8 @@ h1,.h1{font-size:clamp(32px,5vw,52px)}h2{font-size:clamp(22px,3vw,30px)}h3{font-
 .opt,.day,.time{display:grid;gap:2px;text-align:left;min-height:56px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font:15px var(--sans);cursor:pointer;position:relative}
 .opt span,.day span,.time span{font-size:13px;color:var(--muted)}
 .opt:hover,.day:not(:disabled):hover,.time:hover{border-color:var(--accent)}
+.svc-opts .opt .meta{color:var(--ink);font-size:14px;margin-top:4px}
+.picked{margin:10px 0 0;font-size:15px}
 .opt .avatar{position:absolute;right:12px;top:50%;transform:translateY(-50%);width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--accent);color:var(--on-accent);font-style:normal;font-weight:700}
 .days{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px}
 .day:disabled{opacity:1;background:var(--sand);cursor:not-allowed}.day:disabled b{color:var(--muted);font-weight:500}

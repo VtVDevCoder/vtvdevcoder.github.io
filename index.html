@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" href="/favicon.ico" sizes="32x32">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" type="image/png" sizes="192x192" href="/assets/brand/icon-192.png">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
 <title>Aegon Strahlend — Full-stack developer</title>
 <meta name="description" data-i18n-attr="content:desc.home" content="Full-stack developer in Santa Catarina, Brazil. Websites, landing pages, mobile apps and the Python back ends behind them.">
@@ -19,11 +20,12 @@
 <script>try{var t=localStorage.getItem("theme");if(t==="dark"||t==="light")document.documentElement.dataset.theme=t}catch(e){}</script>
 <script>/* TEMP owner test of a lighter dark relief; remove after the choice */if(/[?&]relevo=20\b/.test(location.search)){var e=document.createElement('style');e.textContent=':root[data-theme=dark]{--relief:#3b4864}@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--relief:#3b4864}}';document.head.appendChild(e)}</script>
 <script src="/assets/analytics.js" defer></script>
+<script src="/assets/contact.js" defer></script>
 </head>
 <body>
 <a class="skip" href="#work" data-i18n="skip">Skip to projects</a>
 <header class="top">
-  <a class="mark" href="/" translate="no">Aegon Strahlend</a>
+  <a class="mark" href="/" translate="no"><svg class="amark" data-mark viewBox="220 160 560 676" width="20" height="24" aria-hidden="true" focusable="false"><path d="M 380 545 Q 500 605 620 545" fill="none" style="stroke:var(--mark-arc)" stroke-width="64"/><path fill="currentColor" d="M 500 170 C 519 170 532 183 542 206 L 764 756 C 772 775 768 788 752 800 C 736 812 720 826 704 826 C 692 826 683 814 677 798 L 500 338 L 323 798 C 317 814 308 826 296 826 C 280 826 264 812 248 800 C 232 788 228 775 236 756 L 458 206 C 468 183 481 170 500 170 Z"/></svg>Aegon Strahlend</a>
   <nav aria-label="Sections" data-i18n-attr="aria-label:nav.label">
     <a href="#work" data-i18n="nav.work">Work</a>
     <a href="#servicos" data-i18n="nav.services">Services</a>
@@ -46,6 +48,7 @@
     <p class="pitch" data-i18n="hero.pitch">I build websites, landing pages and mobile apps, and the Python back ends that keep them running.</p>
     <ul class="contact" translate="no" aria-label="Contact" data-i18n-attr="aria-label:contact.label">
       <li><a href="mailto:VtV.Dev@tuta.io?subject=Contact%20from%20your%20portfolio" data-i18n-attr="href:mail.contact">VtV.Dev@tuta.io</a></li>
+      <li><a href="#servicos" data-wa="Hi Aegon, I saw your portfolio and would like to talk." data-i18n-attr="data-wa:wa.msg">WhatsApp</a></li>
       <li><a href="https://www.linkedin.com/in/vtvdev" rel="noopener">LinkedIn</a></li>
       <li><a href="https://www.instagram.com/aegon.dev/" rel="noopener">Instagram @aegon.dev</a></li>
     </ul>
@@ -116,8 +119,10 @@
       <div><dt data-i18n="svc.apps">Mobile apps</dt><dd data-i18n="svc.apps.d">An Android and iPhone app built with React Native, connected to your business's systems.</dd></div>
     </dl>
     <p class="price" data-i18n="svc.price">Priced per project: tell me what you need and I will reply with a timeline and a price.</p>
+    <p class="local"><a href="/negocios/" data-track="local-page" data-i18n="svc.local">Small business in São José or Greater Florianópolis? See the demos and prices (in Portuguese)</a></p>
     <div class="paths">
-      <a class="btn primary" href="mailto:VtV.Dev@tuta.io?subject=Quote%20request%20from%20your%20portfolio" data-track="quote-email" data-i18n="svc.email" data-i18n-attr="href:mail.quote">Ask for a quote by email</a>
+      <a class="btn primary" href="#servicos" data-wa="Hi Aegon, I saw your portfolio and would like a quote." data-i18n-attr="data-wa:wa.quote" data-i18n="svc.wa">Message me on WhatsApp</a>
+      <a class="btn" href="mailto:VtV.Dev@tuta.io?subject=Quote%20request%20from%20your%20portfolio" data-track="quote-email" data-i18n="svc.email" data-i18n-attr="href:mail.quote">Ask for a quote by email</a>
       <a class="btn" href="https://www.instagram.com/aegon.dev/" rel="noopener" data-track="quote-instagram" data-i18n="svc.ig">Message me on Instagram</a>
     </div>
   </div>
@@ -173,7 +178,7 @@
       <li><a href="https://www.linkedin.com/in/vtvdev" rel="noopener">LinkedIn</a></li>
       <li><a href="https://www.instagram.com/aegon.dev/" rel="noopener">Instagram</a></li>
     </ul>
-    <span translate="no">© <span id="yr">2026</span> Aegon Strahlend</span>
+    <span class="sign" translate="no"><svg class="amark" data-mark viewBox="220 160 560 676" width="20" height="24" aria-hidden="true" focusable="false"><path d="M 380 545 Q 500 605 620 545" fill="none" style="stroke:var(--mark-arc)" stroke-width="64"/><path fill="currentColor" d="M 500 170 C 519 170 532 183 542 206 L 764 756 C 772 775 768 788 752 800 C 736 812 720 826 704 826 C 692 826 683 814 677 798 L 500 338 L 323 798 C 317 814 308 826 296 826 C 280 826 264 812 248 800 C 232 788 228 775 236 756 L 458 206 C 468 183 481 170 500 170 Z"/></svg>© <span id="yr">2026</span> Aegon Strahlend</span>
   </div>
 </footer>
 <script>document.getElementById('yr').textContent=new Date().getFullYear();</script>
