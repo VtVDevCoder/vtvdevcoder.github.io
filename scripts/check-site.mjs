@@ -2508,15 +2508,18 @@ async function checkBooking(ctx) { // M20
         for (const id of ids) {
           await page.reload({ waitUntil: 'load' });
           await page.waitForTimeout(200);
-          const t0 = Date.now();
+          // Timed inside the page, from the tap event to the frame that shows the next
+          // step: the test driver's own delay (scrolling the option into view, a busy CI
+          // runner) is not the visitor's wait.
+          await page.evaluate(() => { window.__tapAt = null; addEventListener('click', () => { window.__tapAt = performance.now(); }, { capture: true, once: true }); });
           await page.click(`[data-flow] [data-service="${id}"]`);
           const ms = await page.waitForFunction((sid) => {
             const marked = document.querySelector(`[data-flow] [data-picked="${sid}"]`);
             const next = document.querySelector('[data-flow] [data-pro], [data-flow] [data-day]');
-            if (!marked || !next) return false;
+            if (!marked || !next || window.__tapAt === null) return false;
             const r = next.getBoundingClientRect();
-            return r.top >= 0 && r.bottom <= innerHeight;
-          }, id, { timeout: 3000, polling: 20 }).then(() => Date.now() - t0, () => null);
+            return r.top >= 0 && r.bottom <= innerHeight ? Math.round(performance.now() - window.__tapAt) : false;
+          }, id, { timeout: 3000, polling: 'raf' }).then((h) => h.jsonValue(), () => null);
           out.push([id, ms]);
         }
         return out;

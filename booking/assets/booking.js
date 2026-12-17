@@ -206,7 +206,14 @@
   const flowEl = $('[data-flow]');
   const state = { step: 'service' };
   const steps = () => (N().pros.length > 1 ? ['service', 'pro', 'day', 'time', 'you'] : ['service', 'day', 'time', 'you']);
-  function go(step) { state.step = step; renderFlow(); flowEl.querySelector('h3')?.focus(); }
+  // A new step replaces the list in place; when the visitor had scrolled down a long
+  // list, bring the step's top back into view so its choices are on screen at once.
+  function go(step) {
+    state.step = step; renderFlow();
+    const r = flowEl.getBoundingClientRect();
+    if (r.top < 0 || r.top > innerHeight * 0.5) flowEl.scrollIntoView({ block: 'start', behavior: 'instant' });
+    flowEl.querySelector('h3')?.focus({ preventScroll: true });
+  }
   function back() { const list = steps(); const i = list.indexOf(state.step); if (i > 0) go(list[i - 1]); }
   // Service photos are the page's own (fixtures reuse /booking/'s files).
   const PHOTOS = '/booking/assets/photos/';
