@@ -50,7 +50,7 @@ jobs:
           - { name: shop, only: 'M14,M15,M18,M19' }
           - { name: booking and e-mail, only: 'M17,M20,M22' }
           - { name: menu, only: 'M21' }
-          - { name: site, only: 'M1,M2,M3,M4,M5,M6,M7,M8,M9,M10,M11,M12,M23,LIVE' }
+          - { name: site, only: 'M1,M2,M3,M4,M5,M6,M7,M8,M9,M10,M11,M12,M23,M24,LIVE' }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
