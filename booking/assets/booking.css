@@ -122,6 +122,7 @@ h1,.h1{font-size:clamp(32px,5vw,52px)}h2{font-size:clamp(22px,3vw,30px)}h3{font-
 .svc-ph{grid-column:1;grid-row:1/span 3;align-self:center;width:64px;height:64px;border-radius:12px;object-fit:cover;background:var(--sand)}
 /* life: a soft glow of the accent behind the hero, lifted cards and photo (as in the menu); off with reduced motion */
 .hero{position:relative;isolation:isolate}
+main{overflow-x:clip} /* the glow reaches past the right edge: no sideways scroll */
 .hero::before{content:"";position:absolute;z-index:-1;pointer-events:none;inset:-40px -10% auto auto;width:min(620px,80%);height:420px;background:radial-gradient(closest-side,color-mix(in srgb,var(--accent) 18%,transparent),transparent);filter:blur(10px)}
 .hero::after{content:"";position:absolute;z-index:-1;pointer-events:none;left:-8%;bottom:-40px;width:340px;height:260px;background:radial-gradient(closest-side,color-mix(in srgb,var(--accent) 10%,transparent),transparent)}
 .hero-ph img{box-shadow:0 30px 60px -30px color-mix(in srgb,var(--accent) 55%,transparent)}
