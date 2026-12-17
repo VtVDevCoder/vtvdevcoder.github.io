@@ -328,7 +328,7 @@ const SELF_TESTS = [
     expect,
   })),
   // Minimal contact forms: one sends through assets/portfolio-email.js, the others drop the footer or the error.
-  ...[['good', 'pass'], ['no-footer', 'fail'], ['silent-error', 'fail']].map(([name, expect]) => ({
+  ...[['good', 'pass'], ['no-footer', 'fail'], ['silent-error', 'fail'], ['no-logo', 'fail']].map(([name, expect]) => ({
     page: fixturePage(`email/${name}`, { contactEmail: { fill: { '#f-name': 'Ana Teste', '#f-email': 'ana@example.com', '#f-project': 'A website for my bakery' }, submit: '#form button', done: '#doneMsg', error: '#formErr', to: 'ana@example.com', mustInclude: ['A website for my bakery', 'nothing will be charged'] } }),
     only: ['M17'],
     expect,
@@ -1417,7 +1417,8 @@ function emailVerdict(sent, to, mustInclude, lang = 'en') {
   if (sent.length !== 1 || !p) return { pass: false, value: `${sent.length} e-mails sent` };
   const text = `${p.subject ?? ''}\n${p.message ?? ''}`;
   const otherResumes = Object.entries(RESUME_FILES).filter(([l]) => l !== lang).map(([, f]) => SITE_ORIGIN + f).filter((u) => text.includes(u));
-  const missing = [...mustInclude, SITE_ORIGIN + RESUME_FILES[lang], 'href="https://vtvdevcoder.github.io/"'].filter((w) => !text.includes(w)).concat(otherResumes.map((u) => `not ${u}`));
+  const logo = /<img [^>]*src="https:\/\/vtvdevcoder\.github\.io\/assets\/brand\/email-logo\.png"[^>]*width="\d+"[^>]*height="\d+"[^>]*alt="Aegon Strahlend"/.test(p.message ?? '');
+  const missing = [...mustInclude, SITE_ORIGIN + RESUME_FILES[lang], 'href="https://vtvdevcoder.github.io/"'].filter((w) => !text.includes(w)).concat(otherResumes.map((u) => `not ${u}`)).concat(logo ? [] : ['the owner\'s logo (PNG at an absolute URL, width, height, alt)']);
   const doubled = /&amp;(amp|lt|gt|quot|#39);/.test(p.message ?? ''); // text escaped twice shows as "&amp;" in the inbox
   const pass = p.to_email === to && p.bcc === OWNER_EMAIL && p.reply_to === OWNER_EMAIL && !!p.name && !!p.subject && missing.length === 0 && !doubled;
   return { pass, value: `to ${p.to_email}, bcc ${p.bcc}, from "${p.name}"${missing.length ? `, missing: ${missing.join(' | ')}` : ', all parts present'}${doubled ? ', text escaped twice' : ''}` };
@@ -1449,6 +1450,11 @@ async function checkContactEmail(ctx) { // M17
       rows.push({ viewport: `desktop ${label}`, pass: emails.length === 1 && error.length > 0 && !done.includes(cfg.to), value: error ? `error shown: "${error.slice(0, 60)}"` : 'no error shown', limit: 'error shown, no "sent"' });
     }
     await context.close();
+  }
+  {
+    const r = await fetch(new URL('/assets/brand/email-logo.png', ctx.url)).catch(() => null);
+    const type = r?.headers.get('content-type') ?? '';
+    rows.push({ viewport: 'e-mail logo file', pass: r?.status === 200 && /image\/png/.test(type), value: `HTTP ${r?.status ?? 'no answer'}, ${type || '-'}`, limit: '200, image/png' });
   }
   return rows;
 }
