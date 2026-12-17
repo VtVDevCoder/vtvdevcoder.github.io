@@ -195,7 +195,7 @@ const SITE_PAGES = [
     themeOnly: true,
     mark: { min: 2 },
     // retired: the provisional number (2026-12-17), written in parts so this file does not contain it
-    contact: { numberFile: 'assets/contact.js', minButtons: 2, retired: [['55', '48', '988', '18', '0197'].join('')], firstScreens: { selectors: ['[data-price]', '[data-area]'], screens: 2 } },
+    contact: { layout: { hero: '.hero', title: '.hero h1', column: '.hero .wrap', block: '.hero .lead, .hero .facts', cards: '.demos .demo' }, numberFile: 'assets/contact.js', minButtons: 2, retired: [['55', '48', '988', '18', '0197'].join('')], firstScreens: { selectors: ['[data-price]', '[data-area]'], screens: 2 } },
   },
   {
     path: '/booking/',
@@ -314,6 +314,7 @@ const SELF_TESTS = [
   ...[['good', 'pass'], ['number-in-page', 'fail'], ['no-text', 'fail'], ['price-late', 'fail'], ['old-number', 'fail']].map(([name, expect]) => ({ page: fixturePage(`contact/${name}`, { contact: { scanRoot: `tests/fixtures/contact/${name}`, numberFile: 'assets/contact.js', minButtons: 1, retired: ['5548900009999'], firstScreens: { selectors: ['[data-price]', '[data-area]'], screens: 2 } } }), only: ['M23'], expect })),
   ...[['nome-sent', 'fail']].map(([name, expect]) => ({ page: fixturePage(`booking/${name}`, { nicheLinks: { slugs: NICHE_SLUGS.booking, browse: ['admin/', './'] } }), only: ['M22'], expect })),
   ...[['documented', 'pass'], ['undocumented', 'fail']].map(([name, expect]) => ({ page: fixturePage(`params/${name}`, { nicheLinks: { paramsDoc: { root: `tests/fixtures/params/${name}`, doc: 'links.md' } } }), only: ['M22'], expect })),
+  { page: fixturePage('negocios/before', { contact: { scan: false, numberFile: 'assets/contact.js', minButtons: 2, layout: { hero: '.hero', title: '.hero h1', column: '.hero .wrap', block: '.hero .lead, .hero .facts', cards: '.demos .demo' } } }), only: ['M23'], expect: 'fail' }, // the page before the hero photo and layout fix
   ...[['good', 'pass', {}], ['old-icon', 'fail', {}], ['pale-arc', 'fail', {}], ['stolen-icon', 'fail', { ownIcon: '/shop/assets/logo.svg' }]].map(([name, expect, mark]) => ({ page: fixturePage(`mark/${name}`, { mark: { min: 1, ...mark } }), only: ['M24'], expect })),
   ...[['good', 'pass'], ['nicho-ignored', 'fail']].map(([name, expect]) => ({ page: fixturePage(`booking/${name}`, { nicheLinks: { slugs: NICHE_SLUGS.booking, browse: ['admin/', './'] } }), only: ['M22'], expect })),
   ...[['good', 'pass'], ['services-twice', 'fail'], ['flat-hero', 'fail'], ['double-booking', 'fail'], ['duration-ignored', 'fail'], ['past-slots', 'fail'], ['no-time', 'fail'], ['not-persisted', 'fail']].map(([name, expect]) => ({
@@ -1048,6 +1049,30 @@ async function checkContact(ctx) {
     const late = where.filter(([, at]) => at === null || at > cfg.firstScreens.screens);
     row('price and area early', late.length === 0, where.map(([s, at]) => `${s} ends at screen ${at === null ? 'never' : at.toFixed(2)}`).join(', '), `≤ ${cfg.firstScreens.screens} screens (Pixel 7)`);
     await context.close();
+  }
+  if (cfg.layout) { // the local page's top on phones: a photo, a short title, the full column, cards stacked
+    for (const width of [360, 412]) {
+      const context = await ctx.browser.newContext({ ...VIEWPORTS.mobile, viewport: { width, height: 800 } });
+      const page = await context.newPage();
+      await page.goto(ctx.url, { waitUntil: 'load' });
+      await page.waitForTimeout(400);
+      const m = await page.evaluate((sel) => {
+        const hero = document.querySelector(sel.hero);
+        const img = [...(hero?.querySelectorAll('img') ?? [])].find((i) => i.checkVisibility() && i.complete && i.naturalWidth > 0 && i.getBoundingClientRect().height >= 120);
+        const h1 = document.querySelector(sel.title);
+        const lines = h1 ? Math.round(h1.getBoundingClientRect().height / parseFloat(getComputedStyle(h1).lineHeight)) : 99;
+        const col = h1?.parentElement.getBoundingClientRect().width ?? 1;
+        const wrapW = document.querySelector(sel.column)?.getBoundingClientRect().width ?? 1;
+        const narrow = [h1, ...document.querySelectorAll(sel.block)].filter(Boolean).map((e) => e.getBoundingClientRect().width / wrapW).filter((r) => r < 0.9);
+        const cards = [...document.querySelectorAll(sel.cards)].map((c) => Math.round(c.getBoundingClientRect().top));
+        return { img: !!img, lines, narrow: narrow.map((r) => Math.round(r * 100)), sideBySide: new Set(cards).size < cards.length, col };
+      }, cfg.layout);
+      row(`top photo, ${width} px`, m.img, m.img ? 'photo loaded' : 'no photo in the top', 'a loaded photo');
+      row(`title lines, ${width} px`, m.lines <= 4, `${m.lines} lines`, '≤ 4');
+      row(`text uses the column, ${width} px`, m.narrow.length === 0, m.narrow.length ? `${m.narrow.length} blocks at ${m.narrow.join('%, ')}% of the column` : 'title, text, button and facts ≥ 90% of the column', '≥ 90%');
+      row(`demo cards stacked, ${width} px`, !m.sideBySide, m.sideBySide ? 'cards side by side' : 'one card per row', 'stacked below 600 px');
+      await context.close();
+    }
   }
   {
     const context = await ctx.browser.newContext(VIEWPORTS.mobile);
