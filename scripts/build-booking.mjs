@@ -28,6 +28,7 @@ const PALETTES = JSON.parse(fs.readFileSync(path.join(DIR, 'data', 'palettes.jso
 const NICHES = data.niches;
 const IDS = data.order;
 const MAIN = IDS[0];
+let OLD_SERVICES = false; // M20 fixture services-twice: the old list above the flow, repeating step 1
 const OTHER_AS = 'salao'; // "Other: what is your business?" shows the salon's services
 
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -207,10 +208,10 @@ function generate() {
   </div>
   ${photo(n, n !== MAIN)}
 </section>
-<section class="wrap block services">
+${OLD_SERVICES ? `<section class="wrap block services">
   ${el('h2', 'svc.h')}
   <ul class="svc-list">${NICHES[n].services.map((s) => `<li><div>${el('h3', `s:${n}:${s.id}`, '', n)}${el('p', `sd:${n}:${s.id}`, ' class="muted"', n)}</div><p class="svc-meta"><span data-i18n="svc.min" data-n="${s.min}">${esc(pt('svc.min').replace('{n}', s.min))}</span> · <b translate="no">${brl(s.price)}</b></p></li>`).join('')}</ul>
-</section>`)}
+</section>` : ''}`)}
 <section class="wrap block" id="book" aria-labelledby="flow-h">
   ${el('h2', 'flow.h', ' id="flow-h"')}
   <div class="flow" data-flow data-i18n-live aria-live="polite"></div>
@@ -291,6 +292,14 @@ for (const [name, fault] of Object.entries(FAULTS)) {
     files[path.join('tests', 'fixtures', 'booking', 'nome-sent', rel, 'index.html')] = html.replace('</body>', leak).replace('<meta name="viewport"', '<meta name="robots" content="noindex">\n<meta name="viewport"');
   }
   files[path.join('tests', 'fixtures', 'booking', 'nome-sent', 'assets', 'booking.js')] = js;
+}
+// M20 fixture: today's bug, the service list shown twice (a static list above the flow).
+{
+  BASE = '/tests/fixtures/booking/services-twice/';
+  OLD_SERVICES = true;
+  for (const [rel, html] of Object.entries(generate())) files[path.join('tests', 'fixtures', 'booking', 'services-twice', rel, 'index.html')] = html.replace('<meta name="viewport"', '<meta name="robots" content="noindex">\n<meta name="viewport"');
+  files[path.join('tests', 'fixtures', 'booking', 'services-twice', 'assets', 'booking.js')] = js;
+  OLD_SERVICES = false;
 }
 BASE = '/booking/';
 
