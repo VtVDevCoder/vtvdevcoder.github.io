@@ -328,7 +328,7 @@ const SELF_TESTS = [
     expect,
   })),
   // Minimal contact forms: one sends through assets/portfolio-email.js, the others drop the footer or the error.
-  ...[['good', 'pass'], ['no-footer', 'fail'], ['silent-error', 'fail']].map(([name, expect]) => ({
+  ...[['good', 'pass'], ['no-footer', 'fail'], ['silent-error', 'fail'], ['no-logo', 'fail']].map(([name, expect]) => ({
     page: fixturePage(`email/${name}`, { contactEmail: { fill: { '#f-name': 'Ana Teste', '#f-email': 'ana@example.com', '#f-project': 'A website for my bakery' }, submit: '#form button', done: '#doneMsg', error: '#formErr', to: 'ana@example.com', mustInclude: ['A website for my bakery', 'nothing will be charged'] } }),
     only: ['M17'],
     expect,
@@ -943,14 +943,16 @@ async function checkNicheLinks(ctx) {
   context.on('request', (r) => { if (COLLECTOR.test(r.url()) && r.method() === 'POST') events.push(r.postData() ?? ''); });
   const page = await context.newPage();
   const u = new URL(ctx.url);
-  u.searchParams.set('src', 'wa-condominio'); u.searchParams.set('nicho', slug); u.searchParams.set('nome', NAME);
+  // Live runs tag every visit teste-claude (the owner's rule); locally the row also proves the alias expands.
+  const [TAG, RECORDED] = ctx.args?.live ? [LIVE_SRC, LIVE_SRC] : ['wa-condominio', 'whatsapp-condominio'];
+  u.searchParams.set('src', TAG); u.searchParams.set('nicho', slug); u.searchParams.set('nome', NAME);
   const seen = [[await visit(page, u.href), await brandText(page)]];
   const left = new URL(page.url());
   for (const rel of cfg.browse) { const n = await visit(page, new URL(rel, ctx.url).href); seen.push([n, await brandText(page)]); }
   row('&nome= name', seen.every(([n, b]) => n === niche && b === NAME), seen.map(([n, b]) => `${n} "${b}"`).join(' → '), `"${NAME}" in "${niche}" on arrival and after ${cfg.browse.length} more pages`);
   const kept = left.searchParams.get('nicho') === slug && left.searchParams.get('nome') === NAME && !left.searchParams.has('src');
   const view = events.map((b) => { try { return JSON.parse(b); } catch { return null; } }).find((e) => e?.type === 'view');
-  row('with ?src=', kept && view?.src === 'whatsapp-condominio', `address ${left.search || '(empty)'}; source ${view?.src ?? 'none'}`, 'src removed, nicho and nome kept; source whatsapp-condominio');
+  row('with ?src=', kept && view?.src === RECORDED, `address ${left.search || '(empty)'}; source ${view?.src ?? 'none'}`, `src removed, nicho and nome kept; source ${RECORDED}`);
   const h = new URL(ctx.url);
   h.searchParams.set('nome', HOSTILE);
   await visit(page, h.href);
@@ -958,7 +960,7 @@ async function checkNicheLinks(ctx) {
   row('&nome= is plain text', !xss.ran && xss.tags === 0 && xss.text === HOSTILE.slice(0, 40), `script ran: ${xss.ran}, ${xss.tags} elements inside the name, shown "${xss.text}"`, 'not run, 0 elements, the text cut at 40');
   await page.waitForTimeout(300);
   await context.close();
-  const leaks = events.filter((b) => /studio|teste|aurea|áurea|pwned/i.test(decodeURIComponent(b)));
+  const leaks = events.filter((b) => /studio|aurea|áurea|pwned/i.test(decodeURIComponent(b))); // not "teste": live events carry src=teste-claude
   row('name never sent', events.length > 0 && leaks.length === 0, `${leaks.length} of ${events.length} analytics events carry the name`, '0 (and ≥ 1 event sent)');
 
   return rows;
@@ -1415,7 +1417,8 @@ function emailVerdict(sent, to, mustInclude, lang = 'en') {
   if (sent.length !== 1 || !p) return { pass: false, value: `${sent.length} e-mails sent` };
   const text = `${p.subject ?? ''}\n${p.message ?? ''}`;
   const otherResumes = Object.entries(RESUME_FILES).filter(([l]) => l !== lang).map(([, f]) => SITE_ORIGIN + f).filter((u) => text.includes(u));
-  const missing = [...mustInclude, SITE_ORIGIN + RESUME_FILES[lang], 'href="https://vtvdevcoder.github.io/"'].filter((w) => !text.includes(w)).concat(otherResumes.map((u) => `not ${u}`));
+  const logo = /<img [^>]*src="https:\/\/vtvdevcoder\.github\.io\/assets\/brand\/email-logo\.png"[^>]*width="\d+"[^>]*height="\d+"[^>]*alt="Aegon Strahlend"/.test(p.message ?? '');
+  const missing = [...mustInclude, SITE_ORIGIN + RESUME_FILES[lang], 'href="https://vtvdevcoder.github.io/"'].filter((w) => !text.includes(w)).concat(otherResumes.map((u) => `not ${u}`)).concat(logo ? [] : ['the owner\'s logo (PNG at an absolute URL, width, height, alt)']);
   const doubled = /&amp;(amp|lt|gt|quot|#39);/.test(p.message ?? ''); // text escaped twice shows as "&amp;" in the inbox
   const pass = p.to_email === to && p.bcc === OWNER_EMAIL && p.reply_to === OWNER_EMAIL && !!p.name && !!p.subject && missing.length === 0 && !doubled;
   return { pass, value: `to ${p.to_email}, bcc ${p.bcc}, from "${p.name}"${missing.length ? `, missing: ${missing.join(' | ')}` : ', all parts present'}${doubled ? ', text escaped twice' : ''}` };
@@ -1447,6 +1450,11 @@ async function checkContactEmail(ctx) { // M17
       rows.push({ viewport: `desktop ${label}`, pass: emails.length === 1 && error.length > 0 && !done.includes(cfg.to), value: error ? `error shown: "${error.slice(0, 60)}"` : 'no error shown', limit: 'error shown, no "sent"' });
     }
     await context.close();
+  }
+  {
+    const r = await fetch(new URL('/assets/brand/email-logo.png', ctx.url)).catch(() => null);
+    const type = r?.headers.get('content-type') ?? '';
+    rows.push({ viewport: 'e-mail logo file', pass: r?.status === 200 && /image\/png/.test(type), value: `HTTP ${r?.status ?? 'no answer'}, ${type || '-'}`, limit: '200, image/png' });
   }
   return rows;
 }

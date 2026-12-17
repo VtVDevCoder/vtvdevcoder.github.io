@@ -22,6 +22,8 @@
     name: 'Aegon Strahlend',
     email: 'VtV.Dev@tuta.io',
     portfolio: 'https://vtvdevcoder.github.io/',
+    // PNG at an absolute URL: e-mail clients show neither SVG nor relative paths. Dark square of its own, so it reads on any theme.
+    logo: 'https://vtvdevcoder.github.io/assets/brand/email-logo.png',
     // One PDF per language (scripts/resume-text.mjs FILES); the footer links the e-mail's language.
     resume: {
       en: 'https://vtvdevcoder.github.io/Aegon-Strahlend-Resume.pdf',
@@ -52,6 +54,7 @@
     const t = TEXT[lang] ?? TEXT.en;
     const resume = OWNER.resume[lang] ?? OWNER.resume.en;
     return `<div style="margin-top:28px;padding:18px 20px;background:#f6f6f4;border-radius:12px;font-size:14px;line-height:1.55;color:#444">
+<img src="${OWNER.logo}" width="48" height="48" alt="${OWNER.name}" style="display:block;width:48px;height:48px;border:0;border-radius:10px;margin:0 0 12px">
 <p style="margin:0 0 10px">${t.demo(esc(project))}</p>
 <p style="margin:0 0 6px"><b>${t.who} ${OWNER.name}</b> · ${link(`mailto:${OWNER.email}`, OWNER.email, color)}</p>
 <p style="margin:0 0 10px">${link(OWNER.portfolio, t.portfolio, color)} · ${link(resume, t.resume, color)} · ${link(OWNER.instagram, 'Instagram @aegon.dev', color)} · ${link(OWNER.linkedin, 'LinkedIn', color)}</p>
