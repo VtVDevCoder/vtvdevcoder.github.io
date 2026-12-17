@@ -28,7 +28,8 @@ const PALETTES = JSON.parse(fs.readFileSync(path.join(DIR, 'data', 'palettes.jso
 const NICHES = data.niches;
 const IDS = data.order;
 const MAIN = IDS[0];
-let OLD_SERVICES = false; // M20 fixture services-twice: the old list above the flow, repeating step 1
+let OLD_SERVICES = false;
+let FLAT_HERO = false; // M20 fixture services-twice: the old list above the flow, repeating step 1
 const OTHER_AS = 'salao'; // "Other: what is your business?" shows the salon's services
 
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -174,7 +175,7 @@ ${header}
 <main id="main">
 ${body}
 </main>
-<footer class="foot"><div class="wrap">${perNiche((n) => el('p', `${n}:about`, ' data-about', n))}<p class="legal">© 2026 <span data-brand translate="no">${esc(NICHES[MAIN].brand)}</span> — ${el('span', 'demo.html').replace('<span', '<span class="legal-demo"')}</p></div></footer>
+<footer class="foot"><div class="wrap">${perNiche((n) => el('p', `${n}:about`, ' data-about', n))}${el('p', 'ui.photos.html', ' class="legal"')}<p class="legal">© 2026 <span data-brand translate="no">${esc(NICHES[MAIN].brand)}</span> — ${el('span', 'demo.html').replace('<span', '<span class="legal-demo"')}</p></div></footer>
 ${panel}
 <div class="toast" role="status" aria-live="polite"></div>
 <script type="application/json" id="i18n">${json(i18n)}</script>
@@ -185,6 +186,7 @@ ${panel}
 }
 
 const photo = (n, lazy) => {
+  if (FLAT_HERO) return ''; // M20 fixture flat-hero: a niche top with no image
   const f = NICHES[n].photo.file;
   return `<figure class="hero-ph"><img src="${ASSETS}assets/photos/${f}.webp" srcset="${ASSETS}assets/photos/${f}-sm.webp 300w, ${ASSETS}assets/photos/${f}.webp 600w" sizes="(max-width: 800px) 90vw, 440px" alt="" width="600" height="750"${lazy ? ' loading="lazy"' : ' fetchpriority="high"'}><figcaption><a href="${NICHES[n].photo.credit}" rel="noopener" data-i18n="hero.photo">${tx('hero.photo')}</a></figcaption></figure>`;
 };
@@ -300,6 +302,14 @@ for (const [name, fault] of Object.entries(FAULTS)) {
   for (const [rel, html] of Object.entries(generate())) files[path.join('tests', 'fixtures', 'booking', 'services-twice', rel, 'index.html')] = html.replace('<meta name="viewport"', '<meta name="robots" content="noindex">\n<meta name="viewport"');
   files[path.join('tests', 'fixtures', 'booking', 'services-twice', 'assets', 'booking.js')] = js;
   OLD_SERVICES = false;
+}
+// M20 fixture: a niche top without its photo (plain background).
+{
+  BASE = '/tests/fixtures/booking/flat-hero/';
+  FLAT_HERO = true;
+  for (const [rel, html] of Object.entries(generate())) files[path.join('tests', 'fixtures', 'booking', 'flat-hero', rel, 'index.html')] = html.replace('<meta name="viewport"', '<meta name="robots" content="noindex">\n<meta name="viewport"');
+  files[path.join('tests', 'fixtures', 'booking', 'flat-hero', 'assets', 'booking.js')] = js;
+  FLAT_HERO = false;
 }
 BASE = '/booking/';
 
