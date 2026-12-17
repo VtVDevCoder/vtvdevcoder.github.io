@@ -72,13 +72,14 @@ Phase: **build** — shop, booking, résumé and digital menu live (2.8.0); next
 - 2026-12-17: releases live and checked with `--base-url`: 2.9.2 (`/negocios/` top: photo loaded, title 3 lines at 360 and 412 px, cards stacked; 13/13 events tagged), 2.10.0 (booking photos: 5 niches, service tap 21 ms; 53/53 tagged), 2.10.1 (shop perks band, top photo in both catalogues; 19/19 tagged). 2.10.1 was merged with `git merge --no-ff` and a push to `main` because GitHub's merge API answered 500 four times; PR #23 closed as merged.
 
 ## Next
-- Owner (later, not 2026-12-11): replace `assets/photo-480.webp` with a photo ≥ 1200 px wide; Claude then makes 480/800/1200 px versions with `srcset` for `/` and `/story/` (480 px looks soft on Retina screens).
-0. Booking demo: built on `develop` (release 2.7.0 pending). Owner's phone test: book a time in `/booking/`, open "Visão do dono", mark "Faltou", block a time; pass: the booking shows in the right column and both survive a reload.
+- Owner (later): replace `assets/photo-480.webp` with a photo ≥ 1200 px wide; Claude then makes 480/800/1200 px versions with `srcset` for `/` and `/story/` (480 px looks soft on Retina screens).
+0. Owner, Firefox on the phone: reload `/negocios/` (2.9.2); pass: photo at the top, title in 3–4 lines, the three demo cards stacked. The checks run in Chromium only.
 0b. Digital menu (live, 2.8.0): owner's phone test: scan a printed code from `/menu/balcao/qr/`, type a name, order; open `/menu/garcom/` and `/menu/balcao/` on the same phone/PC browser; pass: the order shows on both with table, name and time; "Entregue" and "Liberar mesa" survive a reload. (Same browser only: the demo has no server.)
-1. Owner: test `/story/` locally or after the release (list in the session summary): Play, scroll to start, pause by clicking, demo buttons, stop at Work, seek bar.
-2. Owner's manual tests (below), then release develop → main by PR.
-3. Owner, on a phone after the release: open `/shop/`, "Ver com a minha marca", pick Semijoias, type a name, pick Rosé, upload your real logo; browse 3 pages (name, colours, logo kept); "Falar com Aegon" with your own e-mail. Pass: the store changes at once, the logo shows, and two e-mails arrive (yours: the copy; VtV.Dev@tuta.io: niche, palette, name, message).
-4. Bring the shop and the booking demo to life visually (photos, subtle gradients in the spirit of OutCortex), as the menu now does — last priority, after every correction (owner, 2026-12-12: "minimalistas e sem vida").
+0c. Booking (live, 2.10.0): book a time in `/booking/?nicho=cilios`, open the owner's view, mark "Faltou", block a time; pass: the booking shows in the right column and both survive a reload.
+1. Owner: test live `/story/`: Play, scroll to start, pause by clicking, demo buttons, stop at Work, seek bar.
+2. Owner, on a phone: open `/shop/`, "Ver com a minha marca", pick Semijoias, type a name, pick Rosé, upload your real logo; browse 3 pages (name, colours, logo kept); "Falar com Aegon" with your own e-mail. Pass: the store changes at once, the logo shows, and two e-mails arrive (yours: the copy with the logo in the footer; VtV.Dev@tuta.io: niche, palette, name, message).
+3. Prospecting (conversation "Prospecção via WhatsApp condomínio"): the owner sends the ready messages; links per person follow `docs/links.md`. Measure contacts by `src` in the sheet (ignore the 3 test rows `whatsapp-condominio` from 2026-12-17).
+- Done 2026-12-17: shop and booking brought to life (2.10.0, 2.10.1); `/negocios/` hero fixed (2.9.2). Correction queue empty; work conversations archived at the owner's request.
 
 
 - 2026-12-10: story soundtrack v2 (`feature/story-music`): 3 layers mixed by chapter + 12 sound effects on story events, Web Audio. M16 12/12 on `/story/` (thunder −17 ms from the text on desktop, −16 ms on Pixel 7; sound stops 209–317 ms after the video); self-test M16: 4 fault fixtures fail as they must (`late-thunder` +334 ms).
