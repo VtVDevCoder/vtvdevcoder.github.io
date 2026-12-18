@@ -1304,11 +1304,12 @@ async function checkAnalytics(ctx) { // M9
   // at another path (a <base> keeps its relative files working).
   const origin = new URL(ctx.url).origin;
   const otherPath = (name) => `${origin}/__m9-${name}/`;
-  await context.route(new RegExp(`^${origin.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&')}/__m9-[a-z]+/$`), async (route) => {
+  const serveOthers = (c) => c.route(new RegExp(`^${origin.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&')}/__m9-[a-z]+/$`), async (route) => {
     const response = await route.fetch({ url: ctx.url });
     const html = (await response.text()).replace(/<head([^>]*)>/i, `<head$1><base href="${ctx.url}">`);
     await route.fulfill({ response, body: html, headers: { ...response.headers(), 'content-type': 'text/html; charset=utf-8' } });
   });
+  await serveOthers(context);
   const page = await context.newPage();
   const url = new URL(ctx.url);
   url.searchParams.set('src', 'Check_Tag');
@@ -1356,8 +1357,15 @@ async function checkAnalytics(ctx) { // M9
   const tabViews = await views(tab);
   const fresh = tabViews[0]?.depth;
   note(tabViews);
+  await context.close();
   // An alias works as a prefix too: ?src=ig-story is recorded as instagram-story.
-  const tagged = await context.newPage();
+  // Own browser: live runs tag the pages above teste-claude, which marks that browser
+  // as a test device, and every later visit from it is then teste-claude by design.
+  const sources = await ctx.browser.newContext(VIEWPORTS.desktop);
+  await sources.addInitScript(ANALYTICS_INIT);
+  await sources.route(/script\.google\.com/, (route) => route.abort());
+  await serveOthers(sources);
+  const tagged = await sources.newPage();
   const aliasUrl = new URL(ctx.url);
   aliasUrl.searchParams.set('src', 'ig-story');
   await tagged.goto(aliasUrl.href, { waitUntil: 'load' });
@@ -1367,7 +1375,7 @@ async function checkAnalytics(ctx) { // M9
   freeUrl.searchParams.set('src', 'nome-qualquer-123');
   await tagged.goto(freeUrl.href, { waitUntil: 'load' });
   const free = (await views(tagged))[0]?.src;
-  await context.close();
+  await sources.close();
 
   // Test device: ?src=teste-… is kept as written and marks the browser, so a later
   // visit through a real link (?src=ig, the Instagram bio) is still a test. A fresh
