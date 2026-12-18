@@ -28,6 +28,8 @@ const FIXTURES = {
   'visitor-per-page': fault('      let id = localStorage.getItem(VISITOR_KEY);', '      let id = null; // FAULT: never reads the stored ID'),
   // ?src=teste-… does not stick: the owner's later visits count as real ones.
   'test-not-sticky': fault('      try { localStorage.setItem(TEST_KEY, resolved); } catch { /* storage blocked */ }', '      // FAULT: the test device is not remembered'),
+  // ?p= read on the first page only: the label is lost on the next page or visit.
+  'person-not-kept': fault('        try { localStorage.setItem(PERSON_KEY, label); } catch { /* storage blocked */ }', '        // FAULT: the label is not kept'),
 };
 
 const check = process.argv.includes('--check');

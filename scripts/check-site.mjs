@@ -31,7 +31,7 @@ const jsQR = require('jsqr');
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const LIGHTHOUSE_VERSION = '13.8.0';
 const ALL_CHECKS = ['M1', 'M2', 'M3', 'M4', 'M5', 'M6', 'M7', 'M8', 'M9', 'M10', 'M11', 'M12', 'M13', 'M14', 'M15', 'M16', 'M17', 'M18', 'M19', 'M20', 'M21', 'M22', 'M23', 'M24'];
-const ANALYTICS_KEYS = ['v', 'type', 'path', 'src', 'depth', 'seconds', 'target', 'visitor'];
+const ANALYTICS_KEYS = ['v', 'type', 'path', 'src', 'depth', 'seconds', 'target', 'visitor', 'person'];
 const DOUBLE_LOAD_GAP_MS = 3100; // analytics.js drops a second load of the same page within 3 s
 
 // M10 on the shop: every niche palette, light and dark.
@@ -358,6 +358,7 @@ const SELF_TESTS = [
   { page: fixturePage('reload-counts'), only: ['M9'], expect: 'fail' },
   { page: fixturePage('visitor-per-page'), only: ['M9'], expect: 'fail' },
   { page: fixturePage('test-not-sticky'), only: ['M9'], expect: 'fail' },
+  { page: fixturePage('person-not-kept'), only: ['M9'], expect: 'fail' },
   // Copies of the real /story/ page, one fault each (scripts/build-story-fixtures.mjs).
   ...[['good', 'pass'], ['preload', 'fail'], ['no-pause', 'fail'], ['ignores-off', 'fail'], ['late-thunder', 'fail']].map(([name, expect]) => ({
     page: fixturePage(`music/${name}`, { music: { play: '#pp', sound: '#snd', file: /story-(calm|tension|drive|sfx)\./, clickTarget: '#backend .req', freeFrom: '#work', cue: { name: 'thunder', stage: '#glitch', shows: '.gwrap' } } }),
@@ -1311,6 +1312,7 @@ async function checkAnalytics(ctx) { // M9
   const page = await context.newPage();
   const url = new URL(ctx.url);
   url.searchParams.set('src', 'Check_Tag');
+  url.searchParams.set('p', 'Padaria do João');
   await page.goto(url.href, { waitUntil: 'load' });
   await page.waitForTimeout(1500);
   const urlAfter = page.url();
@@ -1328,6 +1330,8 @@ async function checkAnalytics(ctx) { // M9
   const sent = async (p) => (await p.evaluate(() => window.__beacons)).map(parse);
   const views = async (p) => (await sent(p)).filter((e) => e?.type === 'view');
   const visitors = new Set(beacons.map(parse).map((e) => e?.visitor));
+  const people = new Set(beacons.map(parse).map((e) => e?.person));
+  const note = (list) => list.forEach((e) => { visitors.add(e?.visitor); people.add(e?.person); });
   // Depth: 1 on arrival, +1 on another page of the site in the same tab, 1 again
   // in a new tab that arrives from outside. One view per page per tab: a reload and
   // a second load of the same page in another tab within 2 s send no view.
@@ -1335,23 +1339,23 @@ async function checkAnalytics(ctx) { // M9
   await page.goto(otherPath('next'), { waitUntil: 'load', referer: plain });
   const nextViews = await views(page);
   const second = nextViews[0]?.depth;
-  (await sent(page)).forEach((e) => visitors.add(e?.visitor));
+  note(await sent(page));
   const twin = await context.newPage();
   await twin.goto(otherPath('next'), { waitUntil: 'load', referer: 'https://www.instagram.com/' });
   const doubleViews = (await views(twin)).length;
-  (await sent(twin)).forEach((e) => visitors.add(e?.visitor));
+  note(await sent(twin));
   await page.reload({ waitUntil: 'load' });
   const reloadViews = (await views(page)).length;
   await page.waitForTimeout(1100);
   await page.evaluate(() => window.__setVisibility('hidden'));
   const afterReload = await sent(page);
   const reloadTime = afterReload.find((e) => e?.type === 'time');
-  afterReload.forEach((e) => visitors.add(e?.visitor));
+  note(afterReload);
   const tab = await context.newPage();
   await tab.goto(otherPath('tab'), { waitUntil: 'load', referer: 'https://www.instagram.com/' });
   const tabViews = await views(tab);
   const fresh = tabViews[0]?.depth;
-  tabViews.forEach((e) => visitors.add(e?.visitor));
+  note(tabViews);
   // An alias works as a prefix too: ?src=ig-story is recorded as instagram-story.
   const tagged = await context.newPage();
   const aliasUrl = new URL(ctx.url);
@@ -1379,6 +1383,7 @@ async function checkAnalytics(ctx) { // M9
   const later = await owner.newPage();
   const bioUrl = new URL(ctx.url);
   bioUrl.searchParams.set('src', 'ig');
+  bioUrl.searchParams.set('p', 'padaria-do-joao'); // a person link opened on the owner's test device
   await later.waitForTimeout(DOUBLE_LOAD_GAP_MS);
   await later.goto(bioUrl.href, { waitUntil: 'load', referer: 'https://www.instagram.com/' });
   const testLater = (await sent(later)).find((e) => e?.type);
@@ -1393,7 +1398,7 @@ async function checkAnalytics(ctx) { // M9
   row('visible time', events.some((e) => e.data?.type === 'time' && e.data.seconds >= 1), 'time event with seconds ≥ 1', 'present');
   row('alias prefix', prefixed === 'instagram-story', `src=ig-story recorded as ${prefixed}`, 'instagram-story');
   row('free source', free === 'nome-qualquer-123', `src=nome-qualquer-123 recorded as ${free}`, 'nome-qualquer-123');
-  row('tag removed from URL', !/[?&]src=/.test(urlAfter), urlAfter.replace(/^https?:\/\/[^/]+/, ''), 'no src= left');
+  row('tag removed from URL', !/[?&](src|p)=/.test(urlAfter), urlAfter.replace(/^https?:\/\/[^/]+/, ''), 'no src= or p= left');
   const extra = [...new Set(events.flatMap((e) => (e.data ? Object.keys(e.data) : ['<invalid JSON>'])).filter((k) => !ANALYTICS_KEYS.includes(k)))];
   row('no extra data', extra.length === 0, extra.length ? `extra fields: ${extra.join(', ')}` : 'only allowed fields', ANALYTICS_KEYS.join(','));
   const first = events.find((e) => e.data?.type === 'view')?.data?.depth;
@@ -1405,7 +1410,10 @@ async function checkAnalytics(ctx) { // M9
   row('visitor ID stable', ids.length === 1 && UUID_RE.test(ids[0] ?? ''), `${ids.length} ID(s) across arrival, next page, reload and new tab: ${ids.slice(0, 3).join(', ')}`, '1 random UUID');
   row('visitor ID per browser', UUID_RE.test(testFirst?.visitor ?? '') && testFirst.visitor !== ids[0], `fresh browser: ${testFirst?.visitor}`, 'a UUID different from the first browser');
   row('test source kept', testFirst?.src === 'teste-dono', `src=teste-dono recorded as ${testFirst?.src}`, 'teste-dono');
-  row('test device remembered', testLater?.src === 'teste-dono' && testLater?.visitor === testFirst?.visitor, `later visit through ?src=ig recorded as ${testLater?.src}`, 'teste-dono, same visitor');
+  row('test device remembered', testLater?.src === 'teste-dono' && testLater?.visitor === testFirst?.visitor, `later visit through ?src=ig&p=padaria-do-joao recorded as ${testLater?.src}`, 'teste-dono, same visitor');
+  const labels = [...people];
+  row('person label kept', labels.length === 1 && labels[0] === 'padaria-do-joao', `?p=Padaria do João → ${labels.join(', ') || 'none'} across arrival, next page, reload and new tab`, 'padaria-do-joao on every event');
+  row('same label, other device', testLater?.person === 'padaria-do-joao' && !!testLater?.visitor && testLater.visitor !== ids[0], `second browser: person ${testLater?.person}, visitor ${testLater?.visitor === ids[0] ? 'the same' : 'different'}`, 'same person, different visitor');
   if (click) row(`click on ${click.selector}`, events.some((e) => e.data?.type === 'click' && e.data.target === click.target), `target ${click.target}`, 'present');
   return rows;
 }
