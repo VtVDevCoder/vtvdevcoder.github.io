@@ -31,7 +31,8 @@ const jsQR = require('jsqr');
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const LIGHTHOUSE_VERSION = '13.8.0';
 const ALL_CHECKS = ['M1', 'M2', 'M3', 'M4', 'M5', 'M6', 'M7', 'M8', 'M9', 'M10', 'M11', 'M12', 'M13', 'M14', 'M15', 'M16', 'M17', 'M18', 'M19', 'M20', 'M21', 'M22', 'M23', 'M24'];
-const ANALYTICS_KEYS = ['v', 'type', 'path', 'src', 'depth', 'seconds', 'target'];
+const ANALYTICS_KEYS = ['v', 'type', 'path', 'src', 'depth', 'seconds', 'target', 'visitor'];
+const DOUBLE_LOAD_GAP_MS = 3100; // analytics.js drops a second load of the same page within 3 s
 
 // M10 on the shop: every niche palette, light and dark.
 const SHOP_PALETTES = Object.values(JSON.parse(fs.readFileSync(path.join(ROOT, 'shop', 'data', 'palettes.json'), 'utf8'))).flatMap(Object.keys);
@@ -342,14 +343,21 @@ const SELF_TESTS = [
     expect,
   })),
   { page: fixturePage('no-seo', { lighthouse: { performance: 0, accessibility: 0, seo: 95 } }), only: ['M4'], expect: 'fail' },
-  // Live runs tag every test visit src=teste-claude (collector answered locally here).
+  // Live runs tag every test visit src=teste-claude (collector answered locally here);
+  // any source starting with "teste" is a test (teste-dono passes), anything else fails.
   { page: fixturePage('good'), only: ['M8'], live: 'tagged', judge: 'LIVE', expect: 'pass' },
+  { page: fixturePage('good'), only: ['M8'], live: 'tagged', liveSrc: 'teste-dono', judge: 'LIVE', expect: 'pass' },
+  { page: fixturePage('good'), only: ['M8'], live: 'tagged', liveSrc: 'whatsapp-condominio', judge: 'LIVE', expect: 'fail' },
   { page: fixturePage('good'), only: ['M8'], live: 'untagged', judge: 'LIVE', expect: 'fail' },
   { page: fixturePage('no-analytics'), only: ['M9'], expect: 'fail' },
   { page: fixturePage('leaky-analytics'), only: ['M9'], expect: 'fail' },
   { page: fixturePage('flat-depth'), only: ['M9'], expect: 'fail' },
   { page: fixturePage('no-prefix-alias'), only: ['M9'], expect: 'fail' },
   { page: fixturePage('unknown-src-other'), only: ['M9'], expect: 'fail' },
+  // Copies of assets/analytics.js with one fault each (scripts/build-analytics-fixtures.mjs).
+  { page: fixturePage('reload-counts'), only: ['M9'], expect: 'fail' },
+  { page: fixturePage('visitor-per-page'), only: ['M9'], expect: 'fail' },
+  { page: fixturePage('test-not-sticky'), only: ['M9'], expect: 'fail' },
   // Copies of the real /story/ page, one fault each (scripts/build-story-fixtures.mjs).
   ...[['good', 'pass'], ['preload', 'fail'], ['no-pause', 'fail'], ['ignores-off', 'fail'], ['late-thunder', 'fail']].map(([name, expect]) => ({
     page: fixturePage(`music/${name}`, { music: { play: '#pp', sound: '#snd', file: /story-(calm|tension|drive|sfx)\./, clickTarget: '#backend .req', freeFrom: '#work', cue: { name: 'thunder', stage: '#glitch', shows: '.gwrap' } } }),
@@ -363,20 +371,25 @@ const SELF_TESTS = [
 // Live runs (--base-url): the owner's sheet must never count a test visit as a real
 // one. Every page a check opens gets ?src=teste-claude before the analytics script
 // reads the URL, every collector request is recorded, and each page reports a
-// "LIVE" row that fails when an event went out without that source. The self-test
-// replays this on a local fixture with the collector answered locally (no real
-// event), once tagged (must pass) and once untagged (must fail).
+// "LIVE" row that fails when an event went out with a source that does not start
+// with "teste" (the owner's own test links use teste-dono, teste-whatsapp...). The
+// self-test replays this on a local fixture with the collector answered locally (no
+// real event): tagged teste-claude or teste-dono must pass, untagged or tagged with
+// a real-looking source must fail.
+// Local runs (no --base-url) cannot resolve the collector's host (LOCAL_LAUNCH), so
+// no check or fixture can put an event in the owner's sheet at all.
 const LIVE_SRC = 'teste-claude';
+const TEST_SRC = /^teste/;
 const COLLECTOR = /script\.google\.com\/macros\/|collector\.example\//; // the real collector, and the fixtures' stand-in
-const LIVE_TAG_INIT = `(() => { try { const u = new URL(location.href); if (!u.searchParams.has('src') && !u.searchParams.has('utm_source')) { u.searchParams.set('src', '${LIVE_SRC}'); history.replaceState(history.state, '', u.pathname + u.search + u.hash); } } catch (e) {} })();`;
+const liveTagInit = (src) => `(() => { try { const u = new URL(location.href); if (!u.searchParams.has('src') && !u.searchParams.has('utm_source')) { u.searchParams.set('src', '${src}'); history.replaceState(history.state, '', u.pathname + u.search + u.hash); } } catch (e) {} })();`;
 const withLiveSrc = (url) => { const u = new URL(url); if (!u.searchParams.has('src')) u.searchParams.set('src', LIVE_SRC); return u.href; };
-function liveBrowser(browser, { tag, simulate }, events) {
+function liveBrowser(browser, { tag, simulate, src = LIVE_SRC }, events) {
   return new Proxy(browser, {
     get(target, prop) {
       if (prop !== 'newContext') { const v = target[prop]; return typeof v === 'function' ? v.bind(target) : v; }
       return async (options) => {
         const context = await target.newContext(options);
-        if (tag) await context.addInitScript(LIVE_TAG_INIT);
+        if (tag) await context.addInitScript(liveTagInit(src));
         if (simulate) {
           await context.addInitScript('window.__analyticsForce = true;');
           await context.route(COLLECTOR, (route) => route.fulfill({ status: 200, body: 'ok' }));
@@ -391,8 +404,34 @@ function liveBrowser(browser, { tag, simulate }, events) {
   });
 }
 function liveRow(events) {
-  const bad = events.filter((e) => e?.src !== LIVE_SRC);
-  return { viewport: `test visits tagged ${LIVE_SRC}`, pass: bad.length === 0, value: `${events.length - bad.length} of ${events.length} events with src=${LIVE_SRC}`, limit: 'all', detail: bad.slice(0, 4).map((e) => JSON.stringify(e)) };
+  const bad = events.filter((e) => !TEST_SRC.test(e?.src ?? ''));
+  return { viewport: 'test visits tagged teste-…', pass: bad.length === 0, value: `${events.length - bad.length} of ${events.length} events with a src starting with "teste"`, limit: 'all', detail: bad.slice(0, 4).map((e) => JSON.stringify(e)) };
+}
+// Local runs: the browser cannot resolve the collector's host, so nothing reaches
+// the owner's sheet even from a page forced to send (checks that need an answer
+// route the collector themselves and still see every request). Done at the DNS
+// level because any Playwright route makes Chromium fail to decode .ico icons.
+const LOCAL_LAUNCH = { args: ['--host-resolver-rules=MAP script.google.com ~NOTFOUND'] };
+// Self-test of that guard: a page forced to call the collector's host (a deployment
+// id that does not exist, so nothing is written anywhere) must not get an answer
+// from a guarded browser, and must get one from an unguarded browser (negative
+// control). Behind a proxy that already refuses the host the control cannot run and
+// says so; the guarded side is still checked.
+async function guardSelfTest(baseUrl) {
+  const attempt = async (options) => {
+    const b = await chromium.launch(options);
+    try {
+      const page = await (await b.newContext()).newPage();
+      await page.goto(`${baseUrl}/tests/fixtures/good/`, { waitUntil: 'load' });
+      return await page.evaluate(() => fetch('https://script.google.com/macros/s/guard-self-test/exec', { mode: 'no-cors' }).then(() => 'answered', () => 'blocked'));
+    } finally { await b.close(); }
+  };
+  const guarded = await attempt(LOCAL_LAUNCH);
+  const unguarded = await attempt({});
+  const ok = guarded === 'blocked';
+  console.log(`${ok ? 'OK ' : 'BAD'}  GUARD local runs cannot reach the collector: ${guarded}`);
+  console.log(unguarded === 'answered' ? 'OK   GUARD negative control: an unguarded browser reaches it' : 'SKIP GUARD negative control: the host is unreachable here even without the guard (proxy)');
+  return { check: 'GUARD', fixture: 'collector host', expect: 'blocked', ok };
 }
 
 function parseArgs(argv) {
@@ -715,7 +754,7 @@ function snapTargets(el) {
 
 async function checkStrips(ctx) { // M7
   // Headless Chromium hides scrollbars by default; M7 needs them drawn to see one.
-  const raw = await chromium.launch({ ignoreDefaultArgs: ['--hide-scrollbars'] });
+  const raw = await chromium.launch({ ignoreDefaultArgs: ['--hide-scrollbars'], ...(ctx.args?.live ? {} : LOCAL_LAUNCH) });
   const browser = ctx.args?.live ? liveBrowser(raw, { tag: true }, ctx.args.liveEvents) : raw;
   try {
     return await checkStripsIn(browser, ctx);
@@ -1255,10 +1294,20 @@ const ANALYTICS_INIT = `(() => {
   navigator.sendBeacon = (url, body) => { window.__beacons.push({ url: String(url), body: String(body) }); return true; };
 })();`;
 
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 async function checkAnalytics(ctx) { // M9
   const context = await ctx.browser.newContext(VIEWPORTS.desktop);
   await context.addInitScript(ANALYTICS_INIT);
   await context.route(/script\.google\.com/, (route) => route.abort());
+  // Other pages of the same site in the same tab: the page under test served again
+  // at another path (a <base> keeps its relative files working).
+  const origin = new URL(ctx.url).origin;
+  const otherPath = (name) => `${origin}/__m9-${name}/`;
+  await context.route(new RegExp(`^${origin.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&')}/__m9-[a-z]+/$`), async (route) => {
+    const response = await route.fetch({ url: ctx.url });
+    const html = (await response.text()).replace(/<head([^>]*)>/i, `<head$1><base href="${ctx.url}">`);
+    await route.fulfill({ response, body: html, headers: { ...response.headers(), 'content-type': 'text/html; charset=utf-8' } });
+  });
   const page = await context.newPage();
   const url = new URL(ctx.url);
   url.searchParams.set('src', 'Check_Tag');
@@ -1275,33 +1324,65 @@ async function checkAnalytics(ctx) { // M9
   }
   const beacons = await page.evaluate(() => window.__beacons);
 
-  // Depth: 1 on arrival, +1 after a link inside the site, kept on reload, 1 again
-  // in a new tab that arrives from outside.
-  const viewDepth = async (p) => (await p.evaluate(() => window.__beacons)).find((b) => /"type":"view"/.test(b.body));
-  const depthOf = (b) => { try { return JSON.parse(b.body).depth; } catch { return undefined; } };
+  const parse = (b) => { try { return JSON.parse(b.body); } catch { return null; } };
+  const sent = async (p) => (await p.evaluate(() => window.__beacons)).map(parse);
+  const views = async (p) => (await sent(p)).filter((e) => e?.type === 'view');
+  const visitors = new Set(beacons.map(parse).map((e) => e?.visitor));
+  // Depth: 1 on arrival, +1 on another page of the site in the same tab, 1 again
+  // in a new tab that arrives from outside. One view per page per tab: a reload and
+  // a second load of the same page in another tab within 2 s send no view.
   const plain = new URL(ctx.url).href;
-  await page.goto(plain, { waitUntil: 'load', referer: plain });
-  const second = depthOf(await viewDepth(page));
+  await page.goto(otherPath('next'), { waitUntil: 'load', referer: plain });
+  const nextViews = await views(page);
+  const second = nextViews[0]?.depth;
+  (await sent(page)).forEach((e) => visitors.add(e?.visitor));
+  const twin = await context.newPage();
+  await twin.goto(otherPath('next'), { waitUntil: 'load', referer: 'https://www.instagram.com/' });
+  const doubleViews = (await views(twin)).length;
+  (await sent(twin)).forEach((e) => visitors.add(e?.visitor));
   await page.reload({ waitUntil: 'load' });
-  const reloaded = depthOf(await viewDepth(page));
+  const reloadViews = (await views(page)).length;
+  await page.waitForTimeout(1100);
+  await page.evaluate(() => window.__setVisibility('hidden'));
+  const afterReload = await sent(page);
+  const reloadTime = afterReload.find((e) => e?.type === 'time');
+  afterReload.forEach((e) => visitors.add(e?.visitor));
   const tab = await context.newPage();
-  await tab.goto(plain, { waitUntil: 'load', referer: 'https://www.instagram.com/' });
-  const fresh = depthOf(await viewDepth(tab));
+  await tab.goto(otherPath('tab'), { waitUntil: 'load', referer: 'https://www.instagram.com/' });
+  const tabViews = await views(tab);
+  const fresh = tabViews[0]?.depth;
+  tabViews.forEach((e) => visitors.add(e?.visitor));
   // An alias works as a prefix too: ?src=ig-story is recorded as instagram-story.
   const tagged = await context.newPage();
   const aliasUrl = new URL(ctx.url);
   aliasUrl.searchParams.set('src', 'ig-story');
   await tagged.goto(aliasUrl.href, { waitUntil: 'load' });
-  const aliasView = await viewDepth(tagged);
-  let prefixed;
-  try { prefixed = JSON.parse(aliasView?.body ?? 'null')?.src; } catch { prefixed = undefined; }
+  const prefixed = (await sent(tagged)).find((e) => e?.type !== undefined)?.src;
   // Any other source is kept as written: the owner tags links per person (?src=priscila-cilios).
-  const freeUrl = new URL(ctx.url);
+  const freeUrl = new URL(otherPath('free'));
   freeUrl.searchParams.set('src', 'nome-qualquer-123');
   await tagged.goto(freeUrl.href, { waitUntil: 'load' });
-  let free;
-  try { free = JSON.parse((await viewDepth(tagged))?.body ?? 'null')?.src; } catch { free = undefined; }
+  const free = (await views(tagged))[0]?.src;
   await context.close();
+
+  // Test device: ?src=teste-… is kept as written and marks the browser, so a later
+  // visit through a real link (?src=ig, the Instagram bio) is still a test. A fresh
+  // browser gets its own visitor ID and is not a test.
+  const owner = await ctx.browser.newContext(VIEWPORTS.desktop);
+  await owner.addInitScript(ANALYTICS_INIT);
+  await owner.route(/script\.google\.com/, (route) => route.abort());
+  const op = await owner.newPage();
+  const testUrl = new URL(ctx.url);
+  testUrl.searchParams.set('src', 'teste-dono');
+  await op.goto(testUrl.href, { waitUntil: 'load' });
+  const testFirst = (await views(op))[0];
+  const later = await owner.newPage();
+  const bioUrl = new URL(ctx.url);
+  bioUrl.searchParams.set('src', 'ig');
+  await later.waitForTimeout(DOUBLE_LOAD_GAP_MS);
+  await later.goto(bioUrl.href, { waitUntil: 'load', referer: 'https://www.instagram.com/' });
+  const testLater = (await sent(later)).find((e) => e?.type);
+  await owner.close();
 
   const events = beacons.map((b) => { try { return { url: b.url, data: JSON.parse(b.body) }; } catch { return { url: b.url, data: null }; } });
   const path = new URL(ctx.url).pathname;
@@ -1316,9 +1397,15 @@ async function checkAnalytics(ctx) { // M9
   const extra = [...new Set(events.flatMap((e) => (e.data ? Object.keys(e.data) : ['<invalid JSON>'])).filter((k) => !ANALYTICS_KEYS.includes(k)))];
   row('no extra data', extra.length === 0, extra.length ? `extra fields: ${extra.join(', ')}` : 'only allowed fields', ANALYTICS_KEYS.join(','));
   const first = events.find((e) => e.data?.type === 'view')?.data?.depth;
-  const depths = [first, second, reloaded, fresh];
-  row('page depth', String(depths) === '1,2,2,1' && events.every((e) => e.data?.depth === first),
-    `arrival ${first}, next page ${second}, reload ${reloaded}, new tab ${fresh}`, '1, 2, 2, 1');
+  row('page depth', String([first, second, reloadTime?.depth, fresh]) === '1,2,2,1' && events.every((e) => e.data?.depth === first),
+    `arrival ${first}, next page ${second}, after reload ${reloadTime?.depth}, new tab ${fresh}`, '1, 2, 2, 1');
+  row('reload adds no view', nextViews.length === 1 && reloadViews === 0 && !!reloadTime, `${nextViews.length} view on arrival, ${reloadViews} after reload (time event ${reloadTime ? 'sent' : 'missing'})`, '1, then 0 (time still sent)');
+  row('double load adds no view', doubleViews === 0 && tabViews.length === 1, `same page again in another tab within 2 s: ${doubleViews} views; another page: ${tabViews.length}`, '0, and 1 for another page');
+  const ids = [...visitors];
+  row('visitor ID stable', ids.length === 1 && UUID_RE.test(ids[0] ?? ''), `${ids.length} ID(s) across arrival, next page, reload and new tab: ${ids.slice(0, 3).join(', ')}`, '1 random UUID');
+  row('visitor ID per browser', UUID_RE.test(testFirst?.visitor ?? '') && testFirst.visitor !== ids[0], `fresh browser: ${testFirst?.visitor}`, 'a UUID different from the first browser');
+  row('test source kept', testFirst?.src === 'teste-dono', `src=teste-dono recorded as ${testFirst?.src}`, 'teste-dono');
+  row('test device remembered', testLater?.src === 'teste-dono' && testLater?.visitor === testFirst?.visitor, `later visit through ?src=ig recorded as ${testLater?.src}`, 'teste-dono, same visitor');
   if (click) row(`click on ${click.selector}`, events.some((e) => e.data?.type === 'click' && e.data.target === click.target), `target ${click.target}`, 'present');
   return rows;
 }
@@ -3031,9 +3118,9 @@ async function main() {
   const args = parseArgs(process.argv.slice(2));
   const local = args.baseUrl && !args.selfTest ? null : await startStaticServer(ROOT);
   const baseUrl = local ? local.baseUrl : args.baseUrl;
-  const realBrowser = await chromium.launch();
-  const liveEvents = [];
   const live = !!args.baseUrl && !args.selfTest;
+  const realBrowser = await chromium.launch(live ? {} : LOCAL_LAUNCH);
+  const liveEvents = [];
   const browser = live ? liveBrowser(realBrowser, { tag: true }, liveEvents) : realBrowser;
   if (live) Object.assign(args, { live: true, liveEvents });
   let failed = false;
@@ -3041,11 +3128,16 @@ async function main() {
   try {
     if (args.selfTest) {
       report = [];
+      if (args.only.includes('LIVE')) {
+        const guard = await guardSelfTest(baseUrl);
+        if (!guard.ok) failed = true;
+        report.push(guard);
+      }
       for (const test of SELF_TESTS.filter((t) => [...t.only, t.judge].some((c) => args.only.includes(c)))) {
         console.log(`\n# self-test ${test.page.path} expects ${test.expect.toUpperCase()} on ${test.only.join(',')}`);
         const own = test.root ? await startStaticServer(path.join(ROOT, test.root)) : null;
         const testEvents = [];
-        const testBrowser = test.live ? liveBrowser(realBrowser, { tag: test.live === 'tagged', simulate: true }, testEvents) : browser;
+        const testBrowser = test.live ? liveBrowser(realBrowser, { tag: test.live === 'tagged', simulate: true, src: test.liveSrc }, testEvents) : browser;
         const rows = await runPage(testBrowser, own ? own.baseUrl : baseUrl, test.page, test.only, { ...args, lhRuns: 1, live: !!test.live, liveEvents: testEvents });
         own?.server.close();
         for (const id of test.judge ? [test.judge] : test.only) {

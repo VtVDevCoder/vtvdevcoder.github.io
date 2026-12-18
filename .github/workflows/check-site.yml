@@ -35,6 +35,8 @@ jobs:
         run: node scripts/build-menu.mjs --check
       - name: Résumé PDFs and /story/ match scripts/resume-text.mjs
         run: node scripts/build-resume.mjs --check
+      - name: M9 fixtures match assets/analytics.js
+        run: node scripts/build-analytics-fixtures.mjs --check
       - name: Visit collector (apps-script/Code.gs on a fake sheet)
         run: node scripts/check-collector.mjs && node scripts/check-collector.mjs --self-test
 

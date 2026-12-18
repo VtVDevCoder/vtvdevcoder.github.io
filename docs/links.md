@@ -29,6 +29,7 @@ URL parameter that is not listed in the "Parameters" table below.
 | Parameter | Pages | Values | When absent |
 |---|---|---|---|
 | `src` | every page | **Free text.** Recorded in the analytics sheet as the visit's source, cleaned (lowercase, letters, digits and hyphens, up to 32 characters) and never dropped. Known aliases expand, alone or as a prefix: `ig`/`insta` → `instagram`, `li` → `linkedin`, `yt` → `youtube`, `fb` → `facebook`, `wa` → `whatsapp`, `gh` → `github`, `tw` → `x` (so `ig-story` → `instagram-story`, `wa-condominio` → `whatsapp-condominio`). Any other value is kept as written, e.g. `priscila-cilios`. Removed from the address bar after it is read; the other parameters stay. | Source from the referrer (`instagram`, `google`, …) or `direct`; inside the site the first page's source is kept. |
+| `src=teste-…` | every page | Any source starting with `teste` is test traffic (left out of the sheet's summary tabs). It also marks this browser as a test device: every later visit from it is recorded with that source, even through a real link. | — |
 | `utm_source` | every page | Same as `src` (read when `src` is missing). `utm_medium`, `utm_campaign`, `utm_content`, `utm_term` are only removed from the address bar. | As `src`. |
 | `nicho` | `/booking/`, `/menu/`, `/shop/` (and their inner pages) | A slug from "Niche slugs" below. Wins over the visitor's saved choice and becomes it. Unknown slugs are ignored. | The visitor's saved choice, else the page's default niche (barbearia, hamburgueria, roupas). |
 | `nome` | `/booking/`, `/menu/`, `/shop/` (and their inner pages) | The business name shown at the top, as in "Ver com a minha marca": plain text, up to 40 characters, saved on the device. Never sent to the analytics or anywhere else. | The visitor's saved name, else the demo's own brand. |
@@ -74,4 +75,24 @@ https://vtvdevcoder.github.io/menu/?src=dona-ana-salgados&nicho=salgados&nome=Sa
 https://vtvdevcoder.github.io/shop/?src=marcia-lencois&nicho=roupas&nome=Cama%20da%20Marcia
 https://vtvdevcoder.github.io/shop/?src=julia-semijoias&nicho=semijoias&nome=Julia%20Acessorios
 https://vtvdevcoder.github.io/negocios/?src=wa-condominio
+```
+
+## Owner's test links (keep these)
+
+Any source starting with `teste` is a test. Open one of these once in each browser
+you use (Firefox, Chrome, Instagram's in-app browser: send the link to yourself in a
+DM and open it there, and WhatsApp's if you open links from it). From then on every
+visit from that browser is recorded as `teste-dono`, even through the bio link, and
+stays out of the sheet's summary tabs. Clearing the site's data undoes the mark:
+open a test link again.
+
+```
+https://vtvdevcoder.github.io/?src=teste-dono
+https://vtvdevcoder.github.io/negocios/?src=teste-dono
+https://vtvdevcoder.github.io/shop/?src=teste-dono
+https://vtvdevcoder.github.io/booking/?src=teste-dono
+https://vtvdevcoder.github.io/menu/?src=teste-dono
+https://vtvdevcoder.github.io/story/?src=teste-dono
+https://vtvdevcoder.github.io/onigloo/?src=teste-dono
+https://vtvdevcoder.github.io/outcortex/?src=teste-dono
 ```
