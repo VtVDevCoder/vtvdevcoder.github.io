@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 // Runs apps-script/Code.gs against a fake Google Sheet and checks what it stores:
 // every event type analytics.js sends (view, time, click, niche) lands with its
-// source and target, the visitor ID lands in its own column (anything not shaped
-// like a random UUID is dropped), test sources ("teste…") are kept as written and
+// source and target, the visitor ID and the person label land in columns H and I
+// (cleaned; missing fields leave empty cells), test sources ("teste…") are kept as written and
 // left out of every summary tab, unknown types and empty time events are ignored,
 // and nothing beyond the allowed columns is written. `--self-test` proves the check
 // fails on collectors that drop niche events, lump unknown sources, drop the
@@ -30,25 +30,27 @@ function run(source) {
   const results = [];
   const expect = (name, pass, detail) => results.push({ name, pass, detail });
   const VISITOR = '3f2b8c1e-7d4a-4e9b-a1c2-5d6e7f8a9b0c';
-  const base = { v: 1, path: '/shop/', src: 'instagram', depth: 2, visitor: VISITOR };
+  const base = { v: 1, path: '/shop/', src: 'instagram', depth: 2, visitor: VISITOR, person: 'padaria-do-joao' };
   expect('view stored with its source', post({ ...base, type: 'view' }) === 'ok' && rows.at(-1)[3] === 'instagram' && rows.at(-1)[1] === 'view', JSON.stringify(rows.at(-1)));
   expect('time stored with seconds', post({ ...base, type: 'time', seconds: 42 }) === 'ok' && rows.at(-1)[4] === 42, JSON.stringify(rows.at(-1)));
   expect('click stored with its target', post({ ...base, type: 'click', target: 'email' }) === 'ok' && rows.at(-1)[5] === 'email', JSON.stringify(rows.at(-1)));
   expect('niche stored with its target', post({ ...base, type: 'niche', target: 'outro-velas-aromaticas' }) === 'ok' && rows.at(-1)?.[1] === 'niche' && rows.at(-1)[5] === 'outro-velas-aromaticas', JSON.stringify(rows.at(-1)));
   expect('any source kept as written', post({ ...base, src: 'nome-qualquer-123', type: 'view' }) === 'ok' && rows.at(-1)[3] === 'nome-qualquer-123', JSON.stringify(rows.at(-1)));
   expect('visitor stored in column H', post({ ...base, type: 'view' }) === 'ok' && rows.at(-1)[7] === VISITOR, JSON.stringify(rows.at(-1)));
-  expect('visitor not shaped like a UUID dropped', post({ ...base, type: 'view', visitor: 'ip-192.168.0.10' }) === 'ok' && rows.at(-1)[7] === '', JSON.stringify(rows.at(-1)));
+  expect('person stored in column I', rows.at(-1)[8] === 'padaria-do-joao', JSON.stringify(rows.at(-1)));
+  expect('visitor and person cleaned', post({ ...base, type: 'view', visitor: '<b>X</b> 1', person: 'Padaria <Joao>' }) === 'ok' && rows.at(-1)[7] === 'bx/b1' && rows.at(-1)[8] === 'padariajoao', JSON.stringify(rows.at(-1)));
+  expect('old client without visitor/person', post({ v: 1, path: '/', src: 'direct', depth: 1, type: 'view' }) === 'ok' && rows.at(-1)[7] === '' && rows.at(-1)[8] === '', JSON.stringify(rows.at(-1)));
   expect('test source kept as written', post({ ...base, type: 'view', src: 'teste-dono' }) === 'ok' && rows.at(-1)[3] === 'teste-dono', JSON.stringify(rows.at(-1)));
   const before = rows.length;
   expect('unknown type ignored', post({ ...base, type: 'password', target: 'x' }) === 'ignored' && rows.length === before, `${rows.length - before} rows`);
   expect('empty time ignored', post({ ...base, type: 'time', seconds: 0 }) === 'ignored' && rows.length === before, `${rows.length - before} rows`);
-  expect('only the 8 columns', rows.every((r) => r.length === 8), `${rows.map((r) => r.length).join(',')}`);
+  expect('only the 9 columns', rows.every((r) => r.length === 9), `${rows.map((r) => r.length).join(',')}`);
   ctx.setup();
-  expect('header has visitor in H', headers.length === 8 && headers[7] === 'visitor', JSON.stringify(headers));
-  const summaries = Object.entries(formulas).filter(([name]) => name !== 'tests');
-  const counting = summaries.filter(([, f]) => !/not D starts with \\?'teste\\?'|LEFT\(events!D2:D, 5\) <> "teste"/.test(f));
+  expect('header has visitor in H and person in I', headers.length === 9 && headers[7] === 'visitor' && headers[8] === 'person', JSON.stringify(headers));
+  const summaries = Object.entries(formulas);
+  const counting = summaries.filter(([, f]) => !/not D starts with \\?'teste\\?'/.test(f));
   expect('summaries leave test traffic out', summaries.length >= 10 && counting.length === 0, `${counting.length} of ${summaries.length} tabs count tests: ${counting.map(([n]) => n).join(', ')}`);
-  expect('visitors tab', /select H, count\(B\)/.test(formulas.visitors || ''), formulas.visitors || 'missing');
+  expect('visitors and people tabs', /select H, min\(A\)/.test(formulas.visitors || '') && /select I, H,/.test(formulas.people || ''), `${formulas.visitors ? 'visitors' : 'no visitors'}, ${formulas.people ? 'people' : 'no people'}`);
   return results;
 }
 
@@ -60,12 +62,12 @@ if (process.argv.includes('--self-test')) {
   if (other === SOURCE) throw new Error('fault "unknown source" did not apply');
   const lumped = run(other).every((r) => r.pass);
   const fault = (from, to) => { if (!SOURCE.includes(from)) throw new Error(`fault anchor not found: ${from}`); return SOURCE.split(from).join(to); };
-  const noVisitor = run(fault('seconds, target, depth, visitor]', 'seconds, target, depth] /* FAULT: visitor dropped */')).every((r) => r.pass);
+  const noVisitor = run(fault('seconds, target, depth, visitor, person]', 'seconds, target, depth, visitor] /* FAULT: person dropped */')).every((r) => r.pass);
   const countsTests = run(fault(" and not D starts with \\'teste\\'", '')).every((r) => r.pass);
   console.log(`${good ? 'OK ' : 'BAD'}  collector passes on Code.gs
 ${faulty ? 'BAD' : 'OK '}  collector fails when niche events are dropped
 ${lumped ? 'BAD' : 'OK '}  collector fails when unknown sources become "other"
-${noVisitor ? 'BAD' : 'OK '}  collector fails when the visitor is not stored
+${noVisitor ? 'BAD' : 'OK '}  collector fails when the person is not stored
 ${countsTests ? 'BAD' : 'OK '}  collector fails when summaries count test traffic`);
   process.exit(good && !faulty && !lumped && !noVisitor && !countsTests ? 0 : 1);
 }
