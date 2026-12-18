@@ -579,7 +579,7 @@ ${el('h2', 'sh.returns')}
 ${el('p', 'sh.returnsText')}
 </article>`);
 
-simple('privacy', 'page.privacy', 'Como a Sal & Linho trata seus dados: o que fica no seu aparelho e o que é medido de forma anônima.', () => `<article class="prose">
+simple('privacy', 'page.privacy', 'Como a Sal & Linho trata seus dados: o que fica no seu aparelho e o que é medido, sem dados pessoais.', () => `<article class="prose">
 ${el('h1', 'page.privacy')}
 ${el('p', 'pv.1')}
 ${el('p', 'pv.2')}
