@@ -17,15 +17,47 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SOURCE = fs.readFileSync(path.join(ROOT, 'apps-script', 'Code.gs'), 'utf8');
 
 function run(source) {
+  // A fake Google Sheet: the events tab keeps appended rows (dates added as Date),
+  // other tabs keep what setup() and the dashboard write to them.
   const rows = [];
   const formulas = {};
+  const written = {};
   let headers = [];
-  let current = '';
-  const sheet = { appendRow: (r) => rows.push(r), getRange: () => ({ setValues: (v) => { headers = v[0]; return { setFontWeight() {} }; }, setFormula: (f) => { formulas[current] = f; } }), setFrozenRows() {} };
-  const book = { getSheetByName: (n) => { current = n; return n === 'events' ? sheet : null; }, insertSheet: (n) => { current = n; return sheet; } };
-  const ctx = { SpreadsheetApp: { getActive: () => book }, ContentService: { createTextOutput: (s) => ({ setMimeType: () => s }), MimeType: { TEXT: 'text' } } };
+  const tabs = {};
+  const chain = new Proxy(() => chain, { get: (t, k) => (k === 'build' ? () => ({}) : () => chain) }); // chart builder
+  const tab = (name) => tabs[name] ??= {
+    appendRow: (r) => rows.push(r),
+    getLastRow: () => (name === 'events' ? rows.length + 1 : 0),
+    getRange: (row, col, nRows, nCols) => ({
+      setValues: (v) => { if (name === 'events' && row === 1) headers = v[0]; else (written[name] ??= []).push({ row, col, v }); return { setFontWeight() {} }; },
+      setFormula: (f) => { formulas[name] = f; },
+      setValue: () => ({ setFontWeight: () => ({ setFontSize() {} }) }),
+      getValues: () => rows.slice(row - 2, row - 2 + nRows).map((r) => r.slice(0, nCols)),
+    }),
+    setFrozenRows() {}, clear() { delete written[name]; }, getCharts: () => [], removeChart() {}, newChart: () => chain, insertChart() {}, setColumnWidth() {},
+  };
+  const book = {
+    getSheetByName: (n) => (n === 'events' || tabs[n] ? tab(n) : null),
+    insertSheet: (n) => tab(n),
+    setSpreadsheetTimeZone() {}, getSpreadsheetTimeZone: () => 'America/Sao_Paulo',
+  };
+  const formatDate = (d, tz, pattern) => {
+    const parts = Object.fromEntries(new Intl.DateTimeFormat('en-GB', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', hourCycle: 'h23', minute: '2-digit', weekday: 'short' }).formatToParts(d).map((x) => [x.type, x.value]));
+    const u = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].indexOf(parts.weekday) + 1;
+    return pattern.replace(/yyyy|MM|dd|HH|mm|M|d|H|u/g, (t) => ({ yyyy: parts.year, MM: parts.month, dd: parts.day, HH: parts.hour, mm: parts.minute, M: String(+parts.month), d: String(+parts.day), H: String(+parts.hour), u: String(u) })[t]);
+  };
+  const ctx = {
+    SpreadsheetApp: { getActive: () => book, getUi: () => ({ createMenu: () => chain }) },
+    ContentService: { createTextOutput: (s) => ({ setMimeType: () => s }), MimeType: { TEXT: 'text' } },
+    Utilities: { formatDate },
+    Charts: { ChartType: { COLUMN: 'column', LINE: 'line', BAR: 'bar' } },
+    ScriptApp: { getProjectTriggers: () => [], newTrigger: () => chain },
+  };
   vm.createContext(ctx);
   vm.runInContext(source, ctx);
+  // Real Code.gs stamps rows with new Date(); dates made in the vm come from its realm.
+  const realAppend = tab('events').appendRow;
+  tab('events').appendRow = (r) => realAppend(r);
   const post = (event) => ctx.doPost({ postData: { contents: JSON.stringify(event) } });
   const results = [];
   const expect = (name, pass, detail) => results.push({ name, pass, detail });
@@ -46,6 +78,18 @@ function run(source) {
   expect('empty time ignored', post({ ...base, type: 'time', seconds: 0 }) === 'ignored' && rows.length === before, `${rows.length - before} rows`);
   expect('only the 9 columns', rows.every((r) => r.length === 9), `${rows.map((r) => r.length).join(',')}`);
   ctx.setup();
+  // Dashboard: real visitors only. Two real browsers, one test browser, one /tests/ view.
+  post({ ...base, type: 'view', visitor: 'aaaaaaaa-1111-4111-8111-111111111111', src: 'instagram' });
+  post({ ...base, type: 'view', visitor: 'bbbbbbbb-2222-4222-8222-222222222222', src: 'whatsapp' });
+  post({ ...base, type: 'view', visitor: 'cccccccc-3333-4333-8333-333333333333', src: 'teste-dono' });
+  post({ ...base, type: 'view', visitor: 'dddddddd-4444-4444-8444-444444444444', path: '/tests/fixtures/good/', src: 'direct' });
+  ctx.refreshDashboard();
+  const kpis = Object.fromEntries((written.dashboard ?? []).flatMap((w) => w.v));
+  // Expected: distinct real visitor IDs, plus one per real landing view without an ID (old rows).
+  const real = rows.filter((r) => r[1] === 'view' && !String(r[3]).startsWith('teste') && !String(r[2]).startsWith('/tests/'));
+  const expected = new Set(real.filter((r) => r[7]).map((r) => r[7])).size + real.filter((r) => !r[7] && Number(r[6]) <= 1).length;
+  expect('dashboard counts real visitors only', kpis['Visitantes hoje'] === expected && expected >= 3, `today ${kpis['Visitantes hoje']}, expected ${expected} (test and /tests/ left out)`);
+  expect('dashboard data tables', (written['dashboard data'] ?? []).length === 9, `${(written['dashboard data'] ?? []).length} tables`);
   expect('header has visitor in H and person in I', headers.length === 9 && headers[7] === 'visitor' && headers[8] === 'person', JSON.stringify(headers));
   const summaries = Object.entries(formulas);
   const counting = summaries.filter(([, f]) => !/not D starts with \\?'teste\\?'/.test(f));
@@ -64,11 +108,13 @@ if (process.argv.includes('--self-test')) {
   const fault = (from, to) => { if (!SOURCE.includes(from)) throw new Error(`fault anchor not found: ${from}`); return SOURCE.split(from).join(to); };
   const noVisitor = run(fault('seconds, target, depth, visitor, person]', 'seconds, target, depth, visitor] /* FAULT: person dropped */')).every((r) => r.pass);
   const countsTests = run(fault(" and not D starts with \\'teste\\'", '')).every((r) => r.pass);
+  const dashCountsTests = run(fault("String(src).indexOf('teste') !== 0 && ", '')).every((r) => r.pass);
   console.log(`${good ? 'OK ' : 'BAD'}  collector passes on Code.gs
 ${faulty ? 'BAD' : 'OK '}  collector fails when niche events are dropped
 ${lumped ? 'BAD' : 'OK '}  collector fails when unknown sources become "other"
 ${noVisitor ? 'BAD' : 'OK '}  collector fails when the person is not stored
-${countsTests ? 'BAD' : 'OK '}  collector fails when summaries count test traffic`);
-  process.exit(good && !faulty && !lumped && !noVisitor && !countsTests ? 0 : 1);
+${countsTests ? 'BAD' : 'OK '}  collector fails when summaries count test traffic
+${dashCountsTests ? 'BAD' : 'OK '}  collector fails when the dashboard counts test traffic`);
+  process.exit(good && !faulty && !lumped && !noVisitor && !countsTests && !dashCountsTests ? 0 : 1);
 }
 process.exit(report(run(SOURCE)) ? 0 : 1);

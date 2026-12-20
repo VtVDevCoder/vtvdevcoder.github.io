@@ -35,8 +35,12 @@ Opening the URL in a browser shows "collector is running".
 
 Every summary tab leaves out test traffic: any source starting with `teste`
 (`teste-claude`, `teste-dono`, `teste-whatsapp`...). The `events` tab keeps every row.
-The owner's deployed script also builds a `dashboard` tab; that code is not in this
-file yet (see `docs/STATUS.md`).
+`setup()` also sets the sheet's time zone to America/Sao_Paulo and builds the
+`dashboard` tab (first tab): 5 numbers (visitors today, 7 and 30 days, contact clicks
+in 30 days, last update) and 9 charts fed by the `dashboard data` tab. The data is
+rewritten every hour and from the menu **Dashboard → Atualizar agora**. It counts real
+traffic only (no `teste…` source, no `/tests/` path); a visitor is a distinct visitor
+ID, and an old row without one counts once per landing view.
 
 The `depth` column (G) holds the position of the page in the visit: 1 on arrival,
 +1 for each page opened from inside the site in the same tab, unchanged on reload,
